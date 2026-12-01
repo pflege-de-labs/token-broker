@@ -16,19 +16,25 @@ requests und Issues. Es hat keine Berechtigungen für Workflows, Administration,
 Statuses, kann also weder die CI ändern noch das Repository verwalten noch einen erforderlichen
 Check als grün melden.
 
-## Scopes trennen Bearbeiten und Ausführen {#scopes-keep-editing-and-running-apart}
+## Agenten führen nur geprüfte Workflows aus {#agents-run-only-reviewed-workflows}
 
-Zwei optionale [Scopes](../../guides/scopes/) fügen je eine Berechtigung hinzu, jeweils für ein
-einzelnes Token: `workflows` lässt einen Agent die CI ändern, `actions` lässt ihn Workflows
-ausführen. Kein Token hat beides, und der Broker startet nicht, wenn ein Scope beides enthielte.
-Ein Entwickler erhält einen erhöhten Scope nur innerhalb von 10 Minuten nach einem frischen
-Device-Flow-Login, sodass ein Agent sich mit einem zwischengespeicherten Login nicht selbst
-höherstufen kann. Ein Workflow erhält ihn nur, wenn sein `job_workflow_ref` in
-`ACTIONS_SCOPE_WORKFLOWS` steht.
+Agenten starten Workflows mit
+[`repository_dispatch`](../../guides/scopes/#running-workflows-by-dispatch). Das führt die
+Workflow-Datei aus dem Default-Branch aus, also nur geprüften Code. Einen Scope `actions` gibt es
+nicht: `actions: write` würde jeden Workflow auf jedem Ref starten, auch auf Agent-Branches, und
+außerdem Runs abbrechen und löschen sowie Workflows deaktivieren.
 
-Getrennte Tokens trennen Bearbeiten und Ausführen nicht: Ein gepushter Workflow läuft über seinen
-`push`- oder `pull_request`-Trigger ohne `actions: write`. Ein Repository schützt, dass Code aus
-Agent-Branches ohne Privilegien läuft, bis ein Mensch ihn mergt. Der Broker erzwingt die
+Die CI zu ändern bleibt standardmäßig Menschen vorbehalten. Ein Deployment kann den optionalen
+[Scope](../../guides/scopes/#the-workflows-scope) `workflows` aktivieren. Ein Entwickler erhält
+ihn nur innerhalb von 10 Minuten nach einem frischen Device-Flow-Login, sodass ein Agent sich mit
+einem zwischengespeicherten Login nicht selbst höherstufen kann. Der Login nennt aber weder Scope
+noch Repository: Nach jedem neuen Login kann der Agent ihn anfordern. Ein Workflow erhält den
+Scope nur, wenn sein `job_workflow_ref` in `ACTIONS_SCOPE_WORKFLOWS` steht.
+
+Einen Workflow zu ändern heißt auch, ihn auszuführen: Ein gepushter Workflow läuft über seinen
+`push`- oder `pull_request`-Trigger, und sein `permissions:`-Schlüssel kann das `GITHUB_TOKEN` auf
+Schreibrechte anheben. Ein Repository schützt, dass Code aus Agent-Branches ohne Privilegien
+läuft, bis ein Mensch ihn mergt. Der Broker erzwingt die
 [Voraussetzungen](../../guides/scopes/#before-enabling-workflows-on-a-repository) nicht.
 
 ## Menschen bleiben beteiligt {#humans-stay-in-the-loop}

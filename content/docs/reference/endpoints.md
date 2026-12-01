@@ -24,7 +24,7 @@ Content-Type: application/json
 {"repo": "my-org/my-repo", "scope": "default"}
 ```
 
-`scope` is optional: `default`, `workflows` or `actions`. See [Scopes](../../guides/scopes/).
+`scope` is optional: `default` or `workflows`. See [Scopes](../../guides/scopes/).
 
 The bearer token decides the path: a token with two dots is a GitHub Actions OIDC token, anything
 else is a user token of the login app. The body is limited to 4096 bytes.

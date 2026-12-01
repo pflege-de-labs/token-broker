@@ -73,6 +73,6 @@ agents on pull requests.
 
 ## Request a scope
 
-A workflow gets the `workflows` or `actions` [scope](../scopes/) with `"scope":"workflows"` in the
+A workflow gets the `workflows` [scope](../scopes/) with `"scope":"workflows"` in the
 request body, only if the deployment enables it and the workflow's `job_workflow_ref` matches
 `config.actionsOidc.scopeWorkflows`. That list is empty by default, so no workflow gets a scope.

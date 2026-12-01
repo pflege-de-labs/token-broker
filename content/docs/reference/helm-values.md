@@ -48,9 +48,9 @@ The authoritative list with comments is
 `{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}`. List the
 full set; the agent app must be granted all of them.
 
-`config.scopes` is a list of `workflows` and `actions`; each adds one permission to that set, and
-the app must be granted it. The broker does not start if a scope would hold `workflows` and
-`actions: write` together. `config.actionsOidc.scopeWorkflows` lists the `job_workflow_ref` patterns
+`config.scopes` takes only `workflows`, which adds `workflows: write` to that set; the app must be
+granted it. The broker does not start if `workflows` is enabled while `config.agentPermissions`
+holds `actions: write`. `config.actionsOidc.scopeWorkflows` lists the `job_workflow_ref` patterns
 of workflows that may request a scope; empty means none. See [Scopes](../../guides/scopes/).
 
 ## Secret
