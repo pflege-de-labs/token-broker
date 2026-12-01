@@ -20,6 +20,6 @@ short-lived agent tokens, never with the user's own `gh` login, git credentials 
 - When a call fails with `run: agent-token --login`, or the guard says the login is missing or
   stale, stop and ask the user to run `! agent-token --login`. Never fall back to their
   credentials: no `git commit`/`git push` over SSH, no `gh`, no GitHub MCP tools.
-- Default tokens cannot change `.github/workflows/` or dispatch/re-run workflows. If the task needs
-  that, ask the user to run `! agent-token --login`, then within 10 minutes prefix only those calls
-  with `AGENT_TOKEN_SCOPE=workflows` (edit) or `AGENT_TOKEN_SCOPE=actions` (run).
+- Agent tokens cannot change `.github/workflows/` or dispatch/re-run workflows. Leave workflow
+  changes uncommitted and ask the user to commit them. To run a workflow, send a
+  `repository_dispatch` if the repo has a workflow for it; to re-run CI, push a commit.

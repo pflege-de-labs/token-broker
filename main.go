@@ -44,10 +44,9 @@ var agentPermissions = map[string]string{
 	"metadata":      "read",
 }
 
-// Opt-in scopes (AGENT_SCOPES): the default set plus one permission each (ADR 16).
+// Opt-in scopes (AGENT_SCOPES): the default set plus one permission each (ADR 16, ADR 19).
 var scopeExtras = map[string][2]string{
 	"workflows": {"workflows", "write"},
-	"actions":   {"actions", "write"},
 }
 
 // An elevated scope needs a login at most this old, so a human approved it moments ago.
@@ -189,7 +188,7 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 	// One token must never both change workflows and run them (ADR 16).
 	for name, p := range profiles {
 		if p["workflows"] != "" && p["actions"] == "write" {
-			return nil, fmt.Errorf("scope %q would grant workflows and actions:write together; move actions:write from AGENT_PERMISSIONS to the actions scope", name)
+			return nil, fmt.Errorf("scope %q would grant workflows and actions:write together; remove actions:write from AGENT_PERMISSIONS", name)
 		}
 	}
 	requests, err := meter.Int64Counter("broker.token.requests", metric.WithDescription("Token requests by outcome"))

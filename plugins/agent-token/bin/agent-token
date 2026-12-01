@@ -7,7 +7,7 @@
 # Logs in once via the login app's device flow and caches that login token.
 # LOGIN_APP_CLIENT_ID overrides the login app the broker names at /login-app.
 # AGENT_TOKEN_NONINTERACTIVE=1 fails instead of starting a device flow nobody would see.
-# AGENT_TOKEN_SCOPE=workflows|actions requests an elevated scope; the broker wants a login from
+# AGENT_TOKEN_SCOPE=workflows requests the elevated scope; the broker wants a login from
 # the last 10 minutes for it (ADR 16), so run agent-token --login first.
 set -euo pipefail
 version=dev # release.yml stamps the release version

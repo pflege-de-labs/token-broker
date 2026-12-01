@@ -61,6 +61,6 @@ Pull request runs carry `ref: refs/pull/<n>/merge`, so `allowedRefs` without `re
 
 ## Scopes
 
-A workflow gets the `workflows` or `actions` [scope](scopes.md) with `"scope":"workflows"` in the
+A workflow gets the `workflows` [scope](scopes.md) with `"scope":"workflows"` in the
 request body, only if the deployment enables it and the workflow's `job_workflow_ref` matches
 `config.actionsOidc.scopeWorkflows`. That list is empty by default, so no workflow gets one.
