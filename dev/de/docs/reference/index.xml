@@ -54,8 +54,8 @@ data-copied-label="Kopiert!"
 Ein Token je Repository wird wiederverwendet, bis es in 5 Minuten abläuft. Braucht
 &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt;. Die Client-ID der Login-App kommt vom Broker (&lt;code&gt;GET /login-app&lt;/code&gt;);
 &lt;code&gt;LOGIN_APP_CLIENT_ID&lt;/code&gt; überschreibt sie.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;AGENT_TOKEN_SCOPE=workflows&lt;/code&gt; oder &lt;code&gt;actions&lt;/code&gt; fordert einen erhöhten &lt;a href="../../guides/scopes/"&gt;Scope&lt;/a&gt;
-an. &lt;code&gt;agent-commit&lt;/code&gt;, &lt;code&gt;agent-gh&lt;/code&gt;, der git-Credential-Helper und &lt;code&gt;agent-run&lt;/code&gt; beachten ihn, weil sie
+&lt;p&gt;&lt;code&gt;AGENT_TOKEN_SCOPE=workflows&lt;/code&gt; fordert den erhöhten &lt;a href="../../guides/scopes/"&gt;Scope&lt;/a&gt; an.
+&lt;code&gt;agent-commit&lt;/code&gt;, &lt;code&gt;agent-gh&lt;/code&gt;, der git-Credential-Helper und &lt;code&gt;agent-run&lt;/code&gt; beachten ihn, weil sie
 &lt;code&gt;agent-token&lt;/code&gt; aufrufen. Ein Token mit Scope wird getrennt vom Default-Token in
 &lt;code&gt;repos/&amp;lt;owner&amp;gt;__&amp;lt;repo&amp;gt;@&amp;lt;scope&amp;gt;.json&lt;/code&gt; zwischengespeichert. Der Broker gewährt den Scope nur, wenn
 der Login höchstens 10 Minuten alt ist: Führen Sie zuerst &lt;code&gt;agent-token --login&lt;/code&gt; aus.&lt;/p&gt;
@@ -151,7 +151,7 @@ ein einfaches &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Änder
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_TOKEN_SCOPE&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;agent-token&lt;/code&gt; und die darauf aufbauenden Skripte, &lt;code&gt;agent-run&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;workflows&lt;/code&gt; oder &lt;code&gt;actions&lt;/code&gt;: fordert diesen &lt;a href="../../guides/scopes/"&gt;Scope&lt;/a&gt; an. Braucht einen Login der letzten 10 Minuten. Standard: kein Scope.&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;workflows&lt;/code&gt;: fordert diesen &lt;a href="../../guides/scopes/"&gt;Scope&lt;/a&gt; an. Braucht einen Login der letzten 10 Minuten. Standard: kein Scope.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;XDG_CACHE_HOME&lt;/code&gt;&lt;/td&gt;
@@ -276,7 +276,7 @@ und als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIE
 &lt;td&gt;&lt;code&gt;AGENT_SCOPES&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;config.scopes&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;leer: keine&lt;/td&gt;
-&lt;td&gt;Kommagetrennte optionale Scopes, die Clients anfordern dürfen: &lt;code&gt;workflows&lt;/code&gt;, &lt;code&gt;actions&lt;/code&gt;. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/td&gt;
+&lt;td&gt;Kommagetrennte optionale Scopes, die Clients anfordern dürfen: &lt;code&gt;workflows&lt;/code&gt;. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
@@ -301,11 +301,10 @@ und als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIE
 &lt;p&gt;In Glob-Mustern steht &lt;code&gt;*&lt;/code&gt; für beliebige Zeichen einschließlich &lt;code&gt;/&lt;/code&gt;. &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; ersetzt die
 Standardmenge: Listen Sie alle Berechtigungen auf, und die Agent-App muss jede davon erhalten
 haben, sonst verweigert GitHub das Token. Ein ungültiger Eintrag stoppt den Broker beim Start.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;workflows&lt;/code&gt; fügt der Menge aus &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; &lt;code&gt;workflows: write&lt;/code&gt; hinzu, &lt;code&gt;actions&lt;/code&gt; fügt
-&lt;code&gt;actions: write&lt;/code&gt; hinzu. Die Agent-App muss jede Berechtigung erhalten haben, die ein Scope
-ergänzt. Der Broker startet nicht, wenn ein aktivierter Scope &lt;code&gt;workflows&lt;/code&gt; und &lt;code&gt;actions: write&lt;/code&gt;
-zusammen enthielte; verschieben Sie &lt;code&gt;actions: write&lt;/code&gt; aus &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; in den Scope
-&lt;code&gt;actions&lt;/code&gt;, bevor Sie &lt;code&gt;workflows&lt;/code&gt; aktivieren.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;workflows&lt;/code&gt; fügt der Menge aus &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; &lt;code&gt;workflows: write&lt;/code&gt; hinzu; die Agent-App muss
+diese Berechtigung erhalten haben. Jeder andere Scope-Name, auch das entfernte &lt;code&gt;actions&lt;/code&gt;, stoppt
+den Broker beim Start. Der Broker startet auch nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist, während
+&lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; &lt;code&gt;actions: write&lt;/code&gt; enthält.&lt;/p&gt;
 &lt;p&gt;Der Broker braucht ausgehenden Zugriff nur auf &lt;code&gt;api.github.com&lt;/code&gt; und
 &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt;. Er protokolliert jedes ausgestellte und abgelehnte Token als
 strukturierte Logzeile mit Aufrufer und Repository.&lt;/p&gt;</description></item><item><title>Endpunkte</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/endpoints/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/endpoints/</guid><description>
@@ -369,7 +368,7 @@ data-copied-label="Kopiert!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;&lt;code&gt;scope&lt;/code&gt; ist optional: &lt;code&gt;default&lt;/code&gt;, &lt;code&gt;workflows&lt;/code&gt; oder &lt;code&gt;actions&lt;/code&gt;. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;scope&lt;/code&gt; ist optional: &lt;code&gt;default&lt;/code&gt; oder &lt;code&gt;workflows&lt;/code&gt;. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;Das Bearer-Token bestimmt den Weg: Ein Token mit zwei Punkten ist ein GitHub-Actions-OIDC-Token,
 alles andere ein User-Token der Login-App. Der Body ist auf 4096 Bytes begrenzt.&lt;/p&gt;
 &lt;p&gt;Antwort (200):&lt;/p&gt;
@@ -613,11 +612,11 @@ Timeout 3 Sekunden), sonst 503 &lt;code&gt;not ready&lt;/code&gt;.&lt;/p&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; ist eine Map, zum Beispiel
-&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}&lt;/code&gt;. Listen Sie
+&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. Listen Sie
 die vollständige Menge auf; die Agent-App muss alle erhalten haben.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; ist eine Liste aus &lt;code&gt;workflows&lt;/code&gt; und &lt;code&gt;actions&lt;/code&gt;; jeder Eintrag fügt dieser Menge eine
-Berechtigung hinzu, die die App erhalten haben muss. Der Broker startet nicht, wenn ein Scope
-&lt;code&gt;workflows&lt;/code&gt; und &lt;code&gt;actions: write&lt;/code&gt; zusammen enthielte. &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt; listet
+&lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; nimmt nur &lt;code&gt;workflows&lt;/code&gt;, das dieser Menge &lt;code&gt;workflows: write&lt;/code&gt; hinzufügt; die App muss
+diese Berechtigung erhalten haben. Der Broker startet nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist,
+während &lt;code&gt;config.agentPermissions&lt;/code&gt; &lt;code&gt;actions: write&lt;/code&gt; enthält. &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt; listet
 die Muster für &lt;code&gt;job_workflow_ref&lt;/code&gt; von Workflows, die einen Scope anfordern dürfen; leer heißt
 keine. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="secret"&gt;Secret&lt;span class="hx:absolute hx:-mt-20" id="secret"&gt;&lt;/span&gt;
@@ -758,7 +757,7 @@ Einheiten- und Typ-Suffixe. Im Chart rendert &lt;code&gt;metrics.serviceMonitor.
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;scope&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;default&lt;/code&gt;, &lt;code&gt;workflows&lt;/code&gt;, &lt;code&gt;actions&lt;/code&gt;, &lt;code&gt;unknown&lt;/code&gt; (die Anfrage scheiterte, bevor der Scope geprüft war)&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;default&lt;/code&gt;, &lt;code&gt;workflows&lt;/code&gt;, &lt;code&gt;unknown&lt;/code&gt; (die Anfrage scheiterte, bevor der Scope geprüft war)&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
