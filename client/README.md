@@ -24,7 +24,7 @@ The developer logs in once per 8h with `agent-token --login` in an interactive t
 calls set `AGENT_TOKEN_NONINTERACTIVE=1` and fail with `run: agent-token --login` instead of
 waiting for a device code nobody sees. `--login` always starts a new device flow.
 
-`AGENT_TOKEN_SCOPE=workflows|actions` requests an elevated [scope](../docs/scopes.md) for any of the
+`AGENT_TOKEN_SCOPE=workflows` requests the elevated [scope](../docs/scopes.md) for any of the
 scripts, cached apart from the default token. The broker grants it only within 10 minutes of
 `agent-token --login`.
 

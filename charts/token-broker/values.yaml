@@ -59,9 +59,10 @@ config:
   # issues: write and metadata: read. List the full set; the agent app must be granted all of them.
   # e.g. {contents: write, pull_requests: write, issues: write, metadata: read, actions: write}
   agentPermissions: {}
-  # Opt-in scopes clients may request (AGENT_SCOPES): `workflows` adds workflows: write,
-  # `actions` adds actions: write to the set above. The app must be granted each added permission.
-  # The broker refuses to start if a scope would hold workflows and actions: write together.
+  # Opt-in scopes clients may request (AGENT_SCOPES): `workflows` adds workflows: write to the set
+  # above; the app must be granted it. There is no `actions` scope (ADR 19): agents start reviewed
+  # workflows with repository_dispatch. The broker refuses to start if `workflows` is enabled while
+  # agentPermissions holds actions: write.
   scopes: []
   actionsOidc:
     # Audience workflows must request (ACTIONS_OIDC_AUDIENCE).

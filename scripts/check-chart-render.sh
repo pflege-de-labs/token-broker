@@ -85,9 +85,9 @@ if echo "$default" | grep -q "AGENT_SCOPES\|ACTIONS_SCOPE_WORKFLOWS"; then
   fail "scopes enabled without being configured"
 fi
 scoped=$(helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" \
-  --set 'config.scopes={workflows,actions}' \
+  --set 'config.scopes={workflows}' \
   --set 'config.actionsOidc.scopeWorkflows={acme/app/.github/workflows/release.yml@refs/heads/main}')
-echo "$scoped" | grep -A1 "name: AGENT_SCOPES" | grep -q 'value: "workflows,actions"' \
+echo "$scoped" | grep -A1 "name: AGENT_SCOPES" | grep -q 'value: "workflows"' \
   || fail "scopes not rendered as AGENT_SCOPES"
 echo "$scoped" | grep -A1 "name: ACTIONS_SCOPE_WORKFLOWS" | grep -q 'value: "acme/app/.github/workflows/release.yml@refs/heads/main"' \
   || fail "scopeWorkflows not rendered as ACTIONS_SCOPE_WORKFLOWS"

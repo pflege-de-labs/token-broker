@@ -301,14 +301,14 @@ func TestScopes(t *testing.T) {
 		want                int
 		grants, absent      string // permission granted at write level, permission not granted
 	}{
-		{"no scope is default", "ghu_dev", "", []string{"workflows", "actions"}, nil, http.StatusOK, "contents", "workflows"},
+		{"no scope is default", "ghu_dev", "", []string{"workflows"}, nil, http.StatusOK, "contents", "workflows"},
 		{"explicit default", "ghu_dev", "default", nil, nil, http.StatusOK, "contents", "actions"},
-		{"workflows with fresh login", "ghu_fresh", "workflows", []string{"workflows", "actions"}, nil, http.StatusOK, "workflows", "actions"},
-		{"actions with fresh login", "ghu_fresh", "actions", []string{"workflows", "actions"}, nil, http.StatusOK, "actions", "workflows"},
+		{"workflows with fresh login", "ghu_fresh", "workflows", []string{"workflows"}, nil, http.StatusOK, "workflows", "actions"},
 		{"workflows with old login", "ghu_dev", "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
 		{"workflows with non-expiring login", "ghu_noexp", "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
 		{"workflows without push access", "ghu_reader", "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
-		{"scope not enabled", "ghu_fresh", "workflows", []string{"actions"}, nil, http.StatusBadRequest, "", ""},
+		{"scope not enabled", "ghu_fresh", "workflows", nil, nil, http.StatusBadRequest, "", ""},
+		{"actions scope removed", "ghu_fresh", "actions", []string{"workflows"}, nil, http.StatusBadRequest, "", ""},
 		{"unknown scope", "ghu_fresh", "admin", []string{"workflows"}, nil, http.StatusBadRequest, "", ""},
 		{"actions default scope", actions(wf), "", []string{"workflows"}, nil, http.StatusOK, "contents", "workflows"},
 		{"actions scope without allowlist", actions(wf), "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
@@ -361,12 +361,12 @@ func TestScopeConfig(t *testing.T) {
 		enabled []string
 		ok      bool
 	}{
-		{"defaults with both scopes", nil, []string{"workflows", "actions"}, true},
+		{"defaults with workflows", nil, []string{"workflows"}, true},
 		{"unknown scope", nil, []string{"admin"}, false},
+		{"actions scope removed", nil, []string{"actions"}, false},
 		{"actions:write in default, workflows enabled", map[string]string{"contents": "write", "actions": "write"}, []string{"workflows"}, false},
 		{"actions:write in default, no scopes", map[string]string{"contents": "write", "actions": "write"}, nil, true},
 		{"actions:read in default, workflows enabled", map[string]string{"contents": "write", "actions": "read"}, []string{"workflows"}, true},
-		{"workflows in default, actions enabled", map[string]string{"contents": "write", "workflows": "write"}, []string{"actions"}, false},
 		{"workflows and actions:write in default", map[string]string{"workflows": "write", "actions": "write"}, nil, false},
 	}
 	for _, tt := range tests {

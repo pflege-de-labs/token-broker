@@ -1,6 +1,6 @@
 # 16. Opt-in agent token scopes
 
-- Status: accepted
+- Status: accepted, amended by ADR 19 (no actions scope)
 - Date: 2026-11-04
 - Amends: ADR 13
 
