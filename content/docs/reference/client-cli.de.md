@@ -30,8 +30,8 @@ Ein Token je Repository wird wiederverwendet, bis es in 5 Minuten abläuft. Brau
 `TOKEN_BROKER_URL`. Die Client-ID der Login-App kommt vom Broker (`GET /login-app`);
 `LOGIN_APP_CLIENT_ID` überschreibt sie.
 
-`AGENT_TOKEN_SCOPE=workflows` oder `actions` fordert einen erhöhten [Scope](../../guides/scopes/)
-an. `agent-commit`, `agent-gh`, der git-Credential-Helper und `agent-run` beachten ihn, weil sie
+`AGENT_TOKEN_SCOPE=workflows` fordert den erhöhten [Scope](../../guides/scopes/) an.
+`agent-commit`, `agent-gh`, der git-Credential-Helper und `agent-run` beachten ihn, weil sie
 `agent-token` aufrufen. Ein Token mit Scope wird getrennt vom Default-Token in
 `repos/<owner>__<repo>@<scope>.json` zwischengespeichert. Der Broker gewährt den Scope nur, wenn
 der Login höchstens 10 Minuten alt ist: Führen Sie zuerst `agent-token --login` aus.

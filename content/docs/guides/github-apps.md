@@ -9,7 +9,7 @@ Developer settings → GitHub Apps**.
 | | Agent app | Login app |
 | --- | --- | --- |
 | Purpose | Identity agents commit, push and open pull requests as | Proves who a developer is (device flow) |
-| Repository permissions | Contents RW, Pull requests RW, Issues RW, Metadata R; Workflows RW or Actions RW only for [scopes](../scopes/) | none |
+| Repository permissions | Contents RW, Pull requests RW, Issues RW, Metadata R; Workflows RW only for the [`workflows` scope](../scopes/) | none |
 | Organization / account permissions | none | none |
 | Device flow | off | on |
 | Installed | on selected repositories | not needed |
@@ -25,9 +25,10 @@ Developer settings → GitHub Apps**.
   developer.
 * **Repository permissions:** Contents, Pull requests and Issues **Read and write**, Metadata
   **Read-only**. Everything else **No access**, in particular:
-  * Workflows and Actions, unless the deployment enables the `workflows` or `actions`
-    [scope](../scopes/), and then only after the repository prerequisites listed there. Default
-    tokens never get them.
+  * Workflows, unless the deployment enables the `workflows` [scope](../scopes/), and then only
+    after the repository prerequisites listed there. Default tokens never get it.
+  * Actions beyond **Read-only**. Read access is enough for CI runs and logs; agents start
+    workflows with [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
   * Administration, Secrets and Environments, so it cannot manage repositories or secrets.
   * Checks and Statuses, so it cannot report a required check as green.
 * **Organization** and **Account permissions:** all **No access**. **Subscribe to events:** none.
@@ -41,7 +42,7 @@ Every repository the app is installed on must also set [review rules](../review-
 
 The broker requests only the four permissions per token, so granting more to the app widens
 nothing for agents. `AGENT_PERMISSIONS` (chart: `config.agentPermissions`) changes that set.
-`AGENT_SCOPES` (chart: `config.scopes`) adds Workflows or Actions for tokens that ask for them.
+`AGENT_SCOPES` (chart: `config.scopes`) adds Workflows for tokens that ask for it.
 Every installation must have accepted each permission requested, or GitHub refuses the token. Keep
 the app minimal: the private key alone can mint tokens with everything the app has.
 

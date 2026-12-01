@@ -29,7 +29,7 @@ The login token is cached in `~/.cache/agent-token/login.json` (mode 600) for 8 
 per repository is reused until 5 minutes before it expires. Needs `TOKEN_BROKER_URL`. The login
 app's client ID comes from the broker (`GET /login-app`); `LOGIN_APP_CLIENT_ID` overrides it.
 
-`AGENT_TOKEN_SCOPE=workflows` or `actions` requests an elevated [scope](../../guides/scopes/).
+`AGENT_TOKEN_SCOPE=workflows` requests the elevated [scope](../../guides/scopes/).
 `agent-commit`, `agent-gh`, the git credential helper and `agent-run` honor it, because they call
 `agent-token`. A scoped token is cached apart from the default one, in
 `repos/<owner>__<repo>@<scope>.json`. The broker grants the scope only if the login is at most 10

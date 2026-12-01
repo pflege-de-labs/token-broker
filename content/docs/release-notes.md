@@ -14,7 +14,11 @@ when `version` in its `Chart.yaml` changes on `main`.
 
 ## Unreleased
 
-* Opt-in agent token scopes `workflows` and `actions`, requested with `scope` in `POST /token` or
+* **Breaking:** the `actions` scope is gone. Remove it from `AGENT_SCOPES` (chart
+  `config.scopes`) before upgrading, or the broker does not start. Agents start reviewed workflows
+  with `repository_dispatch` instead. See
+  [Running workflows by dispatch](../guides/scopes/#running-workflows-by-dispatch).
+* Opt-in agent token scope `workflows`, requested with `scope` in `POST /token` or
   `AGENT_TOKEN_SCOPE` in the client, and enabled with `AGENT_SCOPES` (chart `config.scopes`) and
   `ACTIONS_SCOPE_WORKFLOWS` (chart `config.actionsOidc.scopeWorkflows`). See
   [Scopes](../guides/scopes/).

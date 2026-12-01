@@ -19,7 +19,7 @@ Beide tragen drei Attribute:
 | --- | --- |
 | `outcome` | `issued`, `unauthenticated`, `bad_request`, `denied`, `error` |
 | `via` | `actions` (Actions-OIDC-Token), `device` (Login-Token), `unknown` (abgewiesen, bevor der Aufrufer bekannt ist) |
-| `scope` | `default`, `workflows`, `actions`, `unknown` (die Anfrage scheiterte, bevor der Scope geprüft war) |
+| `scope` | `default`, `workflows`, `unknown` (die Anfrage scheiterte, bevor der Scope geprüft war) |
 
 `broker.token.requests` zählt Token-Anfragen nach Ergebnis. `broker.token.duration` erfasst, wie
 lange sie dauerten. Anfragen an `/token/actions` ohne ein Bearer-Token in JWT-Form zählen als

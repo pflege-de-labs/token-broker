@@ -1,26 +1,68 @@
 ---
-title: Workflows mit Scopes bearbeiten oder ausführen
+title: Workflows bearbeiten oder ausführen
 weight: 3
 ---
 
-Agent-Tokens können committen, pushen, Pull Requests öffnen und an Issues arbeiten. Zwei optionale
-Scopes fügen je eine Berechtigung hinzu, jeweils für ein einzelnes Token
-([ADR 16](https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0016-agent-token-scopes.md)):
+Agent-Tokens können committen, pushen, Pull Requests öffnen und an Issues arbeiten. Sie können
+`.github/workflows/` nicht ändern und Workflows nicht mit `actions: write` starten oder neu
+ausführen.
+
+* **Bearbeiten:** Standardmäßig committet der Agent Änderungen an Workflows nicht selbst; ein
+  Mensch committet sie. Ein Deployment kann den optionalen
+  [Scope `workflows`](#the-workflows-scope) aktivieren, nach den
+  [Voraussetzungen für das Repository](#before-enabling-workflows-on-a-repository).
+* **Ausführen:** Der Agent sendet einen [`repository_dispatch`](#running-workflows-by-dispatch) an
+  einen geprüften Workflow oder pusht einen Commit, um die CI neu laufen zu lassen. Einen Scope
+  `actions` gibt es nicht
+  ([ADR 19](https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0019-run-workflows-by-dispatch-not-actions-scope.md)).
+
+## Workflows per Dispatch ausführen {#running-workflows-by-dispatch}
+
+`repository_dispatch` braucht nur `contents: write`, das jedes Agent-Token hat, und führt die
+Workflow-Datei aus dem Default-Branch aus, also nur geprüften Code. Soll ein Mensch jeden Lauf
+freigeben, legen Sie den Job in ein Environment mit erforderlichen Reviewern:
+
+```yaml
+on:
+  repository_dispatch:
+    types: [agent-release]
+jobs:
+  request:              # ohne Environment: zeigt dem Reviewer, was angefordert wurde
+    runs-on: ubuntu-latest
+    steps:
+      - run: printf '```json\n%s\n```\n' "$PAYLOAD" >> "$GITHUB_STEP_SUMMARY"  # als Text, nicht Markdown
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+  release:
+    needs: request
+    environment: agent-release   # erforderliche Reviewer
+    runs-on: ubuntu-latest
+    steps: [...]
+```
+
+```sh
+agent-gh api repos/acme/app/dispatches -f event_type=agent-release   # `gh` im Devcontainer
+```
+
+Der Payload darf weder den auszucheckenden Ref noch auszuführende Befehle bestimmen und darf
+Schritte nur über `env:` erreichen, nie über `${{ }}` innerhalb von `run:`.
+
+Warum nicht `actions: write`: Es startet jeden Workflow auf jedem Ref, auch auf Agent-Branches,
+und erlaubt dem Agent außerdem, Runs und Logs abzubrechen und zu löschen, Workflows zu
+deaktivieren und Caches zu löschen.
+
+## Der Scope `workflows` {#the-workflows-scope}
 
 | Scope | Fügt hinzu | Wofür |
 | --- | --- | --- |
 | `default` | nichts | alles andere |
 | `workflows` | `workflows: write` | Änderungen unter `.github/workflows/` pushen |
-| `actions` | `actions: write` | `workflow_dispatch`, Jobs erneut ausführen |
 
-Kein Token hat beides: Der Broker startet nicht, wenn ein Scope beides enthielte.
+### Aktivieren {#enable}
 
-## Aktivieren {#enable}
-
-1. Erteilen Sie der Agent-App die Berechtigung (**Workflows: Read and write**,
-   **Actions: Read and write**) und akzeptieren Sie sie in jeder Installation
-   ([GitHub-Apps einrichten](../github-apps/)). GitHub verweigert Tokens für Installationen, die
-   nicht akzeptiert haben.
+1. Erteilen Sie der Agent-App **Workflows: Read and write** und akzeptieren Sie die Berechtigung
+   auf jeder Installation ([GitHub Apps einrichten](../github-apps/)). GitHub verweigert Tokens für
+   Installationen, die nicht akzeptiert haben.
 2. Setzen Sie die Chart-Werte:
 
    ```yaml
@@ -31,23 +73,23 @@ Kein Token hat beides: Der Broker startet nicht, wenn ein Scope beides enthielte
        scopeWorkflows: ["acme/app/.github/workflows/release.yml@refs/heads/main"]
    ```
 
-   Enthält `agentPermissions` den Eintrag `actions: write`, entfernen Sie ihn und aktivieren Sie
-   stattdessen den Scope `actions`. Sonst hätte der Scope `workflows` beides, und der Broker
-   startet nicht.
+   Der Broker startet nicht, wenn `agentPermissions` `actions: write` enthält, während
+   `workflows` aktiviert ist.
 
-## Verwenden {#use}
+### Verwenden {#use}
 
 Entwickler: Melden Sie sich neu an und fordern Sie den Scope innerhalb von 10 Minuten an. Der
 Broker prüft, dass der Login so aktuell ist, damit ein Agent sich mit einem zwischengespeicherten
-Login nicht selbst höherstufen kann.
+Login nicht selbst höherstufen kann. Er prüft nicht, was der Entwickler freigeben wollte: Nach
+jedem neuen Login kann der Agent den Scope für jedes Repository anfordern, in das der Entwickler
+pushen darf.
 
 ```sh
 agent-token --login                              # in Claude Code: ! agent-token --login
 AGENT_TOKEN_SCOPE=workflows agent-commit -m "ci: …"
-AGENT_TOKEN_SCOPE=actions agent-gh run rerun 1234 --failed   # `gh` im Devcontainer
 ```
 
-Das erhöhte Token wird pro Scope für seine eine Stunde zwischengespeichert. Aufrufe ohne
+Das erhöhte Token wird für seine eine Stunde zwischengespeichert. Aufrufe ohne
 `AGENT_TOKEN_SCOPE` nutzen weiter das Default-Token. `AGENT_TOKEN_SCOPE=workflows agent-run`
 führt eine ganze Sitzung mit dem Scope aus; sie endet nach einer Stunde, weil die Erneuerung einen
 weiteren frischen Login braucht.
@@ -55,11 +97,14 @@ weiteren frischen Login braucht.
 Workflows: Fügen Sie `"scope":"workflows"` zum Request-Body hinzu. Nur Workflows, die zu
 `scopeWorkflows` passen, erhalten ihn. Siehe [Agent-Tokens in GitHub Actions holen](../actions/).
 
-## Bevor Sie `workflows` für ein Repository aktivieren {#before-enabling-workflows-on-a-repository}
+### Bevor Sie `workflows` für ein Repository aktivieren {#before-enabling-workflows-on-a-repository}
 
-Ein gepushter Workflow läuft über seinen `push`- oder `pull_request`-Trigger. Er braucht kein
-`actions: write`. Ein Agent mit `workflows` kann also Code ausführen, den er selbst geschrieben
-hat, mit allem, was dieser Branch erreicht. Machen Sie Agent-Branches zuerst unprivilegiert:
+Ein gepushter Workflow läuft über seinen `push`- oder `pull_request`-Trigger. Sein
+`permissions:`-Schlüssel kann das `GITHUB_TOKEN` über den schreibgeschützten Standard der
+Organisation hinaus anheben, auf `actions`, `contents`, `packages` oder `id-token: write`; GitHub
+verhindert das nur bei Pull Requests aus Forks. Ein Agent mit `workflows` kann also Code
+ausführen, den er selbst geschrieben hat, mit einem schreibenden Token und allem, was dieser
+Branch erreicht. Machen Sie Agent-Branches zuerst unprivilegiert:
 
 * Secrets nur in **Environments**, deren Deployment-Branch-Richtlinie nur geschützte Branches
   zulässt, mit erforderlichen Reviewern für Produktion. Keine Repository- oder
@@ -68,19 +113,13 @@ hat, mit allem, was dieser Branch erreicht. Machen Sie Agent-Branches zuerst unp
   Agent-Branch selbst kein Agent-Token bekommt.
 * Cloud-OIDC-Vertrauensrichtlinien an einen `ref` oder ein `environment` gebunden, nicht nur an
   das Repository.
-* Standardberechtigungen des `GITHUB_TOKEN` der Organisation schreibgeschützt; **Allow GitHub
-  Actions to create and approve pull requests** aus.
+* Rulesets schützen jeden Branch und Tag, auf den das `GITHUB_TOKEN` pushen könnte oder dem
+  Releases, Pakete oder Deployments vertrauen.
+* Standardberechtigungen des `GITHUB_TOKEN` der Organisation schreibgeschützt (ein Standard, keine
+  Obergrenze); **Allow GitHub Actions to create and approve pull requests** aus.
 * Selbst gehostete Runner-Gruppen auf ausgewählte Workflows auf geschützten Branches beschränkt.
 * `.github/workflows/` gehört in `CODEOWNERS` einem menschlichen Team. Code-Owner-Review ist
   bereits Pflicht ([Review-Regeln setzen](../review-rules/)).
 
-## Auslösen ohne `actions` {#triggering-without-actions}
-
-`repository_dispatch` braucht nur `contents: write`, das jedes Agent-Token hat, und führt die
-Version eines Workflows aus dem Default-Branch aus. Repositories, in denen Agenten geprüfte
-Workflows starten sollen, können `on: repository_dispatch` ergänzen, statt `actions` zu
-aktivieren. Ein solcher Workflow darf keinen Ref aus `client_payload` auschecken, solange Secrets
-verfügbar sind.
-
-`actions: write` erlaubt dem Agent außerdem, Runs und Logs abzubrechen und zu löschen, Workflows
-zu deaktivieren und Caches zu löschen.
+Selbst dann kann der Agent mit diesem Token Runs abbrechen oder löschen, Caches löschen und Pakete
+pushen.

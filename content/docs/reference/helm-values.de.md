@@ -45,12 +45,12 @@ Values des Charts `token-broker`, veröffentlicht unter
 | `config.actionsOidc.scopeWorkflows` | `ACTIONS_SCOPE_WORKFLOWS` | `[]`: keine |
 
 `config.agentPermissions` ist eine Map, zum Beispiel
-`{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}`. Listen Sie
+`{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. Listen Sie
 die vollständige Menge auf; die Agent-App muss alle erhalten haben.
 
-`config.scopes` ist eine Liste aus `workflows` und `actions`; jeder Eintrag fügt dieser Menge eine
-Berechtigung hinzu, die die App erhalten haben muss. Der Broker startet nicht, wenn ein Scope
-`workflows` und `actions: write` zusammen enthielte. `config.actionsOidc.scopeWorkflows` listet
+`config.scopes` nimmt nur `workflows`, das dieser Menge `workflows: write` hinzufügt; die App muss
+diese Berechtigung erhalten haben. Der Broker startet nicht, wenn `workflows` aktiviert ist,
+während `config.agentPermissions` `actions: write` enthält. `config.actionsOidc.scopeWorkflows` listet
 die Muster für `job_workflow_ref` von Workflows, die einen Scope anfordern dürfen; leer heißt
 keine. Siehe [Scopes](../../guides/scopes/).
 
