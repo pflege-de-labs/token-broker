@@ -11,8 +11,9 @@ both. Two things weaken it:
 
 - **`workflows` already includes running.** A pushed workflow runs on `push`, and its
   `permissions:` key can raise `GITHUB_TOKEN` above the organization's read-only default, to
-  `actions`, `contents`, `packages` or `id-token: write`. GitHub only blocks this for fork PRs, and
-  no organization or enterprise setting caps it. So "never both" separates tokens, not abilities.
+  `actions`, `contents`, `packages` or `id-token: write`. GitHub only blocks this for fork PRs;
+  the organization and enterprise settings choose the default, not a maximum. So "never both"
+  separates tokens, not abilities.
 - **`actions: write` is more than running.** It dispatches any workflow on any ref, including
   agent branches, so a `workflow_dispatch` workflow with secrets runs agent code. It also lets the
   agent cancel and delete runs and logs, disable workflows and delete caches.

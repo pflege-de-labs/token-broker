@@ -23,7 +23,7 @@ jobs:
   request:              # no environment: shows the reviewer what was asked
     runs-on: ubuntu-latest
     steps:
-      - run: echo "$PAYLOAD" >> "$GITHUB_STEP_SUMMARY"
+      - run: printf '```json\n%s\n```\n' "$PAYLOAD" >> "$GITHUB_STEP_SUMMARY"  # fenced: shown as text
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}
   release:
