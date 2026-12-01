@@ -45,7 +45,7 @@ The authoritative list with comments is
 | `config.actionsOidc.scopeWorkflows` | `ACTIONS_SCOPE_WORKFLOWS` | `[]`: none |
 
 `config.agentPermissions` is a map, for example
-`{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}`. List the
+`{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. List the
 full set; the agent app must be granted all of them.
 
 `config.scopes` takes only `workflows`, which adds `workflows: write` to that set; the app must be

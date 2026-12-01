@@ -45,7 +45,7 @@ Values des Charts `token-broker`, veröffentlicht unter
 | `config.actionsOidc.scopeWorkflows` | `ACTIONS_SCOPE_WORKFLOWS` | `[]`: keine |
 
 `config.agentPermissions` ist eine Map, zum Beispiel
-`{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}`. Listen Sie
+`{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. Listen Sie
 die vollständige Menge auf; die Agent-App muss alle erhalten haben.
 
 `config.scopes` nimmt nur `workflows`, das dieser Menge `workflows: write` hinzufügt; die App muss

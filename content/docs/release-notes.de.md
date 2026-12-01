@@ -18,7 +18,7 @@ veröffentlicht, wenn sich `version` in seiner `Chart.yaml` auf `main` ändert.
   `AGENT_SCOPES` (Chart `config.scopes`), sonst startet der Broker nicht. Agenten starten geprüfte
   Workflows stattdessen mit `repository_dispatch`. Siehe
   [Workflows per Dispatch ausführen](../guides/scopes/#running-workflows-by-dispatch).
-* Optionale Agent-Token-Scopes `workflows` und `actions`, angefordert mit `scope` in
+* Optionaler Agent-Token-Scope `workflows`, angefordert mit `scope` in
   `POST /token` oder `AGENT_TOKEN_SCOPE` im Client und aktiviert mit `AGENT_SCOPES` (Chart
   `config.scopes`) und `ACTIONS_SCOPE_WORKFLOWS` (Chart `config.actionsOidc.scopeWorkflows`).
   Siehe [Scopes](../guides/scopes/).

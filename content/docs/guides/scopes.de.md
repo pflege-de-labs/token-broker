@@ -30,7 +30,7 @@ jobs:
   request:              # ohne Environment: zeigt dem Reviewer, was angefordert wurde
     runs-on: ubuntu-latest
     steps:
-      - run: echo "$PAYLOAD" >> "$GITHUB_STEP_SUMMARY"
+      - run: printf '```json\n%s\n```\n' "$PAYLOAD" >> "$GITHUB_STEP_SUMMARY"  # als Text, nicht Markdown
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}
   release:
