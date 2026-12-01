@@ -605,7 +605,7 @@ The authoritative list with comments is
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; is a map, for example
-&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}&lt;/code&gt;. List the
+&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. List the
 full set; the agent app must be granted all of them.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; takes only &lt;code&gt;workflows&lt;/code&gt;, which adds &lt;code&gt;workflows: write&lt;/code&gt; to that set; the app must be
 granted it. The broker does not start if &lt;code&gt;workflows&lt;/code&gt; is enabled while &lt;code&gt;config.agentPermissions&lt;/code&gt;

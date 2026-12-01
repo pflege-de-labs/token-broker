@@ -612,7 +612,7 @@ Timeout 3 Sekunden), sonst 503 &lt;code&gt;not ready&lt;/code&gt;.&lt;/p&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; ist eine Map, zum Beispiel
-&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}&lt;/code&gt;. Listen Sie
+&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. Listen Sie
 die vollständige Menge auf; die Agent-App muss alle erhalten haben.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; nimmt nur &lt;code&gt;workflows&lt;/code&gt;, das dieser Menge &lt;code&gt;workflows: write&lt;/code&gt; hinzufügt; die App muss
 diese Berechtigung erhalten haben. Der Broker startet nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist,

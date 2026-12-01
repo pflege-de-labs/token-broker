@@ -841,7 +841,7 @@ put the job in an environment with required reviewers:&lt;/p&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;request&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c"&gt;# no environment: shows the reviewer what was asked&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;runs-on&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;ubuntu-latest&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;steps&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;- &lt;span class="nt"&gt;run&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;echo &amp;#34;$PAYLOAD&amp;#34; &amp;gt;&amp;gt; &amp;#34;$GITHUB_STEP_SUMMARY&amp;#34;&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;- &lt;span class="nt"&gt;run&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;printf &amp;#39;```json\n%s\n```\n&amp;#39; &amp;#34;$PAYLOAD&amp;#34; &amp;gt;&amp;gt; &amp;#34;$GITHUB_STEP_SUMMARY&amp;#34; &lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c"&gt;# fenced: shown as text&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;env&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;PAYLOAD&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;${{ toJSON(github.event.client_payload) }}&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;release&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
@@ -1584,7 +1584,7 @@ The authoritative list with comments is
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; is a map, for example
-&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: write}&lt;/code&gt;. List the
+&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. List the
 full set; the agent app must be granted all of them.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; takes only &lt;code&gt;workflows&lt;/code&gt;, which adds &lt;code&gt;workflows: write&lt;/code&gt; to that set; the app must be
 granted it. The broker does not start if &lt;code&gt;workflows&lt;/code&gt; is enabled while &lt;code&gt;config.agentPermissions&lt;/code&gt;
@@ -1915,7 +1915,7 @@ when &lt;code&gt;version&lt;/code&gt; in its &lt;code&gt;Chart.yaml&lt;/code&gt;
 &lt;code&gt;config.scopes&lt;/code&gt;) before upgrading, or the broker does not start. Agents start reviewed workflows
 with &lt;code&gt;repository_dispatch&lt;/code&gt; instead. See
 &lt;a href="../guides/scopes/#running-workflows-by-dispatch"&gt;Running workflows by dispatch&lt;/a&gt;.&lt;/li&gt;
-&lt;li&gt;Opt-in agent token scopes &lt;code&gt;workflows&lt;/code&gt; and &lt;code&gt;actions&lt;/code&gt;, requested with &lt;code&gt;scope&lt;/code&gt; in &lt;code&gt;POST /token&lt;/code&gt; or
+&lt;li&gt;Opt-in agent token scope &lt;code&gt;workflows&lt;/code&gt;, requested with &lt;code&gt;scope&lt;/code&gt; in &lt;code&gt;POST /token&lt;/code&gt; or
 &lt;code&gt;AGENT_TOKEN_SCOPE&lt;/code&gt; in the client, and enabled with &lt;code&gt;AGENT_SCOPES&lt;/code&gt; (chart &lt;code&gt;config.scopes&lt;/code&gt;) and
 &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt; (chart &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt;). See
 &lt;a href="../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/li&gt;
