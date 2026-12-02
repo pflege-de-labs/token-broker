@@ -49,6 +49,22 @@ data-copied-label="Copied!"
 &lt;/div&gt;
 &lt;p&gt;The first login prints a code for &lt;a href="https://github.com/login/device" target="_blank" rel="noopener"&gt;https://github.com/login/device&lt;/a&gt;. The login token is cached in
 &lt;code&gt;~/.cache/agent-token/login.json&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;A &lt;a href="../devcontainer/"&gt;Dev Container&lt;/a&gt; keeps its own login, separate from the host&amp;rsquo;s. When Claude runs
+on the host and calls GitHub inside the container, log in there from the same prompt (&lt;code&gt;docker exec&lt;/code&gt;
+works alike):&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;! podman exec -u vscode &amp;lt;container&amp;gt; bash -lc &amp;#39;agent-token --login&amp;#39;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
 &lt;h2 data-hextra-search-id="what-happens-in-a-session"&gt;What happens in a session&lt;span class="hx:absolute hx:-mt-20" id="what-happens-in-a-session"&gt;&lt;/span&gt;
 &lt;a href="#what-happens-in-a-session" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;A &lt;code&gt;SessionStart&lt;/code&gt; hook checks whether the repository carries the topic &lt;code&gt;agent-token-broker&lt;/code&gt;. If it
 does, Claude is told to commit and call GitHub with agent tokens, and the hook adds the result of
