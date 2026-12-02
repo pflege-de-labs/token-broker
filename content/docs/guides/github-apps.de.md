@@ -28,11 +28,12 @@ Der Broker braucht zwei GitHub-Apps im Besitz der Organisation. Die Einstellunge
   * Workflows, es sei denn, das Deployment aktiviert den [Scope](../scopes/) `workflows`, und
     dann erst nach den dort genannten Voraussetzungen für das Repository. Default-Tokens bekommen
     ihn nie.
-  * Actions über **Read-only** hinaus. Lesezugriff reicht für CI-Runs und Logs; Agenten starten
-    Workflows mit [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
+  * Actions, Checks und Commit statuses über **Read-only** hinaus. Lesezugriff reicht für
+    CI-Runs, Logs und Check-Ergebnisse in privaten Repositories (auch in `agentPermissions`
+    eintragen). Mit Schreibzugriff könnte der Agent einen erforderlichen Check als grün melden;
+    Agenten starten Workflows mit [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
   * Administration, Secrets und Environments, damit er weder Repositories noch Secrets verwalten
     kann.
-  * Checks und Statuses, damit er einen erforderlichen Check nicht als grün melden kann.
 * **Organization** und **Account permissions:** überall **No access**. **Subscribe to events:**
   keine.
 * **Private keys:** Erzeugen Sie einen Schlüssel. Er gehört nur ins Broker-Secret als

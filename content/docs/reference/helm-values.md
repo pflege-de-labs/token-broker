@@ -46,7 +46,8 @@ The authoritative list with comments is
 
 `config.agentPermissions` is a map, for example
 `{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. List the
-full set; the agent app must be granted all of them.
+full set; the agent app must be granted all of them. Add `checks: read` and `statuses: read` to
+read CI results on private repositories.
 
 `config.scopes` takes only `workflows`, which adds `workflows: write` to that set; the app must be
 granted it. The broker does not start if `workflows` is enabled while `config.agentPermissions`

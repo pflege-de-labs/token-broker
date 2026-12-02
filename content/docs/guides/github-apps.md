@@ -27,10 +27,11 @@ Developer settings → GitHub Apps**.
   **Read-only**. Everything else **No access**, in particular:
   * Workflows, unless the deployment enables the `workflows` [scope](../scopes/), and then only
     after the repository prerequisites listed there. Default tokens never get it.
-  * Actions beyond **Read-only**. Read access is enough for CI runs and logs; agents start
-    workflows with [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
+  * Actions, Checks and Commit statuses beyond **Read-only**. Read access is enough for CI runs,
+    logs and check results on private repositories (add them to `agentPermissions` too). Write
+    access would let the agent report a required check as green; agents start workflows with
+    [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
   * Administration, Secrets and Environments, so it cannot manage repositories or secrets.
-  * Checks and Statuses, so it cannot report a required check as green.
 * **Organization** and **Account permissions:** all **No access**. **Subscribe to events:** none.
 * **Private keys:** generate one key. It goes only into the broker Secret as `private-key.pem`,
   never into a repository secret or onto a laptop. Delete the downloaded file afterwards.

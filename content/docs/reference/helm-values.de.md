@@ -46,7 +46,8 @@ Values des Charts `token-broker`, veröffentlicht unter
 
 `config.agentPermissions` ist eine Map, zum Beispiel
 `{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. Listen Sie
-die vollständige Menge auf; die Agent-App muss alle erhalten haben.
+die vollständige Menge auf; die Agent-App muss alle erhalten haben. Mit `checks: read` und
+`statuses: read` liest der Agent CI-Ergebnisse auch in privaten Repositories.
 
 `config.scopes` nimmt nur `workflows`, das dieser Menge `workflows: write` hinzufügt; die App muss
 diese Berechtigung erhalten haben. Der Broker startet nicht, wenn `workflows` aktiviert ist,

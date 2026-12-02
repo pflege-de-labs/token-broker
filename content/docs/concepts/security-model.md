@@ -11,8 +11,8 @@ weight: 2
 
 An agent token is limited to one repository, lives one hour and carries only the configured
 permissions. Metadata aside, the default is contents, pull requests and issues. It has no
-workflow, administration, secrets or status permissions, so it cannot edit CI, manage the
-repository or report a required check as green.
+workflow, administration or secrets permissions and at most read access to Actions, checks and
+statuses, so it cannot edit CI, manage the repository or report a required check as green.
 
 ## Agents run only reviewed workflows
 
