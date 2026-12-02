@@ -21,10 +21,10 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 - [ ] *Repository permissions:* Contents **Read and write**, Pull requests **Read and write**, Issues **Read and write**, Metadata **Read-only**. Everything else **No access**, in particular:
   - Workflows: only if the deployment enables the `workflows` [scope](scopes.md), and only after
     the repository prerequisites listed there. Default tokens never get it.
-  - Actions: at most **Read-only**, for CI runs and logs; agents start workflows with
-    `repository_dispatch` (ADR 19).
+  - Actions, Checks, Commit statuses: at most **Read-only**, for CI runs, logs and check results
+    on private repos (add them to `agentPermissions` too). Write would let the agent report a
+    required check as green; agents start workflows with `repository_dispatch` (ADR 19).
   - Administration, Secrets, Environments: no repo or secret management.
-  - Checks/Statuses: so the agent cannot report a required check as green.
 - [ ] *Organization* and *Account permissions:* all **No access**.
 - [ ] *Subscribe to events:* none.
 - [ ] *Private keys:* one key generated. It goes only into the broker Secret as `private-key.pem`, never into a repo secret or onto a laptop. Delete the downloaded file afterwards.
