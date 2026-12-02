@@ -74,9 +74,9 @@ Agent-Tokens, sie können also nicht als der Entwickler handeln.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Ein Agent-Token ist auf ein Repository beschränkt, lebt eine Stunde und trägt nur die
 konfigurierten Berechtigungen. Abgesehen von Metadata sind das standardmäßig Contents, Pull
-requests und Issues. Es hat keine Berechtigungen für Workflows, Administration, Secrets oder
-Statuses, kann also weder die CI ändern noch das Repository verwalten noch einen erforderlichen
-Check als grün melden.&lt;/p&gt;
+requests und Issues. Es hat keine Berechtigungen für Workflows, Administration oder Secrets und
+höchstens Lesezugriff auf Actions, Checks und Statuses, kann also weder die CI ändern noch das
+Repository verwalten noch einen erforderlichen Check als grün melden.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="agents-run-only-reviewed-workflows"&gt;Agenten führen nur geprüfte Workflows aus&lt;span class="hx:absolute hx:-mt-20" id="agents-run-only-reviewed-workflows"&gt;&lt;/span&gt;
 &lt;a href="#agents-run-only-reviewed-workflows" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Agenten starten Workflows mit
 &lt;a href="../../guides/scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;. Das führt die

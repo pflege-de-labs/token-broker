@@ -336,11 +336,12 @@ Entwickler handeln.&lt;/li&gt;
 &lt;li&gt;Workflows, es sei denn, das Deployment aktiviert den &lt;a href="../scopes/"&gt;Scope&lt;/a&gt; &lt;code&gt;workflows&lt;/code&gt;, und
 dann erst nach den dort genannten Voraussetzungen für das Repository. Default-Tokens bekommen
 ihn nie.&lt;/li&gt;
-&lt;li&gt;Actions über &lt;strong&gt;Read-only&lt;/strong&gt; hinaus. Lesezugriff reicht für CI-Runs und Logs; Agenten starten
-Workflows mit &lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Actions, Checks und Commit statuses über &lt;strong&gt;Read-only&lt;/strong&gt; hinaus. Lesezugriff reicht für
+CI-Runs, Logs und Check-Ergebnisse in privaten Repositories (auch in &lt;code&gt;agentPermissions&lt;/code&gt;
+eintragen). Mit Schreibzugriff könnte der Agent einen erforderlichen Check als grün melden;
+Agenten starten Workflows mit &lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;Administration, Secrets und Environments, damit er weder Repositories noch Secrets verwalten
 kann.&lt;/li&gt;
-&lt;li&gt;Checks und Statuses, damit er einen erforderlichen Check nicht als grün melden kann.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; und &lt;strong&gt;Account permissions:&lt;/strong&gt; überall &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt;
@@ -668,9 +669,9 @@ Agent-Tokens, sie können also nicht als der Entwickler handeln.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Ein Agent-Token ist auf ein Repository beschränkt, lebt eine Stunde und trägt nur die
 konfigurierten Berechtigungen. Abgesehen von Metadata sind das standardmäßig Contents, Pull
-requests und Issues. Es hat keine Berechtigungen für Workflows, Administration, Secrets oder
-Statuses, kann also weder die CI ändern noch das Repository verwalten noch einen erforderlichen
-Check als grün melden.&lt;/p&gt;
+requests und Issues. Es hat keine Berechtigungen für Workflows, Administration oder Secrets und
+höchstens Lesezugriff auf Actions, Checks und Statuses, kann also weder die CI ändern noch das
+Repository verwalten noch einen erforderlichen Check als grün melden.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="agents-run-only-reviewed-workflows"&gt;Agenten führen nur geprüfte Workflows aus&lt;span class="hx:absolute hx:-mt-20" id="agents-run-only-reviewed-workflows"&gt;&lt;/span&gt;
 &lt;a href="#agents-run-only-reviewed-workflows" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Agenten starten Workflows mit
 &lt;a href="../../guides/scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;. Das führt die
@@ -1747,7 +1748,8 @@ data-copied-label="Kopiert!"
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; ist eine Map, zum Beispiel
 &lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. Listen Sie
-die vollständige Menge auf; die Agent-App muss alle erhalten haben.&lt;/p&gt;
+die vollständige Menge auf; die Agent-App muss alle erhalten haben. Mit &lt;code&gt;checks: read&lt;/code&gt; und
+&lt;code&gt;statuses: read&lt;/code&gt; liest der Agent CI-Ergebnisse auch in privaten Repositories.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; nimmt nur &lt;code&gt;workflows&lt;/code&gt;, das dieser Menge &lt;code&gt;workflows: write&lt;/code&gt; hinzufügt; die App muss
 diese Berechtigung erhalten haben. Der Broker startet nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist,
 während &lt;code&gt;config.agentPermissions&lt;/code&gt; &lt;code&gt;actions: write&lt;/code&gt; enthält. &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt; listet

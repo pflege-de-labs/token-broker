@@ -55,10 +55,11 @@ developer.&lt;/li&gt;
 &lt;ul&gt;
 &lt;li&gt;Workflows, unless the deployment enables the &lt;code&gt;workflows&lt;/code&gt; &lt;a href="../scopes/"&gt;scope&lt;/a&gt;, and then only
 after the repository prerequisites listed there. Default tokens never get it.&lt;/li&gt;
-&lt;li&gt;Actions beyond &lt;strong&gt;Read-only&lt;/strong&gt;. Read access is enough for CI runs and logs; agents start
-workflows with &lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Actions, Checks and Commit statuses beyond &lt;strong&gt;Read-only&lt;/strong&gt;. Read access is enough for CI runs,
+logs and check results on private repositories (add them to &lt;code&gt;agentPermissions&lt;/code&gt; too). Write
+access would let the agent report a required check as green; agents start workflows with
+&lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;Administration, Secrets and Environments, so it cannot manage repositories or secrets.&lt;/li&gt;
-&lt;li&gt;Checks and Statuses, so it cannot report a required check as green.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt; none.&lt;/li&gt;

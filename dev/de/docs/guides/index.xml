@@ -56,11 +56,12 @@ Entwickler handeln.&lt;/li&gt;
 &lt;li&gt;Workflows, es sei denn, das Deployment aktiviert den &lt;a href="../scopes/"&gt;Scope&lt;/a&gt; &lt;code&gt;workflows&lt;/code&gt;, und
 dann erst nach den dort genannten Voraussetzungen für das Repository. Default-Tokens bekommen
 ihn nie.&lt;/li&gt;
-&lt;li&gt;Actions über &lt;strong&gt;Read-only&lt;/strong&gt; hinaus. Lesezugriff reicht für CI-Runs und Logs; Agenten starten
-Workflows mit &lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Actions, Checks und Commit statuses über &lt;strong&gt;Read-only&lt;/strong&gt; hinaus. Lesezugriff reicht für
+CI-Runs, Logs und Check-Ergebnisse in privaten Repositories (auch in &lt;code&gt;agentPermissions&lt;/code&gt;
+eintragen). Mit Schreibzugriff könnte der Agent einen erforderlichen Check als grün melden;
+Agenten starten Workflows mit &lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;Administration, Secrets und Environments, damit er weder Repositories noch Secrets verwalten
 kann.&lt;/li&gt;
-&lt;li&gt;Checks und Statuses, damit er einen erforderlichen Check nicht als grün melden kann.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; und &lt;strong&gt;Account permissions:&lt;/strong&gt; überall &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt;
