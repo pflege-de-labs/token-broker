@@ -12,9 +12,9 @@ weight: 2
 
 Ein Agent-Token ist auf ein Repository beschränkt, lebt eine Stunde und trägt nur die
 konfigurierten Berechtigungen. Abgesehen von Metadata sind das standardmäßig Contents, Pull
-requests und Issues. Es hat keine Berechtigungen für Workflows, Administration, Secrets oder
-Statuses, kann also weder die CI ändern noch das Repository verwalten noch einen erforderlichen
-Check als grün melden.
+requests und Issues. Es hat keine Berechtigungen für Workflows, Administration oder Secrets und
+höchstens Lesezugriff auf Actions, Checks und Statuses, kann also weder die CI ändern noch das
+Repository verwalten noch einen erforderlichen Check als grün melden.
 
 ## Agenten führen nur geprüfte Workflows aus {#agents-run-only-reviewed-workflows}
 
