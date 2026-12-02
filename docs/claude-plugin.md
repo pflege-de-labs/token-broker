@@ -49,6 +49,10 @@ command in single quotes, e.g. `podman exec -u vscode <container> bash -lc 'gh p
 Commands chained around the exec, `GH_TOKEN`, `GITHUB_TOKEN`, `--env-file` and `gh` by a path are
 still blocked (ADR 18).
 
+The container keeps its own login, separate from the host's. Log in there from the Claude prompt
+with `! podman exec -u vscode <container> bash -lc 'agent-token --login'` (or `docker exec`); the
+plugin asks for this form when a call inside the container lacks a login.
+
 If `gh` is the `agent-gh` wrapper and `gh repo view` fails for want of a login, the topic is
 unknown: the session start tells Claude to ask for `! agent-token --login` and leaves
 `<session id>.unknown`, and the guard blocks `git commit`, `git push` and `gh` until the check

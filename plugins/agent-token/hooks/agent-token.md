@@ -18,8 +18,11 @@ short-lived agent tokens, never with the user's own `gh` login, git credentials 
   `/.worktrees/` to `.git/info/exclude`. A devcontainer mounts only the checkout, so worktrees
   elsewhere or with absolute paths break there.
 - When a call fails with `run: agent-token --login`, or the guard says the login is missing or
-  stale, stop and ask the user to run `! agent-token --login`. Never fall back to their
-  credentials: no `git commit`/`git push` over SSH, no `gh`, no GitHub MCP tools.
+  stale, stop and ask the user to run `! agent-token --login`. A container has its own login; if
+  the call ran in one, ask for
+  `! podman exec -u vscode <container> bash -lc 'agent-token --login'` (`docker exec` alike).
+  Never fall back to their credentials: no `git commit`/`git push` over SSH, no `gh`, no GitHub
+  MCP tools.
 - Agent tokens cannot change `.github/workflows/` or dispatch/re-run workflows. Leave workflow
   changes uncommitted and ask the user to commit them. To run a workflow, send a
   `repository_dispatch` if the repo has a workflow for it; to re-run CI, push a commit.
