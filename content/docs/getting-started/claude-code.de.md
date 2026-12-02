@@ -44,6 +44,14 @@ Einmal alle 8 Stunden, im Claude-Code-Prompt:
 Beim ersten Login erscheint ein Code für <https://github.com/login/device>. Das Login-Token liegt
 in `~/.cache/agent-token/login.json`.
 
+Ein [Dev Container](../devcontainer/) hat ein eigenes Login, getrennt von dem des Hosts. Läuft
+Claude auf dem Host und ruft GitHub im Container auf, melden Sie sich dort aus demselben Prompt an
+(`docker exec` funktioniert genauso):
+
+```text
+! podman exec -u vscode <container> bash -lc 'agent-token --login'
+```
+
 ## Was in einer Sitzung passiert {#what-happens-in-a-session}
 
 Ein `SessionStart`-Hook prüft, ob das Repository das Topic `agent-token-broker` trägt. Wenn ja,
