@@ -29,7 +29,7 @@ export CLAUDE_CODE_OAUTH_TOKEN=<from `claude setup-token`>   # or ANTHROPIC_API_
 
 ## Run
 
-From inside a checkout (a clone or a git worktree):
+Run it from inside a checkout (a clone or a git worktree):
 
 ```sh
 /path/to/token-broker/agent-run                 # repository from the `origin` remote
@@ -39,14 +39,15 @@ From inside a checkout (a clone or a git worktree):
 
 `agent-run`:
 
-* gets an agent token with `agent-token` (device flow on first use) and renews it every 45
-  minutes while the session runs; the container reads it from a read-only file;
-* mounts the checkout at the same path, plus the main repository's `.git` for worktrees;
-* rewrites GitHub SSH remotes to HTTPS, so git pushes with the agent token;
-* sets the commit identity to `<app>[bot] <<bot user ID>+<app>[bot]@users.noreply.github.com>`;
-* keeps Claude Code's settings in the named volume `agent-claude`;
-* maps your user to the container user, so files keep your ownership;
-* installs the repository's toolchain from `mise.toml` or `.tool-versions` before Claude starts.
+* Gets an agent token with `agent-token`, with the device flow on first use. It renews the token
+  every 45 minutes while the session runs and gives it to the container as a read-only file.
+* Mounts the checkout at the same path, plus the `.git` of the main repository for worktrees.
+* Rewrites GitHub SSH remotes to HTTPS, so git pushes with the agent token.
+* Sets the commit identity to `<app>[bot] <<bot user ID>+<app>[bot]@users.noreply.github.com>`.
+* Keeps the settings of Claude Code in the named volume `agent-claude`.
+* Maps your user to the container user, so files keep your ownership.
+* Installs the toolchain of the repository from `mise.toml` or `.tool-versions` before Claude
+  starts.
 
 `AGENT_IMAGE` selects another image. `AGENT_PODMAN_ARGS` adds podman flags, for example
 `--entrypoint sh` for a shell instead of Claude.
@@ -69,8 +70,8 @@ agent write code and run `terraform plan` in CI instead.
 
 ## Limits
 
-* The token covers one repository: fetching private dependencies from other repositories, such as
+* The token covers one repository. Fetching private dependencies from other repositories, such as
   Go modules, fails.
-* Commits are unsigned; merge agent pull requests with squash.
+* Commits are unsigned. Merge agent pull requests with squash.
 * After 8 hours the login token expires and the next renewal prints a device code on the
   terminal.

@@ -3,7 +3,7 @@ title: Dokumentation
 ---
 
 Token Broker gibt Coding-Agenten wie Claude Code eine eigene GitHub-Identit채t. Ein Entwickler oder
-ein GitHub-Actions-Workflow weist sich aus, und der Broker liefert ein einst체ndiges Token der
+ein GitHub-Actions-Workflow weist sich aus. Der Broker liefert dann ein einst체ndiges Token der
 Agent-GitHub-App f체r genau ein Repository. Der private Schl체ssel der App verl채sst den Broker nie.
 
 {{< cards >}}
@@ -11,7 +11,7 @@ Agent-GitHub-App f체r genau ein Repository. Der private Schl체ssel der App verl�
     link="getting-started/"
     title="Erste Schritte"
     icon="play"
-    subtitle="Den Client installieren und das erste Agent-Token holen, oder den Broker deployen."
+    subtitle="Installiere den Client und hole dein erstes Agent-Token, oder stelle den Broker bereit."
   >}}
   {{< card
     link="guides/"

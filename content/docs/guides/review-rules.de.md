@@ -3,8 +3,8 @@ title: Review-Regeln setzen
 weight: 4
 ---
 
-Die Agent-App hat Schreibrechte auf Inhalte, daher würden ihre Freigaben auf erforderliche Reviews
-angerechnet. Bots können keine Code Owner sein, ein Code-Owner-Review schließt die Lücke. Jedes
+Die Agent-App hat Schreibrechte auf Inhalte, daher zählen ihre Freigaben für erforderliche
+Reviews. Bots können keine Code Owner sein, also schließt ein Code-Owner-Review die Lücke. Jedes
 Repository, auf dem die App installiert ist, braucht deshalb:
 
 1. Eine `CODEOWNERS`-Datei, die menschliche Teams nennt.
@@ -14,8 +14,8 @@ Repository, auf dem die App installiert ist, braucht deshalb:
 Commits und Pull Requests des Agenten erscheinen dann als Bot der App und brauchen ein
 menschliches Review.
 
-Wenn Sie signierte Commits verlangen, mergen Sie Agent-Pull-Requests mit **Squash**, damit der
-Commit auf dem geschützten Branch von GitHub erstellt und signiert wird. Siehe
+Wenn du signierte Commits verlangst, merge Agent-Pull-Requests mit **Squash**. Dann erstellt und
+signiert GitHub den Commit auf dem geschützten Branch. Siehe
 [Agent-Commits signieren](../signed-commits/).
 
 Siehe auch [GitHub-Apps einrichten](../github-apps/).

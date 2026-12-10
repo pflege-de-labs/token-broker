@@ -20,5 +20,5 @@ Wie der Broker entscheidet, wer ein Token bekommt, und was ein Agent erreichen k
   >}}
 {{< /cards >}}
 
-Die Entscheidungen hinter diesem Entwurf stehen als
-[ADRs](https://github.com/pflege-de-labs/token-broker/tree/main/docs/adr) im Repository.
+Die Maintainer halten die Entscheidungen hinter diesem Entwurf als
+[ADRs](https://github.com/pflege-de-labs/token-broker/tree/main/docs/adr) im Repository fest.

@@ -13,7 +13,7 @@ The script:
 
 * downloads `agent-token-<version>.tar.gz` from the release and verifies its sha256 against the
   release's `checksums.txt`;
-* installs the scripts into `$PREFIX/bin`, `PREFIX` defaulting to `~/.local`;
+* installs the scripts into `$PREFIX/bin` (`PREFIX` is `~/.local` by default);
 * installs `agent-gh` as `agent-gh`, never as `gh` on the host;
 * never changes your global git config.
 
@@ -34,4 +34,4 @@ curl -fsSL https://raw.githubusercontent.com/pflege-de-labs/token-broker/main/sc
 ```
 
 Every `v*` release carries `agent-token-<version>.tar.gz` (the scripts in `bin/`) and
-`checksums.txt`. The script needs `bash`, `curl` and `jq`; `gh` is needed for `agent-gh`.
+`checksums.txt`. The script needs `bash`, `curl` and `jq`. `agent-gh` also needs `gh`.

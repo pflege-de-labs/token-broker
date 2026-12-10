@@ -4,19 +4,19 @@ weight: 5
 ---
 
 The `agent-token` Dev Container Feature installs the client scripts, pinned to a release, into a
-devcontainer. It is published in
+devcontainer. The Feature is in
 [pflege-de-labs/devcontainer-features](https://github.com/pflege-de-labs/devcontainer-features#agent-token).
 
 The token-broker repository's own
 [`.devcontainer/`](https://github.com/pflege-de-labs/token-broker/tree/main/.devcontainer) is a
-working setup to copy. It:
+working setup to copy. The setup:
 
-* installs the scripts with the Feature (pinned by digest in `devcontainer.json`);
-* sets the bot identity and installs Claude Code and the toolchain from `mise.toml`;
-* adds a SessionStart hook as managed settings, which reminds you when the login is missing;
-* limits outbound traffic with an egress firewall to an allowlist of domains plus the broker host.
+* Installs the scripts with the Feature, pinned by digest in `devcontainer.json`.
+* Sets the bot identity and installs Claude Code and the toolchain from `mise.toml`.
+* Adds a SessionStart hook as managed settings. The hook reminds you when the login is missing.
+* Limits outbound traffic with an egress firewall to an allowlist of domains plus the broker host.
 
-On first attach the terminal shows a device code; log in there. With Podman, set
+On first attach, the terminal shows a device code. Log in there. With Podman, set
 `"dev.containers.dockerPath": "podman"` in your VS Code settings.
 
 ## Choose the client release
@@ -32,14 +32,14 @@ in devcontainer-features. To install another release, set the Feature's `version
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `version` | empty: the pinned release | A token-broker release, e.g. `0.7.0`. Checked only against that release's `checksums.txt`. |
+| `version` | empty: the pinned release | A token-broker release, for example `0.7.0`. Checked only against that release's `checksums.txt`. |
 
-A new client release becomes the default with a new Feature version. Rebuild the devcontainer to
-pick it up.
+A new client release becomes the default with a new Feature version. To use it, rebuild the
+devcontainer.
 
 ## Broker URL and login app
 
-Two Actions variables supply the broker URL and the login app client ID, not the repository:
+Two Actions variables supply the broker URL and the login app client ID. The repository does not:
 
 | Variable | Container environment |
 | --- | --- |
@@ -69,12 +69,12 @@ with `--env-file`:
 * VS Code forwards your credentials into devcontainers. The setup turns off
   `git.terminalAuthentication` and `github.gitAuthentication`, overrides `GIT_AUTHOR_*` and
   `GIT_COMMITTER_*`, and has the credential helper answer `quit=1` when it has no token. Your SSH
-  agent is still forwarded: the firewall blocks port 22, but it can still sign. For full
-  isolation use [`agent-run`](../container/).
+  agent is still forwarded. The firewall blocks port 22, but the SSH agent can still sign. For full
+  isolation, use [`agent-run`](../container/).
 * A git worktree does not work as the workspace, because its `.git` points outside the mount.
   Open a clone, and create worktrees inside it with
   `git worktree add --relative-paths .worktrees/<name> -b <branch>` (git 2.48+, `/.worktrees/` in
-  `.git/info/exclude`); their paths resolve in the container and on the host.
+  `.git/info/exclude`). Their paths resolve in the container and on the host.
 * Network access beyond the allowlist needs a change to `allowed-domains` and a rebuild.
 
 For an image without the Feature, see

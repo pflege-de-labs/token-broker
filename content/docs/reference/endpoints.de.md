@@ -26,8 +26,8 @@ Content-Type: application/json
 
 `scope` ist optional: `default` oder `workflows`. Siehe [Scopes](../../guides/scopes/).
 
-Das Bearer-Token bestimmt den Weg: Ein Token mit zwei Punkten ist ein GitHub-Actions-OIDC-Token,
-alles andere ein User-Token der Login-App. Der Body ist auf 4096 Bytes begrenzt.
+Das Bearer-Token bestimmt den Weg. Ein Token mit zwei Punkten ist ein GitHub-Actions-OIDC-Token.
+Jedes andere Token ist ein User-Token der Login-App. Der Broker begrenzt den Body auf 4096 Bytes.
 
 Antwort (200):
 
@@ -41,24 +41,24 @@ Das Token gilt für das eine Repository und lebt eine Stunde. Fehler sind Klarte
 | --- | --- |
 | 400 | Ungültiges JSON, `repo` ist nicht `owner/name`, oder `scope` ist unbekannt oder nicht aktiviert |
 | 401 | Fehlendes Bearer-Token, ungültiges oder unlesbares Actions-OIDC-Token, ungültiges Login-Token |
-| 403 | Repository außerhalb von `GITHUB_ORG`; App nicht auf dem Repository installiert; Actions-Token für ein anderes Repository oder einen anderen Subject; Ref oder Workflow nicht erlaubt; der Entwickler hat keinen Push-Zugriff; ein erhöhter `scope` ohne Login der letzten 10 Minuten (die Meldung verweist auf `agent-token --login`) oder für einen Workflow außerhalb von `ACTIONS_SCOPE_WORKFLOWS` |
+| 403 | Repository außerhalb von `GITHUB_ORG`. App nicht auf dem Repository installiert. Actions-Token für ein anderes Repository oder ein anderes Subject. Ref oder Workflow nicht erlaubt. Der Entwickler hat keinen Push-Zugriff. Ein erhöhter `scope` ohne Login der letzten 10 Minuten (die Meldung verweist auf `agent-token --login`) oder für einen Workflow außerhalb von `ACTIONS_SCOPE_WORKFLOWS` |
 | 500 | Signieren des App-JWT fehlgeschlagen |
-| 502 | GitHub ist fehlgeschlagen: Prüfung des Login-Tokens, Installation-Lookup, Berechtigungsabfrage oder Ausstellen des Tokens |
+| 502 | GitHub-Aufruf fehlgeschlagen: Prüfung des Login-Tokens, Installation-Lookup, Berechtigungsabfrage oder Ausstellen des Tokens |
 
 Bei einem Login-Token stellt der Broker nur dann ein Token aus, wenn der Entwickler `write`- oder
 `admin`-Zugriff auf das Repository hat. Bei einem Actions-Token müssen der Claim `repository` und
-der Claim `sub` beide das angeforderte Repository nennen, und konfigurierte Positivlisten für Refs
-und Workflows müssen passen.
+der Claim `sub` beide das angeforderte Repository nennen. Konfigurierte Positivlisten für Refs und
+Workflows müssen ebenfalls passen.
 
 Ein erhöhter Scope verlangt mehr. Bei einem Login-Token darf der Login höchstens 10 Minuten alt
-sein. Der Broker leitet das aus `expires_at` des Tokens minus 8 Stunden ab; ein Token ohne Ablauf
-wird abgelehnt. Bei einem Actions-Token muss `job_workflow_ref` zu `ACTIONS_SCOPE_WORKFLOWS`
-passen; leer lässt keinen zu.
+sein. Der Broker leitet das aus `expires_at` des Tokens minus 8 Stunden ab. Er lehnt ein Token ohne
+Ablauf ab. Bei einem Actions-Token muss `job_workflow_ref` zu `ACTIONS_SCOPE_WORKFLOWS` passen. Ist
+die Variable leer, passt kein Workflow.
 
 ## `POST /token/actions` {#post-tokenactions}
 
-Gleiche Anfrage und Antwort wie `/token`, aber ein Bearer-Token, das nicht wie ein JWT aufgebaut
-ist, bekommt 401 `only GitHub Actions OIDC tokens are accepted here`. Leiten Sie auf einer
+Anfrage und Antwort sind dieselben wie bei `/token`. Ein Bearer-Token, das nicht wie ein JWT
+aufgebaut ist, bekommt 401 `only GitHub Actions OIDC tokens are accepted here`. Leite auf einer
 öffentlichen Route nur diesen Pfad weiter.
 
 ## `GET /login-app` {#get-login-app}
@@ -73,9 +73,9 @@ ist, bekommt 401 `only GitHub Actions OIDC tokens are accepted here`. Leiten Sie
 
 ## `GET /readyz` {#get-readyz}
 
-200, wenn GitHub den App-Schlüssel akzeptiert (der Broker ruft `GET /app` mit einem App-JWT auf,
-Timeout 3 Sekunden), sonst 503 `not ready`.
+Liefert 200, wenn GitHub den App-Schlüssel akzeptiert. Der Broker ruft dafür `GET /app` mit einem
+App-JWT auf, Timeout 3 Sekunden. Sonst liefert er 503 `not ready`.
 
 ## `GET /metrics` {#get-metrics}
 
-Prometheus-Exposition-Format; siehe [Metriken](../metrics/).
+Die Antwort nutzt das Prometheus-Exposition-Format. Siehe [Metriken](../metrics/).

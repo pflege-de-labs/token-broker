@@ -11,7 +11,7 @@ The authoritative list with comments is
 
 | Value | Default | Meaning |
 | --- | --- | --- |
-| `replicaCount` | `2` | Stateless; a second replica covers pod restarts. |
+| `replicaCount` | `2` | Stateless. A second replica covers pod restarts. |
 | `image.repository` | `ghcr.io/pflege-de-labs/token-broker` | Image. |
 | `image.tag` | chart `appVersion` | Image tag. |
 | `image.pullPolicy` | `IfNotPresent` | |
@@ -46,13 +46,14 @@ The authoritative list with comments is
 
 `config.agentPermissions` is a map, for example
 `{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. List the
-full set; the agent app must be granted all of them. Add `checks: read` and `statuses: read` to
-read CI results on private repositories.
+full set. You must grant all of them to the agent app. To read CI results on private repositories,
+add `checks: read` and `statuses: read`.
 
-`config.scopes` takes only `workflows`, which adds `workflows: write` to that set; the app must be
-granted it. The broker does not start if `workflows` is enabled while `config.agentPermissions`
-holds `actions: write`. `config.actionsOidc.scopeWorkflows` lists the `job_workflow_ref` patterns
-of workflows that may request a scope; empty means none. See [Scopes](../../guides/scopes/).
+`config.scopes` takes only `workflows`, which adds `workflows: write` to that set. You must grant
+that permission to the app. The broker does not start if `workflows` is enabled while
+`config.agentPermissions` holds `actions: write`. `config.actionsOidc.scopeWorkflows` lists the
+`job_workflow_ref` patterns of workflows that can request a scope. Empty means none. See
+[Scopes](../../guides/scopes/).
 
 ## Secret
 
@@ -68,7 +69,7 @@ of workflows that may request a scope; empty means none. See [Scopes](../../guid
 | `ingress.enabled` | `false` | Developer and runner access to `/token`. Keep it internal where possible. Also `className`, `annotations`, `hosts`, `tls`. |
 | `httpRoute.enabled` | `false` | The same via a Gateway API `HTTPRoute`. Also `annotations`, `parentRefs`, `hostnames`, `rules`. |
 | `actionsRoute.enabled` | `false` | Public route for GitHub-hosted runners: forwards only `POST <path>` to `/token/actions`. Needs `parentRefs` (an internet-facing Gateway). |
-| `actionsRoute.path` | `/token/actions` | Public path, rewritten to `/token/actions`; set a prefix when the host is shared. |
+| `actionsRoute.path` | `/token/actions` | Public path, rewritten to `/token/actions`. If the host is shared, set a prefix. |
 | `actionsRoute.hostnames`, `.annotations`, `.labels` | empty | |
 
 ## Metrics

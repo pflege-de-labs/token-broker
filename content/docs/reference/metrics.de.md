@@ -3,9 +3,9 @@ title: Metriken
 weight: 6
 ---
 
-Der Broker exportiert Prometheus-Metriken unter `GET /metrics`. Die Instrumente heißen nach
-OpenTelemetry-Art, und der Prometheus-Exporter macht aus jedem Namen Unterstriche und ergänzt
-Einheiten- und Typ-Suffixe. Im Chart rendert `metrics.serviceMonitor.enabled` einen
+Der Broker exportiert Prometheus-Metriken unter `GET /metrics`. Der Broker benennt
+Instrumente nach OpenTelemetry-Art. Der Prometheus-Exporter schreibt jeden Namen mit Unterstrichen
+und ergänzt Einheiten- und Typ-Suffixe. Im Chart rendert `metrics.serviceMonitor.enabled` einen
 `ServiceMonitor`.
 
 | OpenTelemetry | Prometheus | Typ | Einheit |
@@ -13,7 +13,7 @@ Einheiten- und Typ-Suffixe. Im Chart rendert `metrics.serviceMonitor.enabled` ei
 | `broker.token.requests` | `broker_token_requests_total` | Counter | |
 | `broker.token.duration` | `broker_token_duration_seconds` | Histogramm (`_bucket`, `_sum`, `_count`) | Sekunden |
 
-Beide tragen drei Attribute:
+Beide Metriken tragen drei Attribute:
 
 | Attribut | Werte |
 | --- | --- |
@@ -25,5 +25,5 @@ Beide tragen drei Attribute:
 lange sie dauerten. Anfragen an `/token/actions` ohne ein Bearer-Token in JWT-Form zählen als
 `unauthenticated` mit `via` `actions` und erfassen keine Dauer.
 
-Der Exporter ergänzt außerdem `otel_scope_*`-Labels und eine Serie `target_info`, und die Go-Runtime-
-und Prozessmetriken der Standard-Prometheus-Registry werden mit ausgeliefert.
+Der Exporter ergänzt außerdem `otel_scope_*`-Labels und eine Serie `target_info`. Der Broker
+liefert zusätzlich die Go-Runtime- und Prozessmetriken der Standard-Prometheus-Registry aus.
