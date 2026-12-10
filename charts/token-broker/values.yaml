@@ -1,6 +1,6 @@
 # Default values for token-broker.
 
-# Stateless; a second replica covers pod restarts. Add anti-affinity for node failures.
+# Stateless. A second replica covers pod restarts. Add anti-affinity for node failures.
 replicaCount: 2
 
 image:
@@ -28,7 +28,7 @@ podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532
   runAsGroup: 65532
-  # Secret volume files are root-owned; group read lets the non-root process load the key.
+  # Secret volume files are root-owned. Group read lets the non-root process load the key.
   fsGroup: 65532
   seccompProfile:
     type: RuntimeDefault
@@ -56,12 +56,12 @@ config:
   # GitHub API base URL (GITHUB_API_URL). Empty uses https://api.github.com.
   apiUrl: ""
   # Agent token permissions (AGENT_PERMISSIONS), replacing the default contents, pull_requests,
-  # issues: write and metadata: read. List the full set; the agent app must be granted all of them.
-  # e.g. {contents: write, pull_requests: write, issues: write, metadata: read, actions: read,
-  #       checks: read, statuses: read} to read CI results on private repos.
+  # issues: write and metadata: read. List the full set. The agent app must be granted all of them.
+  # To read CI results on private repos, list for example {contents: write, pull_requests: write,
+  # issues: write, metadata: read, actions: read, checks: read, statuses: read}.
   agentPermissions: {}
-  # Opt-in scopes clients may request (AGENT_SCOPES): `workflows` adds workflows: write to the set
-  # above; the app must be granted it. There is no `actions` scope (ADR 19): agents start reviewed
+  # Opt-in scopes clients can request (AGENT_SCOPES): `workflows` adds workflows: write to the set
+  # above. The app must be granted it. There is no `actions` scope (ADR 19): agents start reviewed
   # workflows with repository_dispatch. The broker refuses to start if `workflows` is enabled while
   # agentPermissions holds actions: write.
   scopes: []
@@ -70,14 +70,14 @@ config:
     audience: token-broker
     # Empty uses https://token.actions.githubusercontent.com (ACTIONS_OIDC_ISSUER).
     issuer: ""
-    # Optional allowlists; empty allows any. `*` matches any characters, including `/`.
-    # Patterns for the `ref` claim (ACTIONS_ALLOWED_REFS), e.g. refs/heads/main.
+    # Optional allowlists. Empty allows any. `*` matches any characters, including `/`.
+    # Patterns for the `ref` claim (ACTIONS_ALLOWED_REFS), for example refs/heads/main.
     allowedRefs: []
-    # Patterns for the `job_workflow_ref` claim (ACTIONS_ALLOWED_WORKFLOWS), e.g.
+    # Patterns for the `job_workflow_ref` claim (ACTIONS_ALLOWED_WORKFLOWS), for example
     # pflege-de/agent-workflows/.github/workflows/agent.yml@refs/heads/main.
     allowedWorkflows: []
-    # Patterns for the `job_workflow_ref` claim of workflows that may request a scope
-    # (ACTIONS_SCOPE_WORKFLOWS), e.g. acme/app/.github/workflows/release.yml@refs/heads/main.
+    # Patterns for the `job_workflow_ref` claim of workflows that can request a scope
+    # (ACTIONS_SCOPE_WORKFLOWS), for example acme/app/.github/workflows/release.yml@refs/heads/main.
     # Empty: workflows get the default set only.
     scopeWorkflows: []
 
@@ -143,10 +143,10 @@ actionsRoute:
   enabled: false
   annotations: {}
   labels: {}
-  # An internet-facing Gateway; required when enabled.
+  # An internet-facing Gateway. Required when enabled.
   parentRefs: []
   hostnames: []
-  # Public path, rewritten to /token/actions; set a prefix when the host is shared.
+  # Public path, rewritten to /token/actions. Set a prefix when the host is shared.
   path: /token/actions
 
 resources: {}
@@ -171,7 +171,7 @@ readinessProbe:
 
 extraEnv: {}
 
-# Additional manifests rendered with the release, run through `tpl`; e.g. a
+# Additional manifests rendered with the release, run through `tpl`, for example a
 # SealedSecret or ExternalSecret providing `existingSecret`.
 extraObjects: []
 
