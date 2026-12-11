@@ -3,8 +3,8 @@ title: Documentation
 ---
 
 Token Broker gives coding agents such as Claude Code their own GitHub identity. A developer or a
-GitHub Actions workflow proves who they are, and the broker hands back a one-hour token of the
-agent GitHub App for a single repository. The app's private key never leaves the broker.
+GitHub Actions workflow proves who they are. The broker then returns a one-hour token of the agent
+GitHub App for a single repository. The app's private key never leaves the broker.
 
 {{< cards >}}
   {{< card

@@ -11,7 +11,7 @@ Values des Charts `token-broker`, veröffentlicht unter
 
 | Value | Standard | Bedeutung |
 | --- | --- | --- |
-| `replicaCount` | `2` | Zustandslos; ein zweites Replikat deckt Pod-Neustarts ab. |
+| `replicaCount` | `2` | Zustandslos. Ein zweites Replikat deckt Pod-Neustarts ab. |
 | `image.repository` | `ghcr.io/pflege-de-labs/token-broker` | Image. |
 | `image.tag` | `appVersion` des Charts | Image-Tag. |
 | `image.pullPolicy` | `IfNotPresent` | |
@@ -45,15 +45,15 @@ Values des Charts `token-broker`, veröffentlicht unter
 | `config.actionsOidc.scopeWorkflows` | `ACTIONS_SCOPE_WORKFLOWS` | `[]`: keine |
 
 `config.agentPermissions` ist eine Map, zum Beispiel
-`{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. Listen Sie
-die vollständige Menge auf; die Agent-App muss alle erhalten haben. Mit `checks: read` und
-`statuses: read` liest der Agent CI-Ergebnisse auch in privaten Repositories.
+`{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. Liste die
+vollständige Menge auf. Du musst der Agent-App alle erteilen. Um CI-Ergebnisse in privaten
+Repositories zu lesen, ergänze `checks: read` und `statuses: read`.
 
-`config.scopes` nimmt nur `workflows`, das dieser Menge `workflows: write` hinzufügt; die App muss
-diese Berechtigung erhalten haben. Der Broker startet nicht, wenn `workflows` aktiviert ist,
-während `config.agentPermissions` `actions: write` enthält. `config.actionsOidc.scopeWorkflows` listet
-die Muster für `job_workflow_ref` von Workflows, die einen Scope anfordern dürfen; leer heißt
-keine. Siehe [Scopes](../../guides/scopes/).
+`config.scopes` nimmt nur `workflows`. Das fügt dieser Menge `workflows: write` hinzu. Du musst der
+App diese Berechtigung erteilen. Der Broker startet nicht, wenn `workflows` aktiviert ist, während
+`config.agentPermissions` `actions: write` enthält. `config.actionsOidc.scopeWorkflows` listet die
+Muster für `job_workflow_ref` von Workflows, die einen Scope anfordern können. Leer heißt keine.
+Siehe [Scopes](../../guides/scopes/).
 
 ## Secret {#secret}
 
@@ -66,10 +66,10 @@ keine. Siehe [Scopes](../../guides/scopes/).
 
 | Value | Standard | Bedeutung |
 | --- | --- | --- |
-| `ingress.enabled` | `false` | Zugriff von Entwicklern und Runnern auf `/token`. Halten Sie ihn möglichst intern. Außerdem `className`, `annotations`, `hosts`, `tls`. |
+| `ingress.enabled` | `false` | Zugriff von Entwicklern und Runnern auf `/token`. Halte ihn möglichst intern. Außerdem `className`, `annotations`, `hosts`, `tls`. |
 | `httpRoute.enabled` | `false` | Dasselbe über eine Gateway-API-`HTTPRoute`. Außerdem `annotations`, `parentRefs`, `hostnames`, `rules`. |
 | `actionsRoute.enabled` | `false` | Öffentliche Route für GitHub-gehostete Runner: leitet nur `POST <path>` an `/token/actions` weiter. Braucht `parentRefs` (ein Gateway mit Internetzugang). |
-| `actionsRoute.path` | `/token/actions` | Öffentlicher Pfad, auf `/token/actions` umgeschrieben; setzen Sie ein Präfix, wenn der Host geteilt wird. |
+| `actionsRoute.path` | `/token/actions` | Öffentlicher Pfad, auf `/token/actions` umgeschrieben. Wenn der Host geteilt wird, setze ein Präfix. |
 | `actionsRoute.hostnames`, `.annotations`, `.labels` | leer | |
 
 ## Metriken {#metrics}

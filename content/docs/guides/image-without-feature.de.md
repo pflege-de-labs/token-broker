@@ -3,14 +3,14 @@ title: Die Skripte im eigenen Image nutzen
 weight: 5
 ---
 
-Wenn Sie das [Dev Container Feature](../../getting-started/devcontainer/) nicht nutzen können,
-installieren Sie die Client-Skripte selbst in Ihrem Image.
+Wenn du das [Dev Container Feature](../../getting-started/devcontainer/) nicht nutzen kannst,
+installiere die Client-Skripte selbst in deinem Image.
 
 ## Was das Image braucht {#what-the-image-needs}
 
-* `bash`, `curl`, `jq`, `git`, `gh`; `github-mcp-server` nur für den MCP-Server.
-* Die Skripte in `/usr/local/bin`, mit `agent-gh` **als `gh`** installiert. Es muss im `PATH` vor
-  dem echten `gh` stehen; der Wrapper findet das echte selbst.
+* `bash`, `curl`, `jq`, `git` und `gh`. Ergänze `github-mcp-server` nur für den MCP-Server.
+* Die Skripte in `/usr/local/bin`, mit `agent-gh` als `gh` installiert. Es muss im `PATH` vor
+  dem echten `gh` stehen. Der Wrapper findet das echte selbst.
 * `TOKEN_BROKER_URL` in der Umgebung.
 * Die System-git-Konfiguration:
 
@@ -26,17 +26,17 @@ installieren Sie die Client-Skripte selbst in Ihrem Image.
   ```
 
 * Ein Volume für `~/.cache/agent-token`, damit der Login Container-Neustarts übersteht. Es enthält
-  das Login-Token des Entwicklers (8 Stunden) und Agent-Tokens (1 Stunde); halten Sie es pro
-  Entwickler getrennt und teilen Sie es nie.
+  das Login-Token des Entwicklers (8 Stunden) und Agent-Tokens (1 Stunde). Lege für jeden
+  Entwickler ein eigenes Volume an und teile es nie.
 
-Der Agent soll nur als Agent-App handeln, daher verweigert der Wrapper `gh auth login`, `refresh`
-und `setup-git`. Außerhalb eines Checkouts meldet `gh auth status` den agent-token-Login. Befehle
-ohne ein einzelnes Ziel-Repository (`gh api orgs/...`) bekommen kein Agent-Token und schlagen
+Der Wrapper verweigert `gh auth login`, `refresh` und `setup-git`, damit der Agent nur als
+Agent-App handelt. Außerhalb eines Checkouts meldet `gh auth status` den agent-token-Login. Befehle
+ohne ein einzelnes Ziel-Repository (`gh api orgs/...`) bekommen kein Agent-Token. Sie schlagen
 absichtlich unauthentifiziert fehl.
 
 ## Ein festgelegtes Release installieren {#install-a-pinned-release}
 
-Prüfen Sie den Tarball gegen sein sha256 aus der `checksums.txt` des Releases:
+Stelle sicher, dass der Tarball zu seinem sha256 aus der `checksums.txt` des Releases passt:
 
 ```dockerfile
 FROM docker.io/library/debian:bookworm-slim
@@ -59,8 +59,8 @@ RUN git config --system credential.https://github.com.helper '' \
 ENV TOKEN_BROKER_URL=https://<broker>
 ```
 
-Das `gh` von Debian landet in `/usr/bin`, hinter `/usr/local/bin` im `PATH`. Ergänzen Sie Claude
-Code und Ihre Toolchain wie gewohnt.
+Das `gh` von Debian liegt in `/usr/bin`, hinter `/usr/local/bin` im `PATH`. Ergänze Claude Code
+und deine Toolchain.
 
 ## Bauen, starten, anmelden {#build-run-log-in}
 

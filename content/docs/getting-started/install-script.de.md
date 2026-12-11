@@ -3,7 +3,7 @@ title: Installationsskript
 weight: 3
 ---
 
-Installieren Sie die Client-Skripte aus einem Release-Tarball, ohne Paketmanager.
+Installiere die Client-Skripte aus einem Release-Tarball, ohne Paketmanager.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/pflege-de-labs/token-broker/main/scripts/install.sh | bash
@@ -13,11 +13,11 @@ Das Skript:
 
 * lädt `agent-token-<version>.tar.gz` aus dem Release und prüft dessen sha256 gegen die
   `checksums.txt` des Releases;
-* installiert die Skripte nach `$PREFIX/bin`, wobei `PREFIX` standardmäßig `~/.local` ist;
-* installiert `agent-gh` als `agent-gh`, nie als `gh` auf Ihrem Rechner;
-* ändert nie Ihre globale git-Konfiguration.
+* installiert die Skripte nach `$PREFIX/bin` (`PREFIX` ist standardmäßig `~/.local`);
+* installiert `agent-gh` als `agent-gh`, nie als `gh` auf deinem Rechner;
+* ändert nie deine globale git-Konfiguration.
 
-Stellen Sie sicher, dass `$PREFIX/bin` in Ihrem `PATH` liegt.
+Stelle sicher, dass `$PREFIX/bin` in deinem `PATH` liegt.
 
 ## Version festlegen {#pin-a-version}
 
@@ -34,4 +34,4 @@ curl -fsSL https://raw.githubusercontent.com/pflege-de-labs/token-broker/main/sc
 ```
 
 Jedes `v*`-Release enthält `agent-token-<version>.tar.gz` (die Skripte in `bin/`) und
-`checksums.txt`. Das Skript braucht `bash`, `curl` und `jq`; `gh` wird für `agent-gh` gebraucht.
+`checksums.txt`. Das Skript braucht `bash`, `curl` und `jq`. `agent-gh` braucht zusätzlich `gh`.

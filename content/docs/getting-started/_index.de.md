@@ -3,7 +3,7 @@ title: Erste Schritte
 weight: 1
 ---
 
-Wählen Sie, wie Ihr Agent läuft. Alle Wege brauchen die Broker-URL aus Ihrem Deployment. Wenn Ihre
+Wähle, wie dein Agent läuft. Alle Wege brauchen die Broker-URL aus deinem Deployment. Wenn deine
 Organisation sie als Actions-Variable `AGENT_TOKEN_BROKER_URL` veröffentlicht, findet das
 Claude-Code-Plugin sie selbst.
 
@@ -12,7 +12,7 @@ Claude-Code-Plugin sie selbst.
     link="claude-code/"
     title="Claude-Code-Plugin"
     icon="play"
-    subtitle="Der Hauptweg: Claude Code auf Ihrem Rechner, als Agent-App."
+    subtitle="Der Hauptweg: Claude Code auf deinem Rechner, als Agent-App."
   >}}
   {{< card
     link="homebrew/"

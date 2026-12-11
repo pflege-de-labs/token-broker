@@ -16,8 +16,11 @@ say the same thing — no more, no less.
 
 ## Translating
 
-* Formal address, "Sie", as the Teamster documentation does. Present tense, active voice, short
-  sentences.
+* Address the reader with "du" (du, dich, dir, dein), never "Sie". Use "ihr" or "wir" only where
+  the English text means a team, and "man" where no one specific is meant. Present tense, active
+  voice, short sentences.
+* Follow the rules of the einfaches-technisches-deutsch skill where it is available: condition
+  before action, no Konjunktiv, no "sollte" or "ggf.", no "z. B." or "bzw." in prose.
 * Write German that a German operator would write, not a word-by-word copy. Rebuild sentences
   freely; keep every fact, step, warning and link.
 * Keep unchanged: front matter keys, `weight`, code blocks, commands, YAML, JSON, configuration

@@ -4,27 +4,27 @@ weight: 5
 ---
 
 Das Dev Container Feature `agent-token` installiert die Client-Skripte, auf ein Release festgelegt,
-in einen Devcontainer. Es wird in
-[pflege-de-labs/devcontainer-features](https://github.com/pflege-de-labs/devcontainer-features#agent-token)
-veröffentlicht.
+in einen Devcontainer. Das Feature liegt in
+[pflege-de-labs/devcontainer-features](https://github.com/pflege-de-labs/devcontainer-features#agent-token).
 
 Das
 [`.devcontainer/`](https://github.com/pflege-de-labs/token-broker/tree/main/.devcontainer) des
-token-broker-Repositorys ist ein funktionierendes Setup zum Kopieren. Es:
+token-broker-Repositorys ist ein funktionierendes Setup zum Kopieren. Das Setup:
 
-* installiert die Skripte mit dem Feature (in `devcontainer.json` per Digest festgelegt);
-* setzt die Bot-Identität und installiert Claude Code sowie die Toolchain aus `mise.toml`;
-* ergänzt einen SessionStart-Hook als Managed Settings, der erinnert, wenn der Login fehlt;
-* begrenzt ausgehenden Verkehr mit einer Egress-Firewall auf eine Positivliste von Domains plus den
+* Installiert die Skripte mit dem Feature, in `devcontainer.json` per Digest festgelegt.
+* Setzt die Bot-Identität und installiert Claude Code sowie die Toolchain aus `mise.toml`.
+* Ergänzt einen SessionStart-Hook als Managed Settings. Der Hook erinnert dich, wenn der Login
+  fehlt.
+* Begrenzt ausgehenden Verkehr mit einer Egress-Firewall auf eine Positivliste von Domains plus den
   Broker-Host.
 
-Beim ersten Verbinden zeigt das Terminal einen Device-Code; melden Sie sich dort an. Mit Podman
-setzen Sie `"dev.containers.dockerPath": "podman"` in Ihren VS-Code-Einstellungen.
+Beim ersten Verbinden zeigt das Terminal einen Device-Code. Melde dich dort an. Mit Podman
+setze `"dev.containers.dockerPath": "podman"` in deinen VS-Code-Einstellungen.
 
 ## Client-Release wählen {#choose-the-client-release}
 
 Das Feature installiert das Release, auf das es festgelegt ist, und prüft den Download gegen eine
-in devcontainer-features geprüfte sha256. Für ein anderes Release setzen Sie die Option `version`
+in devcontainer-features geprüfte sha256. Für ein anderes Release setze die Option `version`
 des Features:
 
 ```jsonc
@@ -35,15 +35,15 @@ des Features:
 
 | Option | Standard | Beschreibung |
 | --- | --- | --- |
-| `version` | leer: das festgelegte Release | Ein token-broker-Release, z. B. `0.7.0`. Wird nur gegen die `checksums.txt` dieses Releases geprüft. |
+| `version` | leer: das festgelegte Release | Ein token-broker-Release, zum Beispiel `0.7.0`. Wird nur gegen die `checksums.txt` dieses Releases geprüft. |
 
-Ein neues Client-Release wird mit einer neuen Feature-Version zum Standard. Bauen Sie den
-Devcontainer neu, um es zu übernehmen.
+Ein neues Client-Release wird mit einer neuen Feature-Version zum Standard. Um es zu übernehmen,
+baue den Devcontainer neu.
 
 ## Broker-URL und Login-App {#broker-url-and-login-app}
 
-Zwei Actions-Variablen liefern die Broker-URL und die Client-ID der Login-App, nicht das
-Repository:
+Zwei Actions-Variablen liefern die Broker-URL und die Client-ID der Login-App. Das Repository
+liefert sie nicht:
 
 | Variable | Umgebung im Container |
 | --- | --- |
@@ -67,18 +67,18 @@ beide Variablen für das `origin`-Repository und schreibt `.devcontainer/.env`, 
 ## Gut zu wissen {#things-to-know}
 
 * Alles, was im Container committet oder gepusht wird, geht als Bot der Agent-App hinaus, auch
-  Commits aus der Source-Control-Ansicht von VS Code. Committen Sie als Sie selbst auf dem Rechner.
+  Commits aus der Source-Control-Ansicht von VS Code. Committe auf dem Rechner als du selbst.
 * Der Agent committet mit [`agent-commit`](../../guides/signed-commits/), damit Branches, die
   Signaturen verlangen, die Commits akzeptieren.
-* VS Code leitet Ihre Zugangsdaten in Devcontainer weiter. Das Setup schaltet
+* VS Code leitet deine Zugangsdaten in Devcontainer weiter. Das Setup schaltet
   `git.terminalAuthentication` und `github.gitAuthentication` ab, überschreibt `GIT_AUTHOR_*` und
-  `GIT_COMMITTER_*` und lässt den Credential-Helper `quit=1` antworten, wenn er kein Token hat. Ihr
-  SSH-Agent wird weiterhin weitergeleitet: Die Firewall blockiert Port 22, aber er kann noch
-  signieren. Für volle Isolation nutzen Sie [`agent-run`](../container/).
+  `GIT_COMMITTER_*` und lässt den Credential-Helper `quit=1` antworten, wenn er kein Token hat. Dein
+  SSH-Agent wird weiterhin weitergeleitet. Die Firewall blockiert Port 22, aber der SSH-Agent kann
+  noch signieren. Für volle Isolation nutze [`agent-run`](../container/).
 * Ein git Worktree funktioniert nicht als Workspace, weil sein `.git` außerhalb des Mounts zeigt.
-  Öffnen Sie einen Klon und legen Sie Worktrees darin an, mit
+  Öffne einen Klon und lege Worktrees darin an, mit
   `git worktree add --relative-paths .worktrees/<name> -b <branch>` (git 2.48+, `/.worktrees/` in
-  `.git/info/exclude`); ihre Pfade funktionieren dann im Container und auf dem Host.
+  `.git/info/exclude`). Ihre Pfade funktionieren dann im Container und auf dem Host.
 * Netzwerkzugriff über die Positivliste hinaus braucht eine Änderung an `allowed-domains` und einen
   Rebuild.
 

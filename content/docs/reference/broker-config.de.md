@@ -10,25 +10,25 @@ Der Broker liest seine Konfiguration aus Umgebungsvariablen. Das Helm-Chart erze
 | --- | --- | --- | --- |
 | `GITHUB_APP_ID` | `config.appId` | | App-ID der Agent-App. Pflicht. |
 | `GITHUB_APP_PRIVATE_KEY_FILE` | Secret-Schlüssel `private-key.pem` | | Pfad zum privaten Schlüssel der Agent-App. Pflicht. |
-| `GITHUB_ORG` | `config.org` | | Kommagetrennte Organisationen; nur deren Repositories bekommen Tokens. Pflicht. |
+| `GITHUB_ORG` | `config.org` | | Kommagetrennte Organisationen. Nur deren Repositories bekommen Tokens. Pflicht. |
 | `LOGIN_APP_CLIENT_ID` | `config.loginClientId` | | Client-ID der Login-App. Pflicht. |
 | `LOGIN_APP_CLIENT_SECRET` | Secret-Schlüssel `login-client-secret` | | Client-Secret der Login-App. Pflicht. |
 | `ACTIONS_OIDC_AUDIENCE` | `config.actionsOidc.audience` | `token-broker` | Audience, die Workflows anfordern müssen. |
 | `ACTIONS_OIDC_ISSUER` | `config.actionsOidc.issuer` | `https://token.actions.githubusercontent.com` | Aussteller der Actions-OIDC-Tokens. |
 | `ACTIONS_ALLOWED_REFS` | `config.actionsOidc.allowedRefs` | leer: beliebig | Kommagetrennte Glob-Muster für den Claim `ref`. |
 | `ACTIONS_ALLOWED_WORKFLOWS` | `config.actionsOidc.allowedWorkflows` | leer: beliebig | Kommagetrennte Glob-Muster für den Claim `job_workflow_ref`. |
-| `AGENT_PERMISSIONS` | `config.agentPermissions` | `contents:write,pull_requests:write,issues:write,metadata:read` | Berechtigungen jedes Agent-Tokens als `name:level,...`, Level `read` oder `write`. |
+| `AGENT_PERMISSIONS` | `config.agentPermissions` | `contents:write,pull_requests:write,issues:write,metadata:read` | Berechtigungen jedes Agent-Tokens als `name:level,...`. Das Level ist `read` oder `write`. |
 | `AGENT_SCOPES` | `config.scopes` | leer: keine | Kommagetrennte optionale Scopes, die Clients anfordern dürfen: `workflows`. Siehe [Scopes](../../guides/scopes/). |
 | `ACTIONS_SCOPE_WORKFLOWS` | `config.actionsOidc.scopeWorkflows` | leer: keine | Kommagetrennte Glob-Muster für den Claim `job_workflow_ref` von Workflows, die einen Scope anfordern dürfen. |
 | `LISTEN_ADDR` | | `:8080` | Listen-Adresse. |
 | `GITHUB_API_URL` | `config.apiUrl` | `https://api.github.com` | Basis-URL der GitHub-API. |
 
 In Glob-Mustern steht `*` für beliebige Zeichen einschließlich `/`. `AGENT_PERMISSIONS` ersetzt die
-Standardmenge: Listen Sie alle Berechtigungen auf, und die Agent-App muss jede davon erhalten
-haben, sonst verweigert GitHub das Token. Ein ungültiger Eintrag stoppt den Broker beim Start.
+Standardmenge. Liste alle Berechtigungen auf. Du musst jede davon der Agent-App erteilen, sonst
+verweigert GitHub das Token. Ein ungültiger Eintrag stoppt den Broker beim Start.
 
-`workflows` fügt der Menge aus `AGENT_PERMISSIONS` `workflows: write` hinzu; die Agent-App muss
-diese Berechtigung erhalten haben. Jeder andere Scope-Name, auch das entfernte `actions`, stoppt
+`workflows` fügt der Menge aus `AGENT_PERMISSIONS` `workflows: write` hinzu. Du musst diese
+Berechtigung der Agent-App erteilen. Jeder andere Scope-Name, auch das entfernte `actions`, stoppt
 den Broker beim Start. Der Broker startet auch nicht, wenn `workflows` aktiviert ist, während
 `AGENT_PERMISSIONS` `actions: write` enthält.
 

@@ -40,7 +40,7 @@ German one only when it is well known.
 
 Section headings: Getting started — Erste Schritte, Guides — Anleitungen, Reference — Referenz,
 Concepts — Konzepte, Release notes — Versionshinweise, Related — Verwandte Themen, Next steps —
-Nächste Schritte, Before you start — Bevor Sie beginnen, See also — Siehe auch.
+Nächste Schritte, Before you start — Bevor du beginnst, See also — Siehe auch.
 
 Stay in English: environment variables, flags, endpoints, metric names, code, file paths, HTTP
 headers, product names (GitHub, GitHub Actions, GitHub App, Claude Code, Homebrew, Helm, Kubernetes,

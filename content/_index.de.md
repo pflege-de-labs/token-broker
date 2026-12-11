@@ -18,7 +18,7 @@ layout: hextra-home
 {{< hextra/hero-subtitle >}}
   Entwickler und GitHub-Actions-Workflows tauschen einen Identitätsnachweis gegen ein kurzlebiges
   Token einer eigenen Agent-GitHub-App. Commits und Pull Requests des Agenten erscheinen als Bot
-  der App und brauchen ein menschliches Review, und die Zugangsdaten der Entwickler erreichen den
+  der App und brauchen ein menschliches Review. Die Zugangsdaten der Entwickler erreichen den
   Agenten nie.
 {{< /hextra/hero-subtitle >}}
 </div>
@@ -50,12 +50,12 @@ layout: hextra-home
   {{< card
     title="Privater Schlüssel bleibt im Broker"
     icon="shield-check"
-    subtitle="Der private Schlüssel der App liegt im Broker; Agenten und Arbeitsplätze sehen ihn nie."
+    subtitle="Der private Schlüssel der App liegt im Broker. Agenten und Arbeitsplätze sehen ihn nie."
   >}}
   {{< card
     title="Audit-Log"
     icon="document-text"
-    subtitle="Jedes ausgestellte oder abgelehnte Token wird protokolliert: wer, was, warum."
+    subtitle="Jedes ausgestellte oder abgelehnte Token steht im Log: wer, welches Repository, warum."
   >}}
   {{< card
     title="Agent-Container"
@@ -76,7 +76,8 @@ layout: hextra-home
 | Entwickler (lokaler Agent) | User-Token einer Login-App ohne Berechtigungen, per Device Flow | `POST /token` |
 | GitHub-Actions-Workflow | das OIDC-Token des Workflows | `POST /token/actions` (oder `/token`) |
 
-Ein Token wird nur ausgestellt, wenn der Entwickler Schreibzugriff auf das Repository hat oder die
-Claims `repository` und `sub` des OIDC-Tokens es nennen, und die Agent-App dort installiert ist.
+Der Broker stellt ein Token nur aus, wenn zwei Bedingungen gelten. Der Entwickler hat
+Schreibzugriff auf das Repository, oder die Claims `repository` und `sub` des OIDC-Tokens nennen
+es. Die Agent-App ist dort installiert.
 
 </div>

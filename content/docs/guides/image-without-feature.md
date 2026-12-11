@@ -8,9 +8,9 @@ client scripts in your image yourself.
 
 ## What the image needs
 
-* `bash`, `curl`, `jq`, `git`, `gh`; `github-mcp-server` only for the MCP server.
-* The scripts in `/usr/local/bin`, with `agent-gh` installed **as `gh`**. It must come before the
-  real `gh` in `PATH`; the wrapper finds the real one itself.
+* `bash`, `curl`, `jq`, `git` and `gh`. Add `github-mcp-server` only for the MCP server.
+* The scripts in `/usr/local/bin`, with `agent-gh` installed as `gh`. It must come before the real
+  `gh` in `PATH`. The wrapper finds the real one itself.
 * `TOKEN_BROKER_URL` in the environment.
 * System git config:
 
@@ -25,17 +25,18 @@ client scripts in your image yourself.
   git config --system --add url.https://github.com/.insteadOf ssh://git@github.com/
   ```
 
-* A volume for `~/.cache/agent-token`, so the login survives container restarts. It holds the
-  developer's login token (8 hours) and agent tokens (1 hour); keep it per developer, never
-  shared.
+* A volume for `~/.cache/agent-token`, so that the login survives container restarts. It holds the
+  login token of the developer (8 hours) and agent tokens (1 hour). Keep one volume for each
+  developer and never share it.
 
-The agent should act only as the agent app, so the wrapper refuses `gh auth login`, `refresh` and
-`setup-git`. Outside a checkout, `gh auth status` reports the agent-token login. Commands without
-one target repository (`gh api orgs/...`) get no agent token and fail unauthenticated, by design.
+The wrapper refuses `gh auth login`, `refresh` and `setup-git`, so that the agent acts only as the
+agent app. Outside a checkout, `gh auth status` reports the agent-token login. Commands without
+one target repository (`gh api orgs/...`) get no agent token. They fail unauthenticated, by
+design.
 
 ## Install a pinned release
 
-Check the tarball against its sha256 from the release's `checksums.txt`:
+Make sure that the tarball matches its sha256 from the `checksums.txt` of the release:
 
 ```dockerfile
 FROM docker.io/library/debian:bookworm-slim
@@ -58,8 +59,8 @@ RUN git config --system credential.https://github.com.helper '' \
 ENV TOKEN_BROKER_URL=https://<broker>
 ```
 
-Debian's `gh` lands in `/usr/bin`, after `/usr/local/bin` in `PATH`. Add Claude Code and your
-toolchain as usual.
+The `gh` of Debian is in `/usr/bin`, which comes after `/usr/local/bin` in `PATH`. Add Claude Code
+and your toolchain.
 
 ## Build, run, log in
 

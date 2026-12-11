@@ -18,7 +18,7 @@ layout: hextra-home
 {{< hextra/hero-subtitle >}}
   Developers and GitHub Actions workflows exchange proof of who they are for a short-lived token
   of a dedicated agent GitHub App. Agent commits and pull requests show up as the app's bot and
-  need a human review, and developer credentials never reach the agent.
+  need a human review. Developer credentials never reach the agent.
 {{< /hextra/hero-subtitle >}}
 </div>
 
@@ -49,7 +49,7 @@ layout: hextra-home
   {{< card
     title="Private key stays put"
     icon="shield-check"
-    subtitle="The app's private key lives in the broker; agents and workstations never see it."
+    subtitle="The private key of the app lives in the broker. Agents and workstations never see it."
   >}}
   {{< card
     title="Audit log"
@@ -75,7 +75,8 @@ layout: hextra-home
 | Developer (local agent) | user token of a permission-less login app, via device flow | `POST /token` |
 | GitHub Actions workflow | the workflow's OIDC token | `POST /token/actions` (or `/token`) |
 
-A token is issued only if the developer has write access to the repository, or the OIDC token's
-`repository` and `sub` claims name it, and the agent app is installed there.
+The broker issues a token only if two conditions are true. The developer has write access to the
+repository, or the `repository` and `sub` claims of the OIDC token name it. The agent app is
+installed there.
 
 </div>

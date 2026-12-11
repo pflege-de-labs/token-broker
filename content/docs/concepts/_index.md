@@ -20,5 +20,5 @@ How the broker decides who gets a token, and what an agent can and cannot reach.
   >}}
 {{< /cards >}}
 
-The decisions behind this design are recorded as
+The maintainers record the decisions behind this design as
 [ADRs](https://github.com/pflege-de-labs/token-broker/tree/main/docs/adr) in the repository.

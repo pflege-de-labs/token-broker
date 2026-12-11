@@ -11,12 +11,14 @@ which runners can use it.
 | GitHub-hosted | public `POST <public base URL>/token/actions` | `actionsRoute` |
 | self-hosted with internal network access | internal `POST <internal URL>/token/actions` (or `/token`) | `httpRoute` or the Service |
 
-`/token/actions` accepts Actions OIDC tokens and nothing else, so `actionsRoute` can be public: it
-forwards exactly one path, `POST` only, and developer logins, probes and metrics stay internal.
+`/token/actions` accepts Actions OIDC tokens and nothing else. For this reason `actionsRoute` can be
+public. It forwards exactly one path and only `POST`. Developer logins, probes and metrics stay
+internal.
 
 ## Workflow
 
-Workflows pick runner and broker URL from Actions variables, so one workflow serves both setups:
+Workflows pick the runner and the broker URL from Actions variables. One workflow then serves both
+setups:
 
 ```yaml
 jobs:
@@ -42,21 +44,24 @@ jobs:
 ```
 
 The audience must match `ACTIONS_OIDC_AUDIENCE` (default `token-broker`).
-`AGENT_TOKEN_BROKER_ACTIONS_URL` is the organization's Actions variable with the broker's base URL
-for workflows: the public route for GitHub-hosted runners, or the internal URL for self-hosted
-runners. The workflow appends `/token/actions`. `AGENT_TOKEN_BROKER_URL` is the internal URL for
-developer machines ([Dev Container](../../getting-started/devcontainer/)); the public route does
-not serve their logins.
+`AGENT_TOKEN_BROKER_ACTIONS_URL` is the Actions variable of the organization that holds the base
+URL of the broker for workflows. For GitHub-hosted runners, it is the public route. For self-hosted
+runners, it is the internal URL. The workflow appends `/token/actions`.
 
-The token covers only the repository the workflow runs in: the broker requires both the
-`repository` claim and `sub` to name the requested repository. `sub` is either the classic
-`repo:owner/name:…` or the immutable `repo:owner@ID/name@ID:…`, whose IDs are checked against the
-signed ID claims. The token expires after one hour.
+`AGENT_TOKEN_BROKER_URL` is the internal URL for developer machines
+([Dev Container](../../getting-started/devcontainer/)). The public route does not serve their
+logins.
+
+The token covers only the repository that the workflow runs in. The broker requires that the
+`repository` claim and `sub` both name the requested repository. `sub` is either the classic
+`repo:owner/name:…` or the immutable `repo:owner@ID/name@ID:…`. The broker checks the IDs of the
+immutable form against the signed ID claims. The token expires after one hour.
 
 ## Restrict refs and workflows
 
-By default any workflow in a repository the app is installed on may get a token. Two chart values
-narrow that. Both are lists of patterns where `*` matches any characters, including `/`:
+By default, any workflow in a repository that has the app installed can get a token. Two chart
+values narrow that. Both are lists of patterns. In a pattern, `*` matches any characters, including
+`/`:
 
 ```yaml
 config:
@@ -73,6 +78,7 @@ agents on pull requests.
 
 ## Request a scope
 
-A workflow gets the `workflows` [scope](../scopes/) with `"scope":"workflows"` in the
-request body, only if the deployment enables it and the workflow's `job_workflow_ref` matches
-`config.actionsOidc.scopeWorkflows`. That list is empty by default, so no workflow gets a scope.
+To get the `workflows` [scope](../scopes/), a workflow sends `"scope":"workflows"` in the request
+body. The workflow gets the scope only if the deployment enables it and the `job_workflow_ref` of
+the workflow matches `config.actionsOidc.scopeWorkflows`. That list is empty by default, so no
+workflow gets a scope.

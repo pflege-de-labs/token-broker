@@ -25,16 +25,16 @@ agent-token --permissions org/repo    prints the permissions GitHub granted that
 agent-token --version                 prints the version (from v0.7.0)
 ```
 
-Das Login-Token wird 8 Stunden in `~/.cache/agent-token/login.json` (Modus 600) zwischengespeichert.
-Ein Token je Repository wird wiederverwendet, bis es in 5 Minuten abläuft. Braucht
-`TOKEN_BROKER_URL`. Die Client-ID der Login-App kommt vom Broker (`GET /login-app`);
+Der Befehl speichert das Login-Token 8 Stunden in `~/.cache/agent-token/login.json` (Modus 600)
+zwischen. Er verwendet ein Token je Repository wieder, bis es in 5 Minuten abläuft. Er braucht
+`TOKEN_BROKER_URL`. Die Client-ID der Login-App kommt vom Broker (`GET /login-app`).
 `LOGIN_APP_CLIENT_ID` überschreibt sie.
 
 `AGENT_TOKEN_SCOPE=workflows` fordert den erhöhten [Scope](../../guides/scopes/) an.
 `agent-commit`, `agent-gh`, der git-Credential-Helper und `agent-run` beachten ihn, weil sie
-`agent-token` aufrufen. Ein Token mit Scope wird getrennt vom Default-Token in
-`repos/<owner>__<repo>@<scope>.json` zwischengespeichert. Der Broker gewährt den Scope nur, wenn
-der Login höchstens 10 Minuten alt ist: Führen Sie zuerst `agent-token --login` aus.
+`agent-token` aufrufen. Der Client speichert ein Token mit Scope getrennt vom Default-Token in
+`repos/<owner>__<repo>@<scope>.json` zwischen. Der Broker gewährt den Scope nur, wenn der Login
+höchstens 10 Minuten alt ist. Führe zuerst `agent-token --login` aus.
 
 Alle Aufrufe außer `--login` setzen `AGENT_TOKEN_NONINTERACTIVE=1` und scheitern mit
 `run: agent-token --login`, statt auf einen Device-Code zu warten, den niemand sieht.
@@ -43,18 +43,18 @@ Alle Aufrufe außer `--login` setzen `AGENT_TOKEN_NONINTERACTIVE=1` und scheiter
 
 Ein git-Credential-Helper, der Anfragen für `github.com` mit einem Agent-Token für das angefragte
 Repository beantwortet und für andere Hosts schweigt. Hat er kein Token, antwortet er `quit=1`,
-damit kein späterer Helper an seiner Stelle antwortet. Er braucht `credential.useHttpPath=true`,
-sonst sendet git keinen Pfad. Die System-git-Konfiguration steht unter
+damit kein späterer Helper an seiner Stelle antwortet. Er braucht `credential.useHttpPath=true`.
+Sonst sendet git keinen Pfad. Die System-git-Konfiguration steht unter
 [Die Skripte im eigenen Image nutzen](../../guides/image-without-feature/).
 
 ## `agent-gh` {#agent-gh}
 
 Führt das echte `gh` mit `GH_TOKEN` als Agent-Token für das Ziel-Repository aus. Das Ziel ist das
-Flag `--repo`/`-R`, sonst `GH_REPO`, sonst der Remote `origin`. Installieren Sie es in Containern
-als `gh`, im `PATH` vor dem echten `gh`; auf dem Rechner installiert das Installationsskript es als
-`agent-gh`.
+Flag `--repo` oder `-R`. Ohne das Flag ist es `GH_REPO`, dann der Remote `origin`. Installiere es in
+Containern als `gh` im `PATH` vor dem echten `gh`. Auf dem Rechner installiert das
+Installationsskript es als `agent-gh`.
 
-* `gh auth login`, `refresh` und `setup-git` werden verweigert.
+* `agent-gh` verweigert `gh auth login`, `refresh` und `setup-git`.
 * Außerhalb eines Checkouts meldet `gh auth status` den agent-token-Login.
 * Befehle ohne ein einzelnes Ziel-Repository (`gh api orgs/...`) bekommen kein Agent-Token und
   laufen mit der eigenen Authentifizierung von `gh`, falls vorhanden.
@@ -62,18 +62,18 @@ als `gh`, im `PATH` vor dem echten `gh`; auf dem Rechner installiert das Install
 ## `agent-github-mcp` {#agent-github-mcp}
 
 Startet `github-mcp-server stdio` mit einem Agent-Token für das `origin`-Repository des aktuellen
-Verzeichnisses; weitere Argumente gehen an den Server. Registrieren Sie es bei Claude Code:
+Verzeichnisses. Weitere Argumente gehen an den Server. Registriere es bei Claude Code:
 
 ```sh
 claude mcp add --scope user github -- agent-github-mcp --toolsets repos,issues,pull_requests
 ```
 
-* Das Token steht für die Lebensdauer des Serverprozesses fest: Nach 1 Stunde schlagen Aufrufe mit
-  401 fehl. Verbinden Sie sich über `/mcp` neu.
-* Ein Repository je Server. Für ein anderes Repository brauchen Sie eine dort gestartete Sitzung.
+* Das Token steht für die Lebensdauer des Serverprozesses fest. Nach 1 Stunde schlagen Aufrufe mit
+  401 fehl. Verbinde dich mit `/mcp` neu.
+* Ein Repository je Server. Für ein anderes Repository starte dort eine Sitzung.
 * Installation-Tokens können keine User-Endpunkte aufrufen, daher scheitern Tools wie `get_me`.
 
-Der gehostete GitHub-MCP-Server und der claude.ai-GitHub-Connector nutzen Ihre eigene Identität,
+Der gehostete GitHub-MCP-Server und der claude.ai-GitHub-Connector nutzen deine eigene Identität,
 nicht die des Agenten.
 
 ## `agent-commit` {#agent-commit}
@@ -83,9 +83,9 @@ agent-commit -m <message> [-m <paragraph>]...
 agent-commit -F <file>
 ```
 
-Committet die gestageten Änderungen über GraphQL `createCommitOnBranch`, sodass GitHub den Commit
-signiert, pusht ihn und setzt den lokalen Branch darauf. Details und Grenzen:
-[Agent-Commits signieren](../../guides/signed-commits/). `AGENT_COMMIT_MODE=local` führt stattdessen
-ein einfaches `git commit` mit den Argumenten aus. Änderungen, deren Dateiinhalte
-`AGENT_COMMIT_MAX_BYTES` (Bytes, Standard `3000000`) übersteigen, werden als mehrere Commits mit
-`(part i/n)` in der Betreffzeile übertragen.
+Der Befehl committet die gestageten Änderungen über GraphQL `createCommitOnBranch`. Dabei
+signiert GitHub den Commit. Der Befehl pusht ihn und setzt den lokalen Branch darauf. Details und
+Grenzen stehen unter [Agent-Commits signieren](../../guides/signed-commits/).
+`AGENT_COMMIT_MODE=local` führt stattdessen ein normales `git commit` mit den Argumenten aus. Wenn
+die Dateiinhalte der Änderungen `AGENT_COMMIT_MAX_BYTES` (Bytes, Standard `3000000`) übersteigen,
+sendet der Befehl mehrere Commits mit `(part i/n)` in der Betreffzeile.
