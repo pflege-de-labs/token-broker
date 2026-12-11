@@ -50,37 +50,37 @@ data-copied-label="Kopiert!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Das Login-Token wird 8 Stunden in &lt;code&gt;~/.cache/agent-token/login.json&lt;/code&gt; (Modus 600) zwischengespeichert.
-Ein Token je Repository wird wiederverwendet, bis es in 5 Minuten abläuft. Braucht
-&lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt;. Die Client-ID der Login-App kommt vom Broker (&lt;code&gt;GET /login-app&lt;/code&gt;);
+&lt;p&gt;Der Befehl speichert das Login-Token 8 Stunden in &lt;code&gt;~/.cache/agent-token/login.json&lt;/code&gt; (Modus 600)
+zwischen. Er verwendet ein Token je Repository wieder, bis es in 5 Minuten abläuft. Er braucht
+&lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt;. Die Client-ID der Login-App kommt vom Broker (&lt;code&gt;GET /login-app&lt;/code&gt;).
 &lt;code&gt;LOGIN_APP_CLIENT_ID&lt;/code&gt; überschreibt sie.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;AGENT_TOKEN_SCOPE=workflows&lt;/code&gt; fordert den erhöhten &lt;a href="../../guides/scopes/"&gt;Scope&lt;/a&gt; an.
 &lt;code&gt;agent-commit&lt;/code&gt;, &lt;code&gt;agent-gh&lt;/code&gt;, der git-Credential-Helper und &lt;code&gt;agent-run&lt;/code&gt; beachten ihn, weil sie
-&lt;code&gt;agent-token&lt;/code&gt; aufrufen. Ein Token mit Scope wird getrennt vom Default-Token in
-&lt;code&gt;repos/&amp;lt;owner&amp;gt;__&amp;lt;repo&amp;gt;@&amp;lt;scope&amp;gt;.json&lt;/code&gt; zwischengespeichert. Der Broker gewährt den Scope nur, wenn
-der Login höchstens 10 Minuten alt ist: Führen Sie zuerst &lt;code&gt;agent-token --login&lt;/code&gt; aus.&lt;/p&gt;
+&lt;code&gt;agent-token&lt;/code&gt; aufrufen. Der Client speichert ein Token mit Scope getrennt vom Default-Token in
+&lt;code&gt;repos/&amp;lt;owner&amp;gt;__&amp;lt;repo&amp;gt;@&amp;lt;scope&amp;gt;.json&lt;/code&gt; zwischen. Der Broker gewährt den Scope nur, wenn der Login
+höchstens 10 Minuten alt ist. Führe zuerst &lt;code&gt;agent-token --login&lt;/code&gt; aus.&lt;/p&gt;
 &lt;p&gt;Alle Aufrufe außer &lt;code&gt;--login&lt;/code&gt; setzen &lt;code&gt;AGENT_TOKEN_NONINTERACTIVE=1&lt;/code&gt; und scheitern mit
 &lt;code&gt;run: agent-token --login&lt;/code&gt;, statt auf einen Device-Code zu warten, den niemand sieht.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="agent-token-git-credential"&gt;&lt;code&gt;agent-token-git-credential&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="agent-token-git-credential"&gt;&lt;/span&gt;
 &lt;a href="#agent-token-git-credential" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Ein git-Credential-Helper, der Anfragen für &lt;code&gt;github.com&lt;/code&gt; mit einem Agent-Token für das angefragte
 Repository beantwortet und für andere Hosts schweigt. Hat er kein Token, antwortet er &lt;code&gt;quit=1&lt;/code&gt;,
-damit kein späterer Helper an seiner Stelle antwortet. Er braucht &lt;code&gt;credential.useHttpPath=true&lt;/code&gt;,
-sonst sendet git keinen Pfad. Die System-git-Konfiguration steht unter
+damit kein späterer Helper an seiner Stelle antwortet. Er braucht &lt;code&gt;credential.useHttpPath=true&lt;/code&gt;.
+Sonst sendet git keinen Pfad. Die System-git-Konfiguration steht unter
 &lt;a href="../../guides/image-without-feature/"&gt;Die Skripte im eigenen Image nutzen&lt;/a&gt;.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="agent-gh"&gt;&lt;code&gt;agent-gh&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="agent-gh"&gt;&lt;/span&gt;
 &lt;a href="#agent-gh" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Führt das echte &lt;code&gt;gh&lt;/code&gt; mit &lt;code&gt;GH_TOKEN&lt;/code&gt; als Agent-Token für das Ziel-Repository aus. Das Ziel ist das
-Flag &lt;code&gt;--repo&lt;/code&gt;/&lt;code&gt;-R&lt;/code&gt;, sonst &lt;code&gt;GH_REPO&lt;/code&gt;, sonst der Remote &lt;code&gt;origin&lt;/code&gt;. Installieren Sie es in Containern
-als &lt;code&gt;gh&lt;/code&gt;, im &lt;code&gt;PATH&lt;/code&gt; vor dem echten &lt;code&gt;gh&lt;/code&gt;; auf dem Rechner installiert das Installationsskript es als
-&lt;code&gt;agent-gh&lt;/code&gt;.&lt;/p&gt;
+Flag &lt;code&gt;--repo&lt;/code&gt; oder &lt;code&gt;-R&lt;/code&gt;. Ohne das Flag ist es &lt;code&gt;GH_REPO&lt;/code&gt;, dann der Remote &lt;code&gt;origin&lt;/code&gt;. Installiere es in
+Containern als &lt;code&gt;gh&lt;/code&gt; im &lt;code&gt;PATH&lt;/code&gt; vor dem echten &lt;code&gt;gh&lt;/code&gt;. Auf dem Rechner installiert das
+Installationsskript es als &lt;code&gt;agent-gh&lt;/code&gt;.&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;gh auth login&lt;/code&gt;, &lt;code&gt;refresh&lt;/code&gt; und &lt;code&gt;setup-git&lt;/code&gt; werden verweigert.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;agent-gh&lt;/code&gt; verweigert &lt;code&gt;gh auth login&lt;/code&gt;, &lt;code&gt;refresh&lt;/code&gt; und &lt;code&gt;setup-git&lt;/code&gt;.&lt;/li&gt;
 &lt;li&gt;Außerhalb eines Checkouts meldet &lt;code&gt;gh auth status&lt;/code&gt; den agent-token-Login.&lt;/li&gt;
 &lt;li&gt;Befehle ohne ein einzelnes Ziel-Repository (&lt;code&gt;gh api orgs/...&lt;/code&gt;) bekommen kein Agent-Token und
 laufen mit der eigenen Authentifizierung von &lt;code&gt;gh&lt;/code&gt;, falls vorhanden.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 data-hextra-search-id="agent-github-mcp"&gt;&lt;code&gt;agent-github-mcp&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="agent-github-mcp"&gt;&lt;/span&gt;
 &lt;a href="#agent-github-mcp" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Startet &lt;code&gt;github-mcp-server stdio&lt;/code&gt; mit einem Agent-Token für das &lt;code&gt;origin&lt;/code&gt;-Repository des aktuellen
-Verzeichnisses; weitere Argumente gehen an den Server. Registrieren Sie es bei Claude Code:&lt;/p&gt;
+Verzeichnisses. Weitere Argumente gehen an den Server. Registriere es bei Claude Code:&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;claude mcp add --scope user github -- agent-github-mcp --toolsets repos,issues,pull_requests&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
@@ -95,12 +95,12 @@ data-copied-label="Kopiert!"
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;ul&gt;
-&lt;li&gt;Das Token steht für die Lebensdauer des Serverprozesses fest: Nach 1 Stunde schlagen Aufrufe mit
-401 fehl. Verbinden Sie sich über &lt;code&gt;/mcp&lt;/code&gt; neu.&lt;/li&gt;
-&lt;li&gt;Ein Repository je Server. Für ein anderes Repository brauchen Sie eine dort gestartete Sitzung.&lt;/li&gt;
+&lt;li&gt;Das Token steht für die Lebensdauer des Serverprozesses fest. Nach 1 Stunde schlagen Aufrufe mit
+401 fehl. Verbinde dich mit &lt;code&gt;/mcp&lt;/code&gt; neu.&lt;/li&gt;
+&lt;li&gt;Ein Repository je Server. Für ein anderes Repository starte dort eine Sitzung.&lt;/li&gt;
 &lt;li&gt;Installation-Tokens können keine User-Endpunkte aufrufen, daher scheitern Tools wie &lt;code&gt;get_me&lt;/code&gt;.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;Der gehostete GitHub-MCP-Server und der claude.ai-GitHub-Connector nutzen Ihre eigene Identität,
+&lt;p&gt;Der gehostete GitHub-MCP-Server und der claude.ai-GitHub-Connector nutzen deine eigene Identität,
 nicht die des Agenten.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="agent-commit"&gt;&lt;code&gt;agent-commit&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="agent-commit"&gt;&lt;/span&gt;
 &lt;a href="#agent-commit" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
@@ -117,12 +117,12 @@ data-copied-label="Kopiert!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Committet die gestageten Änderungen über GraphQL &lt;code&gt;createCommitOnBranch&lt;/code&gt;, sodass GitHub den Commit
-signiert, pusht ihn und setzt den lokalen Branch darauf. Details und Grenzen:
-&lt;a href="../../guides/signed-commits/"&gt;Agent-Commits signieren&lt;/a&gt;. &lt;code&gt;AGENT_COMMIT_MODE=local&lt;/code&gt; führt stattdessen
-ein einfaches &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Änderungen, deren Dateiinhalte
-&lt;code&gt;AGENT_COMMIT_MAX_BYTES&lt;/code&gt; (Bytes, Standard &lt;code&gt;3000000&lt;/code&gt;) übersteigen, werden als mehrere Commits mit
-&lt;code&gt;(part i/n)&lt;/code&gt; in der Betreffzeile übertragen.&lt;/p&gt;</description></item><item><title>Client-Umgebung</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/client-env/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/client-env/</guid><description>
+&lt;p&gt;Der Befehl committet die gestageten Änderungen über GraphQL &lt;code&gt;createCommitOnBranch&lt;/code&gt;. Dabei
+signiert GitHub den Commit. Der Befehl pusht ihn und setzt den lokalen Branch darauf. Details und
+Grenzen stehen unter &lt;a href="../../guides/signed-commits/"&gt;Agent-Commits signieren&lt;/a&gt;.
+&lt;code&gt;AGENT_COMMIT_MODE=local&lt;/code&gt; führt stattdessen ein normales &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Wenn
+die Dateiinhalte der Änderungen &lt;code&gt;AGENT_COMMIT_MAX_BYTES&lt;/code&gt; (Bytes, Standard &lt;code&gt;3000000&lt;/code&gt;) übersteigen,
+sendet der Befehl mehrere Commits mit &lt;code&gt;(part i/n)&lt;/code&gt; in der Betreffzeile.&lt;/p&gt;</description></item><item><title>Client-Umgebung</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/client-env/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/client-env/</guid><description>
 &lt;p&gt;Variablen, die die Client-Skripte und &lt;code&gt;agent-run&lt;/code&gt; lesen.&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -146,7 +146,7 @@ ein einfaches &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Änder
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_TOKEN_NONINTERACTIVE&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;agent-token&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;1&lt;/code&gt; scheitert, statt einen Device Flow zu starten. Wird von den übrigen Skripten gesetzt.&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;1&lt;/code&gt; scheitert, statt einen Device Flow zu starten. Die übrigen Skripte setzen es.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_TOKEN_SCOPE&lt;/code&gt;&lt;/td&gt;
@@ -156,12 +156,12 @@ ein einfaches &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Änder
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;XDG_CACHE_HOME&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;agent-token&lt;/code&gt;, &lt;code&gt;agent-run&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Basis des Cache-Verzeichnisses; Standard &lt;code&gt;~/.cache&lt;/code&gt;. Der Cache ist &lt;code&gt;&amp;lt;base&amp;gt;/agent-token&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;Basis des Cache-Verzeichnisses. Standard: &lt;code&gt;~/.cache&lt;/code&gt;. Der Cache ist &lt;code&gt;&amp;lt;base&amp;gt;/agent-token&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_COMMIT_MODE&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;agent-commit&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;local&lt;/code&gt; führt ein einfaches &lt;code&gt;git commit&lt;/code&gt; aus; Standard &lt;code&gt;api&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;local&lt;/code&gt; führt ein normales &lt;code&gt;git commit&lt;/code&gt; aus. Standard: &lt;code&gt;api&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;GH_REPO&lt;/code&gt;&lt;/td&gt;
@@ -176,7 +176,7 @@ ein einfaches &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Änder
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_IMAGE&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;agent-run&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Zu startendes Image; Standard &lt;code&gt;localhost/agent-sandbox:latest&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;Zu startendes Image. Standard: &lt;code&gt;localhost/agent-sandbox:latest&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_PODMAN_ARGS&lt;/code&gt;&lt;/td&gt;
@@ -192,13 +192,13 @@ ein einfaches &lt;code&gt;git commit&lt;/code&gt; mit den Argumenten aus. Änder
 &lt;/table&gt;
 &lt;h2 data-hextra-search-id="where-the-broker-url-comes-from"&gt;Woher die Broker-URL kommt&lt;span class="hx:absolute hx:-mt-20" id="where-the-broker-url-comes-from"&gt;&lt;/span&gt;
 &lt;a href="#where-the-broker-url-comes-from" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
-&lt;li&gt;Claude-Code-Plugin: &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt;, sonst die Plugin-Option &lt;code&gt;broker_url&lt;/code&gt;, sonst die
-Actions-Variable &lt;code&gt;AGENT_TOKEN_BROKER_URL&lt;/code&gt; der Organisation (nie des Repositorys), gelesen mit
-Ihrem &lt;code&gt;gh&lt;/code&gt;.&lt;/li&gt;
-&lt;li&gt;Dev Container: &lt;code&gt;AGENT_TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;AGENT_LOGIN_CLIENT_ID&lt;/code&gt; werden auf dem Rechner gelesen
-und als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIENT_ID&lt;/code&gt; übergeben; siehe
+&lt;li&gt;Claude-Code-Plugin: Das Plugin nutzt &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt;. Wenn die Variable fehlt, nutzt es die
+Plugin-Option &lt;code&gt;broker_url&lt;/code&gt;. Wenn auch diese fehlt, nutzt es die Actions-Variable
+&lt;code&gt;AGENT_TOKEN_BROKER_URL&lt;/code&gt; der Organisation (nie des Repositorys), die es mit deinem &lt;code&gt;gh&lt;/code&gt; liest.&lt;/li&gt;
+&lt;li&gt;Dev Container: Er liest &lt;code&gt;AGENT_TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;AGENT_LOGIN_CLIENT_ID&lt;/code&gt; auf dem Rechner und
+übergibt sie als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIENT_ID&lt;/code&gt;. Siehe
 &lt;a href="../../getting-started/devcontainer/"&gt;Dev Container&lt;/a&gt;.&lt;/li&gt;
-&lt;li&gt;Alles andere: Setzen Sie &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; selbst.&lt;/li&gt;
+&lt;li&gt;Alles andere: Setze &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; selbst.&lt;/li&gt;
 &lt;/ul&gt;</description></item><item><title>Broker-Konfiguration</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/broker-config/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/broker-config/</guid><description>
 &lt;p&gt;Der Broker liest seine Konfiguration aus Umgebungsvariablen. Das Helm-Chart erzeugt sie aus seinen
 &lt;a href="../helm-values/"&gt;Values&lt;/a&gt;.&lt;/p&gt;
@@ -228,7 +228,7 @@ und als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIE
 &lt;td&gt;&lt;code&gt;GITHUB_ORG&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;config.org&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;/td&gt;
-&lt;td&gt;Kommagetrennte Organisationen; nur deren Repositories bekommen Tokens. Pflicht.&lt;/td&gt;
+&lt;td&gt;Kommagetrennte Organisationen. Nur deren Repositories bekommen Tokens. Pflicht.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;LOGIN_APP_CLIENT_ID&lt;/code&gt;&lt;/td&gt;
@@ -270,7 +270,7 @@ und als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIE
 &lt;td&gt;&lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;contents:write,pull_requests:write,issues:write,metadata:read&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Berechtigungen jedes Agent-Tokens als &lt;code&gt;name:level,...&lt;/code&gt;, Level &lt;code&gt;read&lt;/code&gt; oder &lt;code&gt;write&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;Berechtigungen jedes Agent-Tokens als &lt;code&gt;name:level,...&lt;/code&gt;. Das Level ist &lt;code&gt;read&lt;/code&gt; oder &lt;code&gt;write&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;AGENT_SCOPES&lt;/code&gt;&lt;/td&gt;
@@ -299,10 +299,10 @@ und als &lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; und &lt;code&gt;LOGIN_APP_CLIE
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;In Glob-Mustern steht &lt;code&gt;*&lt;/code&gt; für beliebige Zeichen einschließlich &lt;code&gt;/&lt;/code&gt;. &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; ersetzt die
-Standardmenge: Listen Sie alle Berechtigungen auf, und die Agent-App muss jede davon erhalten
-haben, sonst verweigert GitHub das Token. Ein ungültiger Eintrag stoppt den Broker beim Start.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;workflows&lt;/code&gt; fügt der Menge aus &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; &lt;code&gt;workflows: write&lt;/code&gt; hinzu; die Agent-App muss
-diese Berechtigung erhalten haben. Jeder andere Scope-Name, auch das entfernte &lt;code&gt;actions&lt;/code&gt;, stoppt
+Standardmenge. Liste alle Berechtigungen auf. Du musst jede davon der Agent-App erteilen, sonst
+verweigert GitHub das Token. Ein ungültiger Eintrag stoppt den Broker beim Start.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;workflows&lt;/code&gt; fügt der Menge aus &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; &lt;code&gt;workflows: write&lt;/code&gt; hinzu. Du musst diese
+Berechtigung der Agent-App erteilen. Jeder andere Scope-Name, auch das entfernte &lt;code&gt;actions&lt;/code&gt;, stoppt
 den Broker beim Start. Der Broker startet auch nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist, während
 &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; &lt;code&gt;actions: write&lt;/code&gt; enthält.&lt;/p&gt;
 &lt;p&gt;Der Broker braucht ausgehenden Zugriff nur auf &lt;code&gt;api.github.com&lt;/code&gt; und
@@ -369,8 +369,8 @@ data-copied-label="Kopiert!"
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;code&gt;scope&lt;/code&gt; ist optional: &lt;code&gt;default&lt;/code&gt; oder &lt;code&gt;workflows&lt;/code&gt;. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;Das Bearer-Token bestimmt den Weg: Ein Token mit zwei Punkten ist ein GitHub-Actions-OIDC-Token,
-alles andere ein User-Token der Login-App. Der Body ist auf 4096 Bytes begrenzt.&lt;/p&gt;
+&lt;p&gt;Das Bearer-Token bestimmt den Weg. Ein Token mit zwei Punkten ist ein GitHub-Actions-OIDC-Token.
+Jedes andere Token ist ein User-Token der Login-App. Der Broker begrenzt den Body auf 4096 Bytes.&lt;/p&gt;
 &lt;p&gt;Antwort (200):&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-json" data-lang="json"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;&amp;#34;token&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;ghs_...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nt"&gt;&amp;#34;expires_at&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;2026-01-01T12:00:00Z&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nt"&gt;&amp;#34;permissions&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;&amp;#34;contents&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;write&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;}}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
@@ -404,7 +404,7 @@ data-copied-label="Kopiert!"
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;403&lt;/td&gt;
-&lt;td&gt;Repository außerhalb von &lt;code&gt;GITHUB_ORG&lt;/code&gt;; App nicht auf dem Repository installiert; Actions-Token für ein anderes Repository oder einen anderen Subject; Ref oder Workflow nicht erlaubt; der Entwickler hat keinen Push-Zugriff; ein erhöhter &lt;code&gt;scope&lt;/code&gt; ohne Login der letzten 10 Minuten (die Meldung verweist auf &lt;code&gt;agent-token --login&lt;/code&gt;) oder für einen Workflow außerhalb von &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Repository außerhalb von &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App nicht auf dem Repository installiert. Actions-Token für ein anderes Repository oder ein anderes Subject. Ref oder Workflow nicht erlaubt. Der Entwickler hat keinen Push-Zugriff. Ein erhöhter &lt;code&gt;scope&lt;/code&gt; ohne Login der letzten 10 Minuten (die Meldung verweist auf &lt;code&gt;agent-token --login&lt;/code&gt;) oder für einen Workflow außerhalb von &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;500&lt;/td&gt;
@@ -412,21 +412,21 @@ data-copied-label="Kopiert!"
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;502&lt;/td&gt;
-&lt;td&gt;GitHub ist fehlgeschlagen: Prüfung des Login-Tokens, Installation-Lookup, Berechtigungsabfrage oder Ausstellen des Tokens&lt;/td&gt;
+&lt;td&gt;GitHub-Aufruf fehlgeschlagen: Prüfung des Login-Tokens, Installation-Lookup, Berechtigungsabfrage oder Ausstellen des Tokens&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;Bei einem Login-Token stellt der Broker nur dann ein Token aus, wenn der Entwickler &lt;code&gt;write&lt;/code&gt;- oder
 &lt;code&gt;admin&lt;/code&gt;-Zugriff auf das Repository hat. Bei einem Actions-Token müssen der Claim &lt;code&gt;repository&lt;/code&gt; und
-der Claim &lt;code&gt;sub&lt;/code&gt; beide das angeforderte Repository nennen, und konfigurierte Positivlisten für Refs
-und Workflows müssen passen.&lt;/p&gt;
+der Claim &lt;code&gt;sub&lt;/code&gt; beide das angeforderte Repository nennen. Konfigurierte Positivlisten für Refs und
+Workflows müssen ebenfalls passen.&lt;/p&gt;
 &lt;p&gt;Ein erhöhter Scope verlangt mehr. Bei einem Login-Token darf der Login höchstens 10 Minuten alt
-sein. Der Broker leitet das aus &lt;code&gt;expires_at&lt;/code&gt; des Tokens minus 8 Stunden ab; ein Token ohne Ablauf
-wird abgelehnt. Bei einem Actions-Token muss &lt;code&gt;job_workflow_ref&lt;/code&gt; zu &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;
-passen; leer lässt keinen zu.&lt;/p&gt;
+sein. Der Broker leitet das aus &lt;code&gt;expires_at&lt;/code&gt; des Tokens minus 8 Stunden ab. Er lehnt ein Token ohne
+Ablauf ab. Bei einem Actions-Token muss &lt;code&gt;job_workflow_ref&lt;/code&gt; zu &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt; passen. Ist
+die Variable leer, passt kein Workflow.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="post-tokenactions"&gt;&lt;code&gt;POST /token/actions&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="post-tokenactions"&gt;&lt;/span&gt;
-&lt;a href="#post-tokenactions" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Gleiche Anfrage und Antwort wie &lt;code&gt;/token&lt;/code&gt;, aber ein Bearer-Token, das nicht wie ein JWT aufgebaut
-ist, bekommt 401 &lt;code&gt;only GitHub Actions OIDC tokens are accepted here&lt;/code&gt;. Leiten Sie auf einer
+&lt;a href="#post-tokenactions" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Anfrage und Antwort sind dieselben wie bei &lt;code&gt;/token&lt;/code&gt;. Ein Bearer-Token, das nicht wie ein JWT
+aufgebaut ist, bekommt 401 &lt;code&gt;only GitHub Actions OIDC tokens are accepted here&lt;/code&gt;. Leite auf einer
 öffentlichen Route nur diesen Pfad weiter.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="get-login-app"&gt;&lt;code&gt;GET /login-app&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="get-login-app"&gt;&lt;/span&gt;
 &lt;a href="#get-login-app" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
@@ -445,10 +445,10 @@ data-copied-label="Kopiert!"
 &lt;h2 data-hextra-search-id="get-healthz"&gt;&lt;code&gt;GET /healthz&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="get-healthz"&gt;&lt;/span&gt;
 &lt;a href="#get-healthz" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;200, solange der Prozess läuft.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="get-readyz"&gt;&lt;code&gt;GET /readyz&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="get-readyz"&gt;&lt;/span&gt;
-&lt;a href="#get-readyz" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;200, wenn GitHub den App-Schlüssel akzeptiert (der Broker ruft &lt;code&gt;GET /app&lt;/code&gt; mit einem App-JWT auf,
-Timeout 3 Sekunden), sonst 503 &lt;code&gt;not ready&lt;/code&gt;.&lt;/p&gt;
+&lt;a href="#get-readyz" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Liefert 200, wenn GitHub den App-Schlüssel akzeptiert. Der Broker ruft dafür &lt;code&gt;GET /app&lt;/code&gt; mit einem
+App-JWT auf, Timeout 3 Sekunden. Sonst liefert er 503 &lt;code&gt;not ready&lt;/code&gt;.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="get-metrics"&gt;&lt;code&gt;GET /metrics&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="get-metrics"&gt;&lt;/span&gt;
-&lt;a href="#get-metrics" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Prometheus-Exposition-Format; siehe &lt;a href="../metrics/"&gt;Metriken&lt;/a&gt;.&lt;/p&gt;</description></item><item><title>Helm-Values</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/helm-values/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/helm-values/</guid><description>
+&lt;a href="#get-metrics" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Die Antwort nutzt das Prometheus-Exposition-Format. Siehe &lt;a href="../metrics/"&gt;Metriken&lt;/a&gt;.&lt;/p&gt;</description></item><item><title>Helm-Values</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/helm-values/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/helm-values/</guid><description>
 &lt;p&gt;Values des Charts &lt;code&gt;token-broker&lt;/code&gt;, veröffentlicht unter
 &lt;code&gt;oci://ghcr.io/pflege-de-labs/charts/token-broker&lt;/code&gt;. Die maßgebliche Liste mit Kommentaren ist
 &lt;a href="https://github.com/pflege-de-labs/token-broker/blob/main/charts/token-broker/values.yaml" target="_blank" rel="noopener"&gt;&lt;code&gt;values.yaml&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
@@ -465,7 +465,7 @@ Timeout 3 Sekunden), sonst 503 &lt;code&gt;not ready&lt;/code&gt;.&lt;/p&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;replicaCount&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;2&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Zustandslos; ein zweites Replikat deckt Pod-Neustarts ab.&lt;/td&gt;
+&lt;td&gt;Zustandslos. Ein zweites Replikat deckt Pod-Neustarts ab.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;image.repository&lt;/code&gt;&lt;/td&gt;
@@ -612,14 +612,14 @@ Timeout 3 Sekunden), sonst 503 &lt;code&gt;not ready&lt;/code&gt;.&lt;/p&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; ist eine Map, zum Beispiel
-&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. Listen Sie
-die vollständige Menge auf; die Agent-App muss alle erhalten haben. Mit &lt;code&gt;checks: read&lt;/code&gt; und
-&lt;code&gt;statuses: read&lt;/code&gt; liest der Agent CI-Ergebnisse auch in privaten Repositories.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; nimmt nur &lt;code&gt;workflows&lt;/code&gt;, das dieser Menge &lt;code&gt;workflows: write&lt;/code&gt; hinzufügt; die App muss
-diese Berechtigung erhalten haben. Der Broker startet nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist,
-während &lt;code&gt;config.agentPermissions&lt;/code&gt; &lt;code&gt;actions: write&lt;/code&gt; enthält. &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt; listet
-die Muster für &lt;code&gt;job_workflow_ref&lt;/code&gt; von Workflows, die einen Scope anfordern dürfen; leer heißt
-keine. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
+&lt;code&gt;{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}&lt;/code&gt;. Liste die
+vollständige Menge auf. Du musst der Agent-App alle erteilen. Um CI-Ergebnisse in privaten
+Repositories zu lesen, ergänze &lt;code&gt;checks: read&lt;/code&gt; und &lt;code&gt;statuses: read&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;config.scopes&lt;/code&gt; nimmt nur &lt;code&gt;workflows&lt;/code&gt;. Das fügt dieser Menge &lt;code&gt;workflows: write&lt;/code&gt; hinzu. Du musst der
+App diese Berechtigung erteilen. Der Broker startet nicht, wenn &lt;code&gt;workflows&lt;/code&gt; aktiviert ist, während
+&lt;code&gt;config.agentPermissions&lt;/code&gt; &lt;code&gt;actions: write&lt;/code&gt; enthält. &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt; listet die
+Muster für &lt;code&gt;job_workflow_ref&lt;/code&gt; von Workflows, die einen Scope anfordern können. Leer heißt keine.
+Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="secret"&gt;Secret&lt;span class="hx:absolute hx:-mt-20" id="secret"&gt;&lt;/span&gt;
 &lt;a href="#secret" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
 &lt;thead&gt;
@@ -655,7 +655,7 @@ keine. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;ingress.enabled&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Zugriff von Entwicklern und Runnern auf &lt;code&gt;/token&lt;/code&gt;. Halten Sie ihn möglichst intern. Außerdem &lt;code&gt;className&lt;/code&gt;, &lt;code&gt;annotations&lt;/code&gt;, &lt;code&gt;hosts&lt;/code&gt;, &lt;code&gt;tls&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;Zugriff von Entwicklern und Runnern auf &lt;code&gt;/token&lt;/code&gt;. Halte ihn möglichst intern. Außerdem &lt;code&gt;className&lt;/code&gt;, &lt;code&gt;annotations&lt;/code&gt;, &lt;code&gt;hosts&lt;/code&gt;, &lt;code&gt;tls&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;httpRoute.enabled&lt;/code&gt;&lt;/td&gt;
@@ -670,7 +670,7 @@ keine. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;actionsRoute.path&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;/token/actions&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Öffentlicher Pfad, auf &lt;code&gt;/token/actions&lt;/code&gt; umgeschrieben; setzen Sie ein Präfix, wenn der Host geteilt wird.&lt;/td&gt;
+&lt;td&gt;Öffentlicher Pfad, auf &lt;code&gt;/token/actions&lt;/code&gt; umgeschrieben. Wenn der Host geteilt wird, setze ein Präfix.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;actionsRoute.hostnames&lt;/code&gt;, &lt;code&gt;.annotations&lt;/code&gt;, &lt;code&gt;.labels&lt;/code&gt;&lt;/td&gt;
@@ -711,9 +711,9 @@ keine. Siehe &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;</description></item><item><title>Metriken</title><link>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/metrics/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/de/docs/reference/metrics/</guid><description>
-&lt;p&gt;Der Broker exportiert Prometheus-Metriken unter &lt;code&gt;GET /metrics&lt;/code&gt;. Die Instrumente heißen nach
-OpenTelemetry-Art, und der Prometheus-Exporter macht aus jedem Namen Unterstriche und ergänzt
-Einheiten- und Typ-Suffixe. Im Chart rendert &lt;code&gt;metrics.serviceMonitor.enabled&lt;/code&gt; einen
+&lt;p&gt;Der Broker exportiert Prometheus-Metriken unter &lt;code&gt;GET /metrics&lt;/code&gt;. Der Broker benennt
+Instrumente nach OpenTelemetry-Art. Der Prometheus-Exporter schreibt jeden Namen mit Unterstrichen
+und ergänzt Einheiten- und Typ-Suffixe. Im Chart rendert &lt;code&gt;metrics.serviceMonitor.enabled&lt;/code&gt; einen
 &lt;code&gt;ServiceMonitor&lt;/code&gt;.&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -739,7 +739,7 @@ Einheiten- und Typ-Suffixe. Im Chart rendert &lt;code&gt;metrics.serviceMonitor.
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-&lt;p&gt;Beide tragen drei Attribute:&lt;/p&gt;
+&lt;p&gt;Beide Metriken tragen drei Attribute:&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -765,5 +765,5 @@ Einheiten- und Typ-Suffixe. Im Chart rendert &lt;code&gt;metrics.serviceMonitor.
 &lt;p&gt;&lt;code&gt;broker.token.requests&lt;/code&gt; zählt Token-Anfragen nach Ergebnis. &lt;code&gt;broker.token.duration&lt;/code&gt; erfasst, wie
 lange sie dauerten. Anfragen an &lt;code&gt;/token/actions&lt;/code&gt; ohne ein Bearer-Token in JWT-Form zählen als
 &lt;code&gt;unauthenticated&lt;/code&gt; mit &lt;code&gt;via&lt;/code&gt; &lt;code&gt;actions&lt;/code&gt; und erfassen keine Dauer.&lt;/p&gt;
-&lt;p&gt;Der Exporter ergänzt außerdem &lt;code&gt;otel_scope_*&lt;/code&gt;-Labels und eine Serie &lt;code&gt;target_info&lt;/code&gt;, und die Go-Runtime-
-und Prozessmetriken der Standard-Prometheus-Registry werden mit ausgeliefert.&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;Der Exporter ergänzt außerdem &lt;code&gt;otel_scope_*&lt;/code&gt;-Labels und eine Serie &lt;code&gt;target_info&lt;/code&gt;. Der Broker
+liefert zusätzlich die Go-Runtime- und Prozessmetriken der Standard-Prometheus-Registry aus.&lt;/p&gt;</description></item></channel></rss>

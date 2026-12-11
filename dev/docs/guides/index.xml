@@ -48,41 +48,42 @@ Developer settings → GitHub Apps&lt;/strong&gt;.&lt;/p&gt;
 only on this account.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Webhook:&lt;/strong&gt; active unchecked. The broker receives no events.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Identifying and authorizing users:&lt;/strong&gt; no callback URL, &lt;strong&gt;Request user authorization (OAuth)
-during installation&lt;/strong&gt; off, &lt;strong&gt;Enable Device Flow&lt;/strong&gt; off. User tokens of this app would act as the
-developer.&lt;/li&gt;
+during installation&lt;/strong&gt; off, &lt;strong&gt;Enable Device Flow&lt;/strong&gt; off. Keep them off, because a user
+token of this app acts as the developer.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Repository permissions:&lt;/strong&gt; Contents, Pull requests and Issues &lt;strong&gt;Read and write&lt;/strong&gt;, Metadata
 &lt;strong&gt;Read-only&lt;/strong&gt;. Everything else &lt;strong&gt;No access&lt;/strong&gt;, in particular:
 &lt;ul&gt;
-&lt;li&gt;Workflows, unless the deployment enables the &lt;code&gt;workflows&lt;/code&gt; &lt;a href="../scopes/"&gt;scope&lt;/a&gt;, and then only
-after the repository prerequisites listed there. Default tokens never get it.&lt;/li&gt;
+&lt;li&gt;Workflows. The exception is a deployment that enables the &lt;code&gt;workflows&lt;/code&gt; &lt;a href="../scopes/"&gt;scope&lt;/a&gt;, and
+then only after the repository prerequisites listed there. Default tokens never get it.&lt;/li&gt;
 &lt;li&gt;Actions, Checks and Commit statuses beyond &lt;strong&gt;Read-only&lt;/strong&gt;. Read access is enough for CI runs,
 logs and check results on private repositories (add them to &lt;code&gt;agentPermissions&lt;/code&gt; too). Write
-access would let the agent report a required check as green; agents start workflows with
+access lets the agent report a required check as green. Agents start workflows with
 &lt;a href="../scopes/#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
-&lt;li&gt;Administration, Secrets and Environments, so it cannot manage repositories or secrets.&lt;/li&gt;
+&lt;li&gt;Administration, Secrets and Environments, so the app cannot manage repositories or secrets.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt; none.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Private keys:&lt;/strong&gt; generate one key. It goes only into the broker Secret as &lt;code&gt;private-key.pem&lt;/code&gt;,
-never into a repository secret or onto a laptop. Delete the downloaded file afterwards.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; on &lt;strong&gt;Only select repositories&lt;/strong&gt;: the repositories agents may work on.&lt;/li&gt;
-&lt;li&gt;The app is &lt;strong&gt;not&lt;/strong&gt; a bypass actor in any ruleset.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Private keys:&lt;/strong&gt; generate one key. Put it only into the broker Secret as &lt;code&gt;private-key.pem&lt;/code&gt;.
+Never put it into a repository secret or onto a laptop. Delete the downloaded file afterwards.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; on &lt;strong&gt;Only select repositories&lt;/strong&gt;: the repositories that you allow agents to work on.&lt;/li&gt;
+&lt;li&gt;The app is not a bypass actor in any ruleset.&lt;/li&gt;
 &lt;li&gt;Note the &lt;strong&gt;App ID&lt;/strong&gt; (&lt;code&gt;config.appId&lt;/code&gt;).&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;Every repository the app is installed on must also set &lt;a href="../review-rules/"&gt;review rules&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Every repository that has the app installed must also set &lt;a href="../review-rules/"&gt;review rules&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;The broker requests only the four permissions per token, so granting more to the app widens
 nothing for agents. &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; (chart: &lt;code&gt;config.agentPermissions&lt;/code&gt;) changes that set.
-&lt;code&gt;AGENT_SCOPES&lt;/code&gt; (chart: &lt;code&gt;config.scopes&lt;/code&gt;) adds Workflows for tokens that ask for it.
-Every installation must have accepted each permission requested, or GitHub refuses the token. Keep
-the app minimal: the private key alone can mint tokens with everything the app has.&lt;/p&gt;
+&lt;code&gt;AGENT_SCOPES&lt;/code&gt; (chart: &lt;code&gt;config.scopes&lt;/code&gt;) adds Workflows for tokens that ask for it.&lt;/p&gt;
+&lt;p&gt;Every installation must accept each requested permission. Otherwise GitHub refuses the token. Keep
+the app minimal. The private key alone can issue tokens with everything the app has.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="login-app"&gt;Login app&lt;span class="hx:absolute hx:-mt-20" id="login-app"&gt;&lt;/span&gt;
 &lt;a href="#login-app" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
-&lt;li&gt;The owner is the organization; install only on this account.&lt;/li&gt;
+&lt;li&gt;The owner is the organization. Install only on this account.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Webhook:&lt;/strong&gt; active unchecked.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Repository&lt;/strong&gt;, &lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Enable Device Flow&lt;/strong&gt; on. &lt;strong&gt;Expire user authorization tokens&lt;/strong&gt; on: login tokens live 8 hours.&lt;/li&gt;
-&lt;li&gt;Callback URL: none needed for device flow. If the form insists, use the broker URL.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Request user authorization (OAuth) during installation&lt;/strong&gt; off; the app need not be installed.&lt;/li&gt;
+&lt;li&gt;Callback URL: device flow needs none. If the form requires one, use the broker URL.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Request user authorization (OAuth) during installation&lt;/strong&gt; off. The app does not need to be
+installed.&lt;/li&gt;
 &lt;li&gt;Note the &lt;strong&gt;Client ID&lt;/strong&gt; (&lt;code&gt;config.loginClientId&lt;/code&gt;). The broker serves it to clients at
 &lt;code&gt;/login-app&lt;/code&gt;.&lt;/li&gt;
 &lt;li&gt;Generate one client secret. It goes only into the broker Secret as &lt;code&gt;login-client-secret&lt;/code&gt;.&lt;/li&gt;
@@ -120,7 +121,7 @@ data-copied-label="Copied!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Prefer an external secret manager over creating the Secret by hand.&lt;/p&gt;
+&lt;p&gt;Use an external secret manager instead of creating the Secret by hand.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="commit-identity-of-the-agent"&gt;Commit identity of the agent&lt;span class="hx:absolute hx:-mt-20" id="commit-identity-of-the-agent"&gt;&lt;/span&gt;
 &lt;a href="#commit-identity-of-the-agent" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The bot&amp;rsquo;s commit email uses the bot user ID, not the App ID:&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
@@ -137,14 +138,14 @@ data-copied-label="Copied!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Commits created through the API with an installation token are signed by GitHub and attributed to
+&lt;p&gt;GitHub signs commits created through the API with an installation token. GitHub attributes them to
 this identity automatically.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="rotate-credentials"&gt;Rotate credentials&lt;span class="hx:absolute hx:-mt-20" id="rotate-credentials"&gt;&lt;/span&gt;
 &lt;a href="#rotate-credentials" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;Agent app private key: generate a new key, update the Secret, roll the broker (the chart&amp;rsquo;s
 checksum annotation only covers a chart-managed Secret), then delete the old key.&lt;/li&gt;
-&lt;li&gt;Login app client secret: same order. Developer login tokens stay valid; they are checked
-against the app, not the secret.&lt;/li&gt;
+&lt;li&gt;Login app client secret: same order. Developer login tokens stay valid. They are checked against
+the app, not the secret.&lt;/li&gt;
 &lt;/ul&gt;</description></item><item><title>Get agent tokens in GitHub Actions</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/actions/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/actions/</guid><description>
 &lt;p&gt;Workflows exchange their OIDC token for an agent token. Where the broker is reachable decides
 which runners can use it.&lt;/p&gt;
@@ -169,10 +170,12 @@ which runners can use it.&lt;/p&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-&lt;p&gt;&lt;code&gt;/token/actions&lt;/code&gt; accepts Actions OIDC tokens and nothing else, so &lt;code&gt;actionsRoute&lt;/code&gt; can be public: it
-forwards exactly one path, &lt;code&gt;POST&lt;/code&gt; only, and developer logins, probes and metrics stay internal.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;/token/actions&lt;/code&gt; accepts Actions OIDC tokens and nothing else. For this reason &lt;code&gt;actionsRoute&lt;/code&gt; can be
+public. It forwards exactly one path and only &lt;code&gt;POST&lt;/code&gt;. Developer logins, probes and metrics stay
+internal.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="workflow"&gt;Workflow&lt;span class="hx:absolute hx:-mt-20" id="workflow"&gt;&lt;/span&gt;
-&lt;a href="#workflow" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Workflows pick runner and broker URL from Actions variables, so one workflow serves both setups:&lt;/p&gt;
+&lt;a href="#workflow" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Workflows pick the runner and the broker URL from Actions variables. One workflow then serves both
+setups:&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-yaml" data-lang="yaml"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;jobs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;agent&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
@@ -206,18 +209,20 @@ data-copied-label="Copied!"
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;The audience must match &lt;code&gt;ACTIONS_OIDC_AUDIENCE&lt;/code&gt; (default &lt;code&gt;token-broker&lt;/code&gt;).
-&lt;code&gt;AGENT_TOKEN_BROKER_ACTIONS_URL&lt;/code&gt; is the organization&amp;rsquo;s Actions variable with the broker&amp;rsquo;s base URL
-for workflows: the public route for GitHub-hosted runners, or the internal URL for self-hosted
-runners. The workflow appends &lt;code&gt;/token/actions&lt;/code&gt;. &lt;code&gt;AGENT_TOKEN_BROKER_URL&lt;/code&gt; is the internal URL for
-developer machines (&lt;a href="../../getting-started/devcontainer/"&gt;Dev Container&lt;/a&gt;); the public route does
-not serve their logins.&lt;/p&gt;
-&lt;p&gt;The token covers only the repository the workflow runs in: the broker requires both the
-&lt;code&gt;repository&lt;/code&gt; claim and &lt;code&gt;sub&lt;/code&gt; to name the requested repository. &lt;code&gt;sub&lt;/code&gt; is either the classic
-&lt;code&gt;repo:owner/name:…&lt;/code&gt; or the immutable &lt;code&gt;repo:owner@ID/name@ID:…&lt;/code&gt;, whose IDs are checked against the
-signed ID claims. The token expires after one hour.&lt;/p&gt;
+&lt;code&gt;AGENT_TOKEN_BROKER_ACTIONS_URL&lt;/code&gt; is the Actions variable of the organization that holds the base
+URL of the broker for workflows. For GitHub-hosted runners, it is the public route. For self-hosted
+runners, it is the internal URL. The workflow appends &lt;code&gt;/token/actions&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;AGENT_TOKEN_BROKER_URL&lt;/code&gt; is the internal URL for developer machines
+(&lt;a href="../../getting-started/devcontainer/"&gt;Dev Container&lt;/a&gt;). The public route does not serve their
+logins.&lt;/p&gt;
+&lt;p&gt;The token covers only the repository that the workflow runs in. The broker requires that the
+&lt;code&gt;repository&lt;/code&gt; claim and &lt;code&gt;sub&lt;/code&gt; both name the requested repository. &lt;code&gt;sub&lt;/code&gt; is either the classic
+&lt;code&gt;repo:owner/name:…&lt;/code&gt; or the immutable &lt;code&gt;repo:owner@ID/name@ID:…&lt;/code&gt;. The broker checks the IDs of the
+immutable form against the signed ID claims. The token expires after one hour.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="restrict-refs-and-workflows"&gt;Restrict refs and workflows&lt;span class="hx:absolute hx:-mt-20" id="restrict-refs-and-workflows"&gt;&lt;/span&gt;
-&lt;a href="#restrict-refs-and-workflows" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;By default any workflow in a repository the app is installed on may get a token. Two chart values
-narrow that. Both are lists of patterns where &lt;code&gt;*&lt;/code&gt; matches any characters, including &lt;code&gt;/&lt;/code&gt;:&lt;/p&gt;
+&lt;a href="#restrict-refs-and-workflows" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;By default, any workflow in a repository that has the app installed can get a token. Two chart
+values narrow that. Both are lists of patterns. In a pattern, &lt;code&gt;*&lt;/code&gt; matches any characters, including
+&lt;code&gt;/&lt;/code&gt;:&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-yaml" data-lang="yaml"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;config&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;actionsOidc&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
@@ -240,23 +245,24 @@ data-copied-label="Copied!"
 request runs carry &lt;code&gt;ref: refs/pull/&amp;lt;n&amp;gt;/merge&lt;/code&gt;, so &lt;code&gt;allowedRefs&lt;/code&gt; without &lt;code&gt;refs/pull/*&lt;/code&gt; blocks
 agents on pull requests.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="request-a-scope"&gt;Request a scope&lt;span class="hx:absolute hx:-mt-20" id="request-a-scope"&gt;&lt;/span&gt;
-&lt;a href="#request-a-scope" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;A workflow gets the &lt;code&gt;workflows&lt;/code&gt; &lt;a href="../scopes/"&gt;scope&lt;/a&gt; with &lt;code&gt;&amp;quot;scope&amp;quot;:&amp;quot;workflows&amp;quot;&lt;/code&gt; in the
-request body, only if the deployment enables it and the workflow&amp;rsquo;s &lt;code&gt;job_workflow_ref&lt;/code&gt; matches
-&lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt;. That list is empty by default, so no workflow gets a scope.&lt;/p&gt;</description></item><item><title>Edit or run workflows</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/scopes/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/scopes/</guid><description>
+&lt;a href="#request-a-scope" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;To get the &lt;code&gt;workflows&lt;/code&gt; &lt;a href="../scopes/"&gt;scope&lt;/a&gt;, a workflow sends &lt;code&gt;&amp;quot;scope&amp;quot;:&amp;quot;workflows&amp;quot;&lt;/code&gt; in the request
+body. The workflow gets the scope only if the deployment enables it and the &lt;code&gt;job_workflow_ref&lt;/code&gt; of
+the workflow matches &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt;. That list is empty by default, so no
+workflow gets a scope.&lt;/p&gt;</description></item><item><title>Edit or run workflows</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/scopes/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/scopes/</guid><description>
 &lt;p&gt;Agent tokens can commit, push, open pull requests and work on issues. They cannot change
 &lt;code&gt;.github/workflows/&lt;/code&gt; or dispatch and re-run workflows with &lt;code&gt;actions: write&lt;/code&gt;.&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Edit:&lt;/strong&gt; by default, the agent leaves workflow changes uncommitted and a human commits them. A
+&lt;li&gt;Edit: by default, the agent leaves workflow changes uncommitted and a human commits them. A
 deployment can enable the opt-in &lt;a href="#the-workflows-scope"&gt;&lt;code&gt;workflows&lt;/code&gt; scope&lt;/a&gt;, after the
 &lt;a href="#before-enabling-workflows-on-a-repository"&gt;repository prerequisites&lt;/a&gt;.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Run:&lt;/strong&gt; the agent sends a &lt;a href="#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt; to a reviewed
+&lt;li&gt;Run: the agent sends a &lt;a href="#running-workflows-by-dispatch"&gt;&lt;code&gt;repository_dispatch&lt;/code&gt;&lt;/a&gt; to a reviewed
 workflow, or pushes a commit to re-run CI. There is no &lt;code&gt;actions&lt;/code&gt; scope
 (&lt;a href="https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0019-run-workflows-by-dispatch-not-actions-scope.md" target="_blank" rel="noopener"&gt;ADR 19&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 data-hextra-search-id="running-workflows-by-dispatch"&gt;Running workflows by dispatch&lt;span class="hx:absolute hx:-mt-20" id="running-workflows-by-dispatch"&gt;&lt;/span&gt;
-&lt;a href="#running-workflows-by-dispatch" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;code&gt;repository_dispatch&lt;/code&gt; needs only &lt;code&gt;contents: write&lt;/code&gt;, which every agent token has, and runs the
-workflow file from the default branch, so only reviewed code runs. For a human to approve each run,
-put the job in an environment with required reviewers:&lt;/p&gt;
+&lt;a href="#running-workflows-by-dispatch" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;code&gt;repository_dispatch&lt;/code&gt; needs only &lt;code&gt;contents: write&lt;/code&gt;, which every agent token has. It runs the
+workflow file from the default branch, so only reviewed code runs. To make a human approve each
+run, put the job in an environment with required reviewers:&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-yaml" data-lang="yaml"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;on&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;repository_dispatch&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
@@ -297,10 +303,11 @@ data-copied-label="Copied!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;The payload must not choose the ref to check out or commands to run, and must only reach steps
+&lt;p&gt;The payload must not choose the ref to check out or the commands to run. It must reach steps only
 through &lt;code&gt;env:&lt;/code&gt;, never through &lt;code&gt;${{ }}&lt;/code&gt; inside &lt;code&gt;run:&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;Why not &lt;code&gt;actions: write&lt;/code&gt;: it dispatches any workflow on any ref, including agent branches, and it
-also lets the agent cancel and delete runs and logs, disable workflows and delete caches.&lt;/p&gt;
+&lt;p&gt;No scope grants &lt;code&gt;actions: write&lt;/code&gt;. That permission dispatches any workflow on any ref, including
+agent branches. It also lets the agent cancel and delete runs and logs, disable workflows and delete
+caches.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="the-workflows-scope"&gt;The &lt;code&gt;workflows&lt;/code&gt; scope&lt;span class="hx:absolute hx:-mt-20" id="the-workflows-scope"&gt;&lt;/span&gt;
 &lt;a href="#the-workflows-scope" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
 &lt;thead&gt;
@@ -327,8 +334,8 @@ also lets the agent cancel and delete runs and logs, disable workflows and delet
 &lt;a href="#enable" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;ol&gt;
 &lt;li&gt;
 &lt;p&gt;Grant the agent app &lt;strong&gt;Workflows: Read and write&lt;/strong&gt; and accept it on every installation
-(&lt;a href="../github-apps/"&gt;Set up the GitHub Apps&lt;/a&gt;). GitHub refuses tokens for installations that have
-not accepted.&lt;/p&gt;
+(&lt;a href="../github-apps/"&gt;Set up the GitHub Apps&lt;/a&gt;). GitHub refuses tokens for installations that do
+not accept the permission.&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;Set the chart values:&lt;/p&gt;
@@ -354,10 +361,10 @@ enabled.&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ol&gt;
 &lt;h3 data-hextra-search-id="use"&gt;Use&lt;span class="hx:absolute hx:-mt-20" id="use"&gt;&lt;/span&gt;
-&lt;a href="#use" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Developers: log in anew, then request the scope within 10 minutes. The broker checks that the
-login is that recent, so an agent cannot elevate itself with a cached login. It does not check what
-the developer meant to approve: after any re-login, the agent can request the scope for any
-repository the developer can push to.&lt;/p&gt;
+&lt;a href="#use" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Developers: log in again, then request the scope within 10 minutes. The broker checks that the
+login is that recent, so an agent cannot elevate itself with a cached login. The broker does not
+check what the developer meant to approve. After any re-login, the agent can request the scope for
+any repository that the developer can push to.&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;agent-token --login &lt;span class="c1"&gt;# in Claude Code: ! agent-token --login&lt;/span&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;AGENT_TOKEN_SCOPE&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;workflows agent-commit -m &lt;span class="s2"&gt;&amp;#34;ci: …&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
@@ -373,23 +380,23 @@ data-copied-label="Copied!"
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;The elevated token is cached for its hour. Calls without &lt;code&gt;AGENT_TOKEN_SCOPE&lt;/code&gt; keep using the
-default token. &lt;code&gt;AGENT_TOKEN_SCOPE=workflows agent-run&lt;/code&gt; runs a whole session with the scope; it ends
-after one hour, because renewing needs another fresh login.&lt;/p&gt;
+default token. &lt;code&gt;AGENT_TOKEN_SCOPE=workflows agent-run&lt;/code&gt; runs a whole session with the scope. The
+scope ends after one hour, because renewing it needs another fresh login.&lt;/p&gt;
 &lt;p&gt;Workflows: add &lt;code&gt;&amp;quot;scope&amp;quot;:&amp;quot;workflows&amp;quot;&lt;/code&gt; to the request body. Only workflows matching
 &lt;code&gt;scopeWorkflows&lt;/code&gt; get it. See &lt;a href="../actions/"&gt;Get agent tokens in GitHub Actions&lt;/a&gt;.&lt;/p&gt;
 &lt;h3 data-hextra-search-id="before-enabling-workflows-on-a-repository"&gt;Before enabling &lt;code&gt;workflows&lt;/code&gt; on a repository&lt;span class="hx:absolute hx:-mt-20" id="before-enabling-workflows-on-a-repository"&gt;&lt;/span&gt;
 &lt;a href="#before-enabling-workflows-on-a-repository" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;A pushed workflow runs on its &lt;code&gt;push&lt;/code&gt; or &lt;code&gt;pull_request&lt;/code&gt; trigger. Its &lt;code&gt;permissions:&lt;/code&gt; key can raise
-&lt;code&gt;GITHUB_TOKEN&lt;/code&gt; above the organization&amp;rsquo;s read-only default, to &lt;code&gt;actions&lt;/code&gt;, &lt;code&gt;contents&lt;/code&gt;, &lt;code&gt;packages&lt;/code&gt; or
-&lt;code&gt;id-token: write&lt;/code&gt;; GitHub only prevents that for pull requests from forks. So an agent with
-&lt;code&gt;workflows&lt;/code&gt; can run code it wrote, with a write token and whatever that branch can reach. Make
-agent branches unprivileged first:&lt;/p&gt;
+&lt;code&gt;GITHUB_TOKEN&lt;/code&gt; above the read-only default of the organization, to &lt;code&gt;actions&lt;/code&gt;, &lt;code&gt;contents&lt;/code&gt;,
+&lt;code&gt;packages&lt;/code&gt; or &lt;code&gt;id-token: write&lt;/code&gt;. GitHub prevents that only for pull requests from forks. An agent
+with &lt;code&gt;workflows&lt;/code&gt; can therefore run code it wrote, with a write token and whatever that branch can
+reach. Make agent branches unprivileged first:&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Secrets only in &lt;strong&gt;environments&lt;/strong&gt; whose deployment branch policy allows protected branches only,
+&lt;li&gt;Secrets only in environments whose deployment branch policy allows protected branches only,
 with required reviewers for production. No repository or organization secrets.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;ACTIONS_ALLOWED_REFS&lt;/code&gt; limited to protected branches, so a workflow on an agent branch cannot get
 an agent token itself.&lt;/li&gt;
 &lt;li&gt;Cloud OIDC trust policies pinned to a &lt;code&gt;ref&lt;/code&gt; or &lt;code&gt;environment&lt;/code&gt;, not only the repository.&lt;/li&gt;
-&lt;li&gt;Rulesets protect every branch and tag that &lt;code&gt;GITHUB_TOKEN&lt;/code&gt; could push to or that releases,
+&lt;li&gt;Rulesets protect every branch and tag that &lt;code&gt;GITHUB_TOKEN&lt;/code&gt; can push to or that releases,
 packages or deployments trust.&lt;/li&gt;
 &lt;li&gt;Organization default &lt;code&gt;GITHUB_TOKEN&lt;/code&gt; permissions read-only (a default, not a cap); &lt;strong&gt;Allow GitHub
 Actions to create and approve pull requests&lt;/strong&gt; off.&lt;/li&gt;
@@ -398,7 +405,7 @@ Actions to create and approve pull requests&lt;/strong&gt; off.&lt;/li&gt;
 required (&lt;a href="../review-rules/"&gt;Set review rules&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Even then, the agent can use that token to cancel or delete runs, delete caches and push packages.&lt;/p&gt;</description></item><item><title>Sign agent commits</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/signed-commits/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/signed-commits/</guid><description>
-&lt;p&gt;&lt;code&gt;git commit&lt;/code&gt; in a container makes unsigned commits: GitHub signs app commits only when it creates
+&lt;p&gt;&lt;code&gt;git commit&lt;/code&gt; in a container makes unsigned commits. GitHub signs app commits only when it creates
 them itself. Rulesets with &lt;code&gt;required_signatures&lt;/code&gt; then block them on protected branches. Squash
 merges still work, because GitHub signs the squash commit.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;agent-commit&lt;/code&gt; sends the staged changes to the GraphQL mutation &lt;code&gt;createCommitOnBranch&lt;/code&gt; and moves
@@ -418,45 +425,45 @@ data-copied-label="Copied!"
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;ul&gt;
-&lt;li&gt;It pushes as it commits; there is no separate &lt;code&gt;git push&lt;/code&gt;. A branch missing on origin is created
-at &lt;code&gt;HEAD&lt;/code&gt;, which must already be on GitHub.&lt;/li&gt;
-&lt;li&gt;It refuses if the local branch has commits that origin lacks, and for new executables or mode
-changes: the API has no file mode, so new files land as &lt;code&gt;100644&lt;/code&gt;. Commit those with
+&lt;li&gt;It pushes as it commits, so there is no separate &lt;code&gt;git push&lt;/code&gt;. If a branch is missing on origin,
+&lt;code&gt;agent-commit&lt;/code&gt; creates it at &lt;code&gt;HEAD&lt;/code&gt;. &lt;code&gt;HEAD&lt;/code&gt; must already be on GitHub.&lt;/li&gt;
+&lt;li&gt;It refuses if the local branch has commits that origin lacks. It also refuses new executables and
+mode changes, because the API has no file mode and new files land as &lt;code&gt;100644&lt;/code&gt;. Commit those with
 &lt;code&gt;git commit&lt;/code&gt; and merge with squash.&lt;/li&gt;
-&lt;li&gt;It splits large changes. When the file contents exceed &lt;code&gt;AGENT_COMMIT_MAX_BYTES&lt;/code&gt; (default 3 MB;
-GitHub answered a ~17 MB commit with HTTP 499), it sends several commits of at most that size.
-All but the last get &lt;code&gt;(part i/n)&lt;/code&gt; appended to the subject, and only the last holds the whole
-change. If a part fails, the earlier ones stay on origin and the local branch is on them: run
-the same &lt;code&gt;agent-commit&lt;/code&gt; again to send the rest.&lt;/li&gt;
-&lt;li&gt;It creates no merge commits; rebase onto the base branch instead.&lt;/li&gt;
+&lt;li&gt;It splits large changes. When the file contents exceed &lt;code&gt;AGENT_COMMIT_MAX_BYTES&lt;/code&gt; (default 3 MB), it
+sends several commits of at most that size. GitHub answered a ~17 MB commit with HTTP 499.
+&lt;code&gt;agent-commit&lt;/code&gt; appends &lt;code&gt;(part i/n)&lt;/code&gt; to the subject of all but the last commit, and only the last
+holds the whole change. If a part fails, the earlier ones stay on origin and the local branch is
+on them. Run the same &lt;code&gt;agent-commit&lt;/code&gt; again to send the rest.&lt;/li&gt;
+&lt;li&gt;It creates no merge commits. Rebase onto the base branch instead.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;AGENT_COMMIT_MODE=local&lt;/code&gt; turns it into plain &lt;code&gt;git commit&lt;/code&gt;, for repositories that do not want
 API commits.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;In the Dev Container, &lt;code&gt;/etc/claude-code/CLAUDE.md&lt;/code&gt; tells Claude Code to use &lt;code&gt;agent-commit&lt;/code&gt;. With
 the Claude Code plugin, the guard blocks &lt;code&gt;git commit&lt;/code&gt; and points Claude here.&lt;/p&gt;
 &lt;p&gt;See &lt;a href="../../reference/client-cli/#agent-commit"&gt;&lt;code&gt;agent-commit&lt;/code&gt;&lt;/a&gt; for the full reference.&lt;/p&gt;</description></item><item><title>Set review rules</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/review-rules/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/review-rules/</guid><description>
-&lt;p&gt;The agent app has contents write permission, so its approvals would count toward required
-reviews. Bots cannot be code owners, so a code owner review closes the gap. Every repository the
-app is installed on therefore needs:&lt;/p&gt;
+&lt;p&gt;The agent app has contents write permission, so its approvals can count toward required reviews.
+Bots cannot be code owners, so a code owner review closes the gap. Every repository that has the
+app installed therefore needs:&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;A &lt;code&gt;CODEOWNERS&lt;/code&gt; file that names human teams.&lt;/li&gt;
 &lt;li&gt;A rule on the default branch that requires a &lt;strong&gt;code owner review&lt;/strong&gt;.&lt;/li&gt;
 &lt;li&gt;No bypass for the agent app in any ruleset.&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;Agent commits and pull requests then show up as the app&amp;rsquo;s bot and need a human review.&lt;/p&gt;
-&lt;p&gt;If you require signed commits, merge agent pull requests with &lt;strong&gt;squash&lt;/strong&gt;, so the commit on the
-protected branch is created and signed by GitHub. See &lt;a href="../signed-commits/"&gt;Sign agent commits&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Agent commits and pull requests then appear as the bot of the app and need a human review.&lt;/p&gt;
+&lt;p&gt;If you require signed commits, merge agent pull requests with &lt;strong&gt;squash&lt;/strong&gt;. Then GitHub creates and
+signs the commit on the protected branch. See &lt;a href="../signed-commits/"&gt;Sign agent commits&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;See also &lt;a href="../github-apps/"&gt;Set up the GitHub Apps&lt;/a&gt;.&lt;/p&gt;</description></item><item><title>Use the scripts in your own image</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/image-without-feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/image-without-feature/</guid><description>
 &lt;p&gt;If you cannot use the &lt;a href="../../getting-started/devcontainer/"&gt;Dev Container Feature&lt;/a&gt;, install the
 client scripts in your image yourself.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="what-the-image-needs"&gt;What the image needs&lt;span class="hx:absolute hx:-mt-20" id="what-the-image-needs"&gt;&lt;/span&gt;
 &lt;a href="#what-the-image-needs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;code&gt;bash&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt;, &lt;code&gt;gh&lt;/code&gt;; &lt;code&gt;github-mcp-server&lt;/code&gt; only for the MCP server.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;bash&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt; and &lt;code&gt;gh&lt;/code&gt;. Add &lt;code&gt;github-mcp-server&lt;/code&gt; only for the MCP server.&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;The scripts in &lt;code&gt;/usr/local/bin&lt;/code&gt;, with &lt;code&gt;agent-gh&lt;/code&gt; installed &lt;strong&gt;as &lt;code&gt;gh&lt;/code&gt;&lt;/strong&gt;. It must come before the
-real &lt;code&gt;gh&lt;/code&gt; in &lt;code&gt;PATH&lt;/code&gt;; the wrapper finds the real one itself.&lt;/p&gt;
+&lt;p&gt;The scripts in &lt;code&gt;/usr/local/bin&lt;/code&gt;, with &lt;code&gt;agent-gh&lt;/code&gt; installed as &lt;code&gt;gh&lt;/code&gt;. It must come before the real
+&lt;code&gt;gh&lt;/code&gt; in &lt;code&gt;PATH&lt;/code&gt;. The wrapper finds the real one itself.&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;&lt;code&gt;TOKEN_BROKER_URL&lt;/code&gt; in the environment.&lt;/p&gt;
@@ -485,16 +492,17 @@ data-copied-label="Copied!"
 &lt;/div&gt;
 &lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;A volume for &lt;code&gt;~/.cache/agent-token&lt;/code&gt;, so the login survives container restarts. It holds the
-developer&amp;rsquo;s login token (8 hours) and agent tokens (1 hour); keep it per developer, never
-shared.&lt;/p&gt;
+&lt;p&gt;A volume for &lt;code&gt;~/.cache/agent-token&lt;/code&gt;, so that the login survives container restarts. It holds the
+login token of the developer (8 hours) and agent tokens (1 hour). Keep one volume for each
+developer and never share it.&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;The agent should act only as the agent app, so the wrapper refuses &lt;code&gt;gh auth login&lt;/code&gt;, &lt;code&gt;refresh&lt;/code&gt; and
-&lt;code&gt;setup-git&lt;/code&gt;. Outside a checkout, &lt;code&gt;gh auth status&lt;/code&gt; reports the agent-token login. Commands without
-one target repository (&lt;code&gt;gh api orgs/...&lt;/code&gt;) get no agent token and fail unauthenticated, by design.&lt;/p&gt;
+&lt;p&gt;The wrapper refuses &lt;code&gt;gh auth login&lt;/code&gt;, &lt;code&gt;refresh&lt;/code&gt; and &lt;code&gt;setup-git&lt;/code&gt;, so that the agent acts only as the
+agent app. Outside a checkout, &lt;code&gt;gh auth status&lt;/code&gt; reports the agent-token login. Commands without
+one target repository (&lt;code&gt;gh api orgs/...&lt;/code&gt;) get no agent token. They fail unauthenticated, by
+design.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="install-a-pinned-release"&gt;Install a pinned release&lt;span class="hx:absolute hx:-mt-20" id="install-a-pinned-release"&gt;&lt;/span&gt;
-&lt;a href="#install-a-pinned-release" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Check the tarball against its sha256 from the release&amp;rsquo;s &lt;code&gt;checksums.txt&lt;/code&gt;:&lt;/p&gt;
+&lt;a href="#install-a-pinned-release" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Make sure that the tarball matches its sha256 from the &lt;code&gt;checksums.txt&lt;/code&gt; of the release:&lt;/p&gt;
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-dockerfile" data-lang="dockerfile"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;FROM&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;docker.io/library/debian:bookworm-slim&lt;/span&gt;&lt;span class="err"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;RUN&lt;/span&gt; apt-get update &lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt; apt-get install -y --no-install-recommends bash ca-certificates curl git gh jq &lt;span class="se"&gt;\
@@ -525,8 +533,8 @@ data-copied-label="Copied!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Debian&amp;rsquo;s &lt;code&gt;gh&lt;/code&gt; lands in &lt;code&gt;/usr/bin&lt;/code&gt;, after &lt;code&gt;/usr/local/bin&lt;/code&gt; in &lt;code&gt;PATH&lt;/code&gt;. Add Claude Code and your
-toolchain as usual.&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;gh&lt;/code&gt; of Debian is in &lt;code&gt;/usr/bin&lt;/code&gt;, which comes after &lt;code&gt;/usr/local/bin&lt;/code&gt; in &lt;code&gt;PATH&lt;/code&gt;. Add Claude Code
+and your toolchain.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="build-run-log-in"&gt;Build, run, log in&lt;span class="hx:absolute hx:-mt-20" id="build-run-log-in"&gt;&lt;/span&gt;
 &lt;a href="#build-run-log-in" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;podman build -t agent-dev .
