@@ -6,9 +6,9 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 | | Agent app (`pflege-de-agent`) | Login app (`pflege-de-agent-login`) |
 |---|---|---|
 | Purpose | Identity agents commit, push and open PRs as | Proves who a developer is (device flow) |
-| Repository permissions | Contents RW, Pull requests RW, Issues RW, Metadata R; Workflows RW only for the [`workflows` scope](scopes.md) | **none** |
+| Repository permissions | Contents RW, Pull requests RW, Issues RW, Metadata R. Workflows RW only for the [`workflows` scope](scopes.md) | none |
 | Organization / account permissions | none | none |
-| Device flow | **off** | **on** |
+| Device flow | off | on |
 | Installed | on selected repos | not needed |
 | Broker config | `GITHUB_APP_ID`, private key | `LOGIN_APP_CLIENT_ID`, client secret |
 
@@ -17,39 +17,52 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 - [ ] Owner is the `pflege-de` org, not a personal account.
 - [ ] *Where can this app be installed:* **Only on this account**.
 - [ ] *Webhook:* **Active unchecked**. The broker receives no events.
-- [ ] *Identifying and authorizing users:* no callback URL, *Request user authorization (OAuth) during installation* off, **Enable Device Flow off**. User tokens of this app would act as the developer with write access.
+- [ ] *Identifying and authorizing users:* no callback URL, *Request user authorization (OAuth)
+  during installation* off, **Enable Device Flow off**. If enabled, user tokens of this app act as
+  the developer with write access.
 - [ ] *Repository permissions:* Contents **Read and write**, Pull requests **Read and write**, Issues **Read and write**, Metadata **Read-only**. Everything else **No access**, in particular:
   - Workflows: only if the deployment enables the `workflows` [scope](scopes.md), and only after
     the repository prerequisites listed there. Default tokens never get it.
   - Actions, Checks, Commit statuses: at most **Read-only**, for CI runs, logs and check results
-    on private repos (add them to `agentPermissions` too). Write would let the agent report a
-    required check as green; agents start workflows with `repository_dispatch` (ADR 19).
+    on private repos (add them to `agentPermissions` too). Write access lets the agent report a
+    required check as green. Agents start workflows with `repository_dispatch` (ADR 19).
   - Administration, Secrets, Environments: no repo or secret management.
 - [ ] *Organization* and *Account permissions:* all **No access**.
 - [ ] *Subscribe to events:* none.
 - [ ] *Private keys:* one key generated. It goes only into the broker Secret as `private-key.pem`, never into a repo secret or onto a laptop. Delete the downloaded file afterwards.
-- [ ] *Install App* → `pflege-de` → **Only select repositories**: the repos agents may work on (none yet is fine).
-  - Every repo it is installed on must require a **code owner review** on its default branch and have a `CODEOWNERS` file naming human teams. The app has contents write, so its approvals otherwise count toward required reviews; bots cannot be code owners.
-- [ ] The app is **not** a bypass actor in any ruleset (repo or org). That includes `protect-default-branch` from github-ops.
+- [ ] *Install App* → `pflege-de` → **Only select repositories**: the repos that you allow agents to
+  work on (none yet is fine).
+  - Every repo with the app installed must require a code owner review on its default branch and
+    have a `CODEOWNERS` file that names human teams. The app has contents write, so otherwise its
+    approvals count toward required reviews. Bots cannot be code owners.
+- [ ] The app is not a bypass actor in any ruleset (repo or org). That includes
+  `protect-default-branch` from github-ops.
 - [ ] Note the **App ID** (`config.appId`).
 
-The broker requests only the four permissions above per token, so granting more to the app widens nothing for agents. `AGENT_PERMISSIONS` (chart: `config.agentPermissions`) changes that set (ADR 13); `AGENT_SCOPES` (chart: `config.scopes`) adds Workflows for tokens that ask for it (ADR 16, ADR 19). Every installation must have accepted each permission requested, or GitHub refuses the token. Keep the app minimal: the private key alone can mint tokens with everything the app has.
+The broker requests only the four permissions above per token, so granting more to the app
+widens nothing for agents. `AGENT_PERMISSIONS` (chart: `config.agentPermissions`) changes that set
+(ADR 13). `AGENT_SCOPES` (chart: `config.scopes`) adds Workflows for tokens that ask for it
+(ADR 16, ADR 19). Every installation must accept each requested permission, or GitHub refuses the
+token. Keep the app minimal, because the private key alone can mint tokens with everything the app
+has.
 
 ## Login app
 
-- [ ] Owner is the `pflege-de` org; *Only on this account*.
+- [ ] Owner is the `pflege-de` org, *Only on this account*.
 - [ ] *Webhook:* **Active unchecked**.
 - [ ] *Repository, Organization* and *Account permissions:* all **No access**.
 - [ ] **Enable Device Flow on**.
 - [ ] *Expire user authorization tokens* **on**: tokens live 8h.
 - [ ] *Callback URL:* none needed for device flow (if the form insists, use the broker URL).
-- [ ] *Request user authorization (OAuth) during installation* off; the app does not need to be installed.
-- [ ] Note the **Client ID** (`config.loginClientId`; the broker serves it to clients at `/login-app`).
+- [ ] *Request user authorization (OAuth) during installation* off. The app does not need to be
+  installed.
+- [ ] Note the **Client ID** (`config.loginClientId`). The broker serves it to clients at
+  `/login-app`.
 - [ ] *Client secrets:* one secret generated. It goes only into the broker Secret as `login-client-secret`.
 
 ## Broker Secret
 
-Prefer External Secrets; for a manual setup:
+Prefer External Secrets. For a manual setup:
 
 ```bash
 kubectl create secret generic token-broker-credentials \
@@ -69,7 +82,7 @@ config:
 
 ## Commit identity of the agent
 
-The bot's commit email uses the **bot user ID**, not the App ID:
+The bot's commit email uses the bot user ID, not the App ID:
 
 ```bash
 id=$(gh api "/users/pflege-de-agent%5Bbot%5D" --jq .id)
@@ -81,5 +94,7 @@ attributed to this identity automatically.
 
 ## Rotation
 
-- Agent app private key: generate a new key, update the Secret, roll the broker (the chart's checksum annotation only covers a chart-managed Secret), then delete the old key.
-- Login app client secret: same order. Developer login tokens stay valid; they are checked against the app, not the secret.
+- Agent app private key: generate a new key, update the Secret and roll the broker, then delete
+  the old key. The checksum annotation of the chart covers only a chart-managed Secret.
+- Login app client secret: same order. Developer login tokens stay valid. They are checked
+  against the app, not the secret.

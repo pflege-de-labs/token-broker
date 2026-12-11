@@ -1,20 +1,20 @@
 # Agent tokens in GitHub Actions
 
-Workflows exchange their OIDC token for an agent token. Where the broker is reachable decides
-which runners can use it:
+Workflows exchange their OIDC token for an agent token. The runners that can use the broker
+depend on where the broker is reachable:
 
 | Runner | Broker endpoint | Chart |
 |---|---|---|
 | GitHub-hosted | public `POST <public base URL>/token/actions` | `actionsRoute` |
 | self-hosted with internal network access | internal `POST <internal URL>/token/actions` (or `/token`) | `httpRoute` or the Service |
 
-`/token/actions` accepts Actions OIDC tokens and nothing else, so `actionsRoute` can be public:
-it forwards exactly one path, POST only, and developer logins, probes and metrics stay internal.
+`/token/actions` accepts Actions OIDC tokens and nothing else, so `actionsRoute` can be public.
+It forwards exactly one path, POST only. Developer logins, probes and metrics stay internal.
 Deployment specifics (URLs, runner labels, variables) live with the deployment, not here.
 
 Workflows pick runner and broker from Actions variables, so one workflow serves both setups.
 `AGENT_TOKEN_BROKER_ACTIONS_URL` is a base URL (the public one, or the internal one for
-self-hosted runners); the workflow appends `/token/actions`. `AGENT_TOKEN_BROKER_URL` is the
+self-hosted runners). The workflow appends `/token/actions`. `AGENT_TOKEN_BROKER_URL` is the
 internal URL for developer machines, not for workflows.
 
 ```yaml
@@ -40,12 +40,15 @@ jobs:
           github_token: ${{ steps.agent.outputs.token }}
 ```
 
-The token only covers the repo the workflow runs in: the broker requires both the `repository` claim and `sub` (classic `repo:owner/name:…` or immutable `repo:owner@ID/name@ID:…`, IDs checked against the signed ID claims) to name the requested repo. It expires after 1h.
+The token covers only the repo that the workflow runs in. The broker requires both the
+`repository` claim and the `sub` claim to name the requested repo. The `sub` claim has the classic
+form `repo:owner/name:…` or the immutable form `repo:owner@ID/name@ID:…`, and the broker checks the
+IDs against the signed ID claims. The token expires after 1h.
 
 ## Restricting refs and workflows (optional)
 
-By default any workflow in a repo the app is installed on may get a token. Two chart values
-narrow that; both are lists of patterns where `*` matches any characters, including `/`:
+By default any workflow in a repo that has the app installed can get a token. Two chart values
+narrow that. Both are lists of patterns where `*` matches any characters, including `/`:
 
 ```yaml
 config:
@@ -61,6 +64,7 @@ Pull request runs carry `ref: refs/pull/<n>/merge`, so `allowedRefs` without `re
 
 ## Scopes
 
-A workflow gets the `workflows` [scope](scopes.md) with `"scope":"workflows"` in the
-request body, only if the deployment enables it and the workflow's `job_workflow_ref` matches
-`config.actionsOidc.scopeWorkflows`. That list is empty by default, so no workflow gets one.
+A workflow gets the `workflows` [scope](scopes.md) only if three conditions hold: the request
+body has `"scope":"workflows"`, the deployment enables the scope, and the `job_workflow_ref` of the
+workflow matches `config.actionsOidc.scopeWorkflows`. That list is empty by default, so no workflow
+gets the scope.
