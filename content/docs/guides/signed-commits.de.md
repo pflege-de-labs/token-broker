@@ -26,6 +26,11 @@ agent-commit -m "feat: something" -m "Body."   # or -F <file>
   letzten, und erst der letzte enthält die ganze Änderung. Schlägt ein Teil fehl, bleiben die
   vorherigen auf origin und der lokale Branch steht auf ihnen. Führe dasselbe `agent-commit` erneut
   aus, um den Rest zu senden.
+* Es nennt die Person, die den Agenten steuert. Jeder Commit bekommt
+  `Co-authored-by: <login> <id+login@users.noreply.github.com>`, damit ein Review-Check die Freigabe
+  dieser Person ablehnen kann. Der Broker liefert die Identität mit dem Token. Ein Repository mit dem
+  Topic `agent-no-co-author` bekommt keinen Trailer. Ein gleicher Trailer in der Nachricht wird nicht
+  wiederholt.
 * Es erzeugt keine Merge-Commits. Mache stattdessen einen Rebase auf den Basis-Branch.
 * `AGENT_COMMIT_MODE=local` macht daraus ein einfaches `git commit`, für Repositories, die keine
   API-Commits wollen.

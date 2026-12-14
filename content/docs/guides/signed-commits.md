@@ -25,6 +25,10 @@ agent-commit -m "feat: something" -m "Body."   # or -F <file>
   `agent-commit` appends `(part i/n)` to the subject of all but the last commit, and only the last
   holds the whole change. If a part fails, the earlier ones stay on origin and the local branch is
   on them. Run the same `agent-commit` again to send the rest.
+* It names the developer who drives the agent. Every commit gets
+  `Co-authored-by: <login> <id+login@users.noreply.github.com>`, so a review check can refuse that
+  developer's approval. The broker sends the identity with the token. A repository with the topic
+  `agent-no-co-author` gets no trailer. An identical trailer in the message is not repeated.
 * It creates no merge commits. Rebase onto the base branch instead.
 * `AGENT_COMMIT_MODE=local` turns it into plain `git commit`, for repositories that do not want
   API commits.

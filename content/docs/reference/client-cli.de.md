@@ -22,6 +22,7 @@ agent-token org/repo                  prints a 1h agent token for that repositor
 agent-token --login                   always starts a new device flow (interactive)
 agent-token --check                   exits 1 unless a login is cached
 agent-token --permissions org/repo    prints the permissions GitHub granted that token (JSON)
+agent-token --trailer org/repo        prints the Co-authored-by trailer for agent commits, or nothing
 agent-token --version                 prints the version (from v0.7.0)
 ```
 

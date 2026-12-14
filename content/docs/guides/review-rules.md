@@ -13,6 +13,11 @@ app installed therefore needs:
 
 Agent commits and pull requests then appear as the bot of the app and need a human review.
 
+The code owner review does not stop the developer who drives the agent. GitHub counts their
+approval, because the app is the author. `agent-commit` therefore names them as co-author (see
+[Sign agent commits](../signed-commits/)). A check that refuses co-author approvals is proposed
+(ADR 21). Until then, ask a second person to review agent pull requests.
+
 If you require signed commits, merge agent pull requests with **squash**. Then GitHub creates and
 signs the commit on the protected branch. See [Sign agent commits](../signed-commits/).
 
