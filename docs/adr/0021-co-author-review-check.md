@@ -1,8 +1,8 @@
-# 21. Broker checks that co-authors do not approve
+# 21. Broker checks that drivers and co-authors do not approve
 
 - Status: proposed
 - Date: 2026-12-14
-- Amends: ADR 2 (the broker receives webhooks), ADR 4
+- Amends: ADR 2 (the broker receives webhooks), ADR 3, ADR 4
 
 ## Context
 
@@ -14,28 +14,34 @@ any writer: a PR can add a workflow that posts the same status with `GITHUB_TOKE
 
 ## Decision
 
-A third GitHub App, the review app, reports the check. Its key lives only in the broker:
+The broker runs the check. A separate GitHub App, the review app, posts it. Its key lives only in
+the broker, next to the agent app's key:
 
 - Permissions: Checks read and write, Pull requests read, Metadata read. Webhook active, events
   `pull_request` and `pull_request_review`, with a webhook secret.
-- github-ops installs it where `agent.co_author_check` is true and requires the check
-  `agent-co-author` with the review app's ID as `integration_id` in the `agent-review` ruleset, so
-  extra `agent.branches` and repos without `protect-default-branch` are covered.
-- The broker serves `POST /webhook` on the public route (like `POST /token/actions`, ADR 3). It
-  rejects requests without a valid `X-Hub-Signature-256` and bodies over 1 MB.
+- github-ops installs it where `agent.co_author_check` is true. github-ops also requires the check
+  `agent-co-author` in the `agent-review` ruleset, with the review app's ID as `integration_id`.
+  So extra `agent.branches` and repos without `protect-default-branch` are covered.
+- The broker serves `POST /webhook` on the existing public hostname, next to
+  `POST /token/actions` (ADR 3), with the same rate limit. It rejects requests without a valid
+  `X-Hub-Signature-256` and bodies over 1 MB.
 
 The broker reacts to PR events (opened, synchronize, reopened, ready_for_review) and review events
-(submitted, edited, dismissed). It evaluates the PR from the API and posts the check run on the
-head commit:
+(submitted, edited, dismissed). It evaluates the PR from the API and the token record (ADR 22),
+and posts the check run on the head commit:
 
 1. List the PR's commits. The API returns at most 250. If the list is truncated, fail.
-2. Excluded are the PR author, every commit author and committer, and every `Co-authored-by`
-   whose address is a GitHub noreply address, matched by the numeric ID.
-3. If a commit by the agent app has no human noreply co-author (trailer stripped), fail.
-4. If at least one user approved the head commit as their latest review, is not excluded, is not
+2. The window starts at the earlier of the PR's creation and its oldest commit date, and ends now.
+3. Excluded are:
+   - the PR author, and every commit author and committer.
+   - every `Co-authored-by` with a GitHub noreply address, matched by the numeric ID.
+   - every login that received a token for this repository (by `repo_id`) that was valid at some
+     point in the window.
+4. If the PR has commits by the agent app but no token record in the window, fail.
+5. If at least one user approved the head commit as their latest review, is not excluded, is not
    a bot, and has write access, pass. Otherwise fail.
 
-The evaluation is stateless and idempotent, so redelivered or replayed events change nothing.
+The evaluation reads only current state, so redelivered or replayed events change nothing.
 
 ## Alternatives
 
@@ -45,14 +51,20 @@ The evaluation is stateless and idempotent, so redelivered or replayed events ch
   approval does not update the check.
 - **Checks write for the agent app:** developer tokens leave it out. But then one app key mints
   both the agent's tokens and the check that judges the agent.
+- **Trailer only:** the client adds it, so the driver can remove it or name a colleague.
 
 ## Consequences
 
-- The broker needs a public webhook route, a webhook secret, and the review app's key. A broker
-  outage blocks merges in opted-in repositories until the next event, or until someone posts a
-  review or pushes again.
-- Order of rollout: create the app, deploy the broker, then enable the check in github-ops. A
-  required check that nothing reports blocks every merge.
-- Gap left open: a driver who bypasses `agent-commit` can name a colleague instead of themselves
-  and then approve. Closing it needs a broker record of which logins received tokens for which
-  repository and when, which the stateless broker does not keep.
+- The token record closes the gap of the trailer. A driver who removes the trailer or names a
+  colleague is still excluded.
+- The exclusion is broad. Everyone who used the agent on the repository while the PR was open
+  cannot approve it. Busy repositories need reviewers who did not use the agent in that time. A
+  later refinement can narrow the window to the agent's pushes, from the repository activity API.
+- A backdated commit date widens the window and excludes more people. Pushed commits (Git
+  protocol or Git data API) carry a date from the client. A forward-dated commit can move the
+  window start after the driver's token expired. Rule 4 catches this, unless someone else held a
+  token in the window. Push times from the activity API close this gap too.
+- A broker outage blocks merges in opted-in repositories until the next event, or until someone
+  posts a review or pushes again.
+- Order of rollout: create the app and the `agent-tokens` bucket, deploy the broker, then enable the check in
+  github-ops. A required check that nothing reports blocks every merge.
