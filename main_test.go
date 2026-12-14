@@ -60,6 +60,9 @@ func actionsTokenWith(t *testing.T, overrides map[string]any) string {
 	return signJWT(t, claims)
 }
 
+// fakeTopics are the topics of acme/app on the fake GitHub; nil makes the lookup fail.
+var fakeTopics = []string{"agent-token-broker"}
+
 func newTestBroker(t *testing.T) (*broker, *map[string]any) {
 	t.Helper()
 	return newTestBrokerWith(t, func(*config) {})
@@ -91,7 +94,7 @@ func newTestBrokerWith(t *testing.T, edit func(*config)) (*broker, *map[string]a
 			case "ghu_noexp":
 				expires = nil
 			}
-			_ = json.NewEncoder(w).Encode(map[string]any{"user": map[string]string{"login": users[in.AccessToken]}, "expires_at": expires})
+			_ = json.NewEncoder(w).Encode(map[string]any{"user": map[string]any{"login": users[in.AccessToken], "id": 1001}, "expires_at": expires})
 		case r.URL.Path == "/repos/acme/app/installation" && strings.HasPrefix(auth, "Bearer "):
 			_, _ = w.Write([]byte(`{"id":42}`))
 		case r.URL.Path == "/app/installations/42/access_tokens" && r.Method == http.MethodPost:
@@ -104,6 +107,12 @@ func newTestBrokerWith(t *testing.T, edit func(*config)) (*broker, *map[string]a
 			minted = body
 			// Like GitHub, grant what was requested.
 			_ = json.NewEncoder(w).Encode(map[string]any{"token": "ghs_agent", "expires_at": "2026-01-01T00:00:00Z", "permissions": body["permissions"]})
+		case r.URL.Path == "/repos/acme/app" && auth == "Bearer ghs_agent":
+			if fakeTopics == nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"topics": fakeTopics})
 		case strings.HasPrefix(r.URL.Path, "/repos/acme/app/collaborators/") && auth == "Bearer ghs_check":
 			perm := map[string]string{"dev": "write", "reader": "read"}[strings.Split(r.URL.Path, "/")[5]]
 			_, _ = w.Write([]byte(`{"permission":"` + perm + `"}`))
@@ -174,6 +183,34 @@ func TestHandleToken(t *testing.T) {
 			}
 			if perms, _ := (*minted)["permissions"].(map[string]any); perms["workflows"] != nil || perms["contents"] != "write" {
 				t.Errorf("unexpected permissions: %v", perms)
+			}
+		})
+	}
+}
+
+func TestDriverAndCoAuthor(t *testing.T) {
+	tests := []struct {
+		name, bearer string
+		topics       []string
+		want         string
+	}{
+		{"developer", "ghu_dev", []string{"agent-token-broker"}, `"co_author":true,"developer":{"login":"dev","id":1001}`},
+		{"opted out", "ghu_dev", []string{"agent-no-co-author"}, `"co_author":false,"developer":{"login":"dev","id":1001}`},
+		{"topic lookup fails", "ghu_dev", nil, `"co_author":true,"developer":{"login":"dev","id":1001}`},
+		{"actions actor", actionsTokenWith(t, map[string]any{"actor_id": "77"}), []string{}, `"co_author":true,"developer":{"login":"dev","id":77}`},
+		{"actions without actor_id", actionsToken(t, "acme/app", "token-broker"), []string{}, `"co_author":true,"developer":null`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fakeTopics = tt.topics
+			t.Cleanup(func() { fakeTopics = []string{"agent-token-broker"} })
+			b, _ := newTestBroker(t)
+			req := httptest.NewRequest(http.MethodPost, "/token", strings.NewReader(`{"repo":"acme/app"}`))
+			req.Header.Set("Authorization", "Bearer "+tt.bearer)
+			rec := httptest.NewRecorder()
+			b.handleToken(rec, req)
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), tt.want) {
+				t.Fatalf("status %d, body %s, want %s", rec.Code, rec.Body, tt.want)
 			}
 		})
 	}

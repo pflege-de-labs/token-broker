@@ -8,18 +8,21 @@ pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$dir"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-# $1 port, $2 permissions JSON the broker returns (null: none, like brokers before 0.6.0).
+# $1 port, $2 permissions JSON the broker returns (null: none, like brokers before 0.6.0),
+# $3 extra response fields (JSON object, default none).
 fake_broker() {
-  python3 - "$@" "$dir/body.$1" <<'PY' &
+  python3 - "$1" "$2" "${3:-null}" "$dir/body.$1" <<'PY' &
 import http.server, json, sys
 perms = json.loads(sys.argv[2])
+extra = json.loads(sys.argv[3]) or {}
 class H(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
-        with open(sys.argv[3], "wb") as f:  # last request body, for the scope checks
+        with open(sys.argv[4], "wb") as f:  # last request body, for the scope checks
             f.write(self.rfile.read(int(self.headers["Content-Length"])))
         body = {"token": "ghs_fake", "expires_at": "2099-01-01T00:00:00Z"}
         if perms is not None:
             body["permissions"] = perms
+        body.update(extra)
         self.send_response(200)
         self.end_headers()
         self.wfile.write(json.dumps(body).encode())
@@ -31,6 +34,8 @@ PY
 }
 fake_broker 18081 '{"contents":"write","actions":"write"}'
 fake_broker 18082 null
+fake_broker 18083 '{}' '{"developer":{"login":"dev","id":1001},"co_author":true}'
+fake_broker 18084 '{}' '{"developer":{"login":"dev","id":1001},"co_author":false}'
 sleep 1
 
 export XDG_CACHE_HOME=$dir AGENT_TOKEN_NONINTERACTIVE=1
@@ -58,6 +63,14 @@ at 18082 --permissions acme/app 2>/dev/null && fail "broker without permissions 
 [[ -f $dir/agent-token/repos/acme__app@workflows.json ]] || fail "scoped token not cached per scope"
 rc=0; AGENT_TOKEN_SCOPE='x"y' at 18082 acme/app 2>/dev/null || rc=$?
 [[ $rc == 2 ]] || fail "bad scope: exit $rc, want 2"
+# Trailer: from the broker, then from the cache; nothing when opted out or from an old broker.
+want='Co-authored-by: dev <1001+dev@users.noreply.github.com>'
+[[ $(at 18083 --trailer acme/co) == "$want" ]] || fail "trailer from broker"
+[[ $(at 18082 --trailer acme/co) == "$want" ]] || fail "trailer from cache"
+[[ -z $(at 18084 --trailer acme/optout) ]] || fail "trailer despite opt-out"
+[[ -z $(at 18082 --trailer acme/old) ]] || fail "trailer from a broker that sends no driver"
+jq 'del(.co_author, .developer)' "$dir/agent-token/repos/acme__co.json" >"$dir/x" && mv "$dir/x" "$dir/agent-token/repos/acme__co.json"
+[[ $(at 18083 --trailer acme/co) == "$want" ]] || fail "cache from an old client mints anew"
 # gh wrapper: a fake real gh behind it records what reaches it.
 mkdir -p "$dir/wrap" "$dir/real" "$dir/nogit"
 cp "$bin/agent-gh" "$dir/wrap/gh"
