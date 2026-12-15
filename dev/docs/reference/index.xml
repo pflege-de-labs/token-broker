@@ -228,7 +228,7 @@ its &lt;a href="../helm-values/"&gt;values&lt;/a&gt;.&lt;/p&gt;
 &lt;td&gt;&lt;code&gt;GITHUB_ORG&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;config.org&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;/td&gt;
-&lt;td&gt;Comma-separated organizations. Only their repositories get tokens. Required.&lt;/td&gt;
+&lt;td&gt;Comma-separated organizations. Only their repositories get tokens, and only installations on their accounts. Required.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;LOGIN_APP_CLIENT_ID&lt;/code&gt;&lt;/td&gt;
@@ -285,6 +285,12 @@ its &lt;a href="../helm-values/"&gt;values&lt;/a&gt;.&lt;/p&gt;
 &lt;td&gt;Comma-separated glob patterns for the &lt;code&gt;job_workflow_ref&lt;/code&gt; claim of workflows that may request a scope.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
+&lt;td&gt;&lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Secret key &lt;code&gt;webhook-secret&lt;/code&gt; (with &lt;code&gt;webhook.enabled&lt;/code&gt;)&lt;/td&gt;
+&lt;td&gt;empty: no &lt;code&gt;/webhook&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Webhook secret of the agent app. If empty, the broker serves no &lt;code&gt;/webhook&lt;/code&gt; route.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
 &lt;td&gt;&lt;code&gt;LISTEN_ADDR&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;:8080&lt;/code&gt;&lt;/td&gt;
@@ -306,7 +312,8 @@ to the agent app. Any other scope name, including the removed &lt;code&gt;action
 The broker also refuses to start if &lt;code&gt;workflows&lt;/code&gt; is enabled while &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; holds
 &lt;code&gt;actions: write&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt; and &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt;
-only. It logs every issued and denied token as a structured log line with the caller and the
+only. With a webhook secret, GitHub also calls the broker. See &lt;a href="../endpoints/#post-webhook"&gt;Endpoints&lt;/a&gt;.
+It logs every issued and denied token as a structured log line with the caller and the
 repository.&lt;/p&gt;</description></item><item><title>Endpoints</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/reference/endpoints/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/reference/endpoints/</guid><description>
 &lt;table&gt;
 &lt;thead&gt;
@@ -326,6 +333,11 @@ repository.&lt;/p&gt;</description></item><item><title>Endpoints</title><link>ht
 &lt;td&gt;&lt;code&gt;POST /token/actions&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;Agent token for an Actions OIDC token only&lt;/td&gt;
 &lt;td&gt;can be public&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;POST /webhook&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Installation events of the agent app. Exists only with &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;public, signed by GitHub&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;GET /login-app&lt;/code&gt;&lt;/td&gt;
@@ -404,7 +416,7 @@ data-copied-label="Copied!"
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;403&lt;/td&gt;
-&lt;td&gt;Repository outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App not installed on the repository. Actions token for a different repository or subject. Ref or workflow not allowed. The developer has no push access. An elevated &lt;code&gt;scope&lt;/code&gt; without a login from the last 10 minutes (the message says to run &lt;code&gt;agent-token --login&lt;/code&gt;) or for a workflow outside &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Repository outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App installation on an account outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App not installed on the repository. Actions token for a different repository or subject. Ref or workflow not allowed. The developer has no push access. An elevated &lt;code&gt;scope&lt;/code&gt; without a login from the last 10 minutes (the message says to run &lt;code&gt;agent-token --login&lt;/code&gt;) or for a workflow outside &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;500&lt;/td&gt;
@@ -427,6 +439,46 @@ variable is empty, no workflow matches.&lt;/p&gt;
 &lt;a href="#post-tokenactions" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The request and response are the same as for &lt;code&gt;/token&lt;/code&gt;. A bearer token that is not shaped like a
 JWT gets 401 &lt;code&gt;only GitHub Actions OIDC tokens are accepted here&lt;/code&gt;. On a public route, forward only
 this path.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="post-webhook"&gt;&lt;code&gt;POST /webhook&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="post-webhook"&gt;&lt;/span&gt;
+&lt;a href="#post-webhook" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;GitHub sends the webhook of the agent app here. The route exists only if &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt;
+is set. Forward it on the public route next to &lt;code&gt;/token/actions&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The broker reads at most 1 MB and checks the &lt;code&gt;X-Hub-Signature-256&lt;/code&gt; header. It acts only on the
+event &lt;code&gt;installation&lt;/code&gt; with action &lt;code&gt;created&lt;/code&gt;. If the account of the installation is not in
+&lt;code&gt;GITHUB_ORG&lt;/code&gt;, the broker deletes the installation. A delete cannot be undone.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Status&lt;/th&gt;
+&lt;th&gt;Cause&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;204&lt;/td&gt;
+&lt;td&gt;Removed, or nothing to do: other event, other action, or an allowed account&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;400&lt;/td&gt;
+&lt;td&gt;The event has no installation&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;401&lt;/td&gt;
+&lt;td&gt;Missing or invalid signature&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;413&lt;/td&gt;
+&lt;td&gt;Body larger than 1 MB or unreadable&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;500&lt;/td&gt;
+&lt;td&gt;Signing the app JWT failed&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;502&lt;/td&gt;
+&lt;td&gt;Deleting the installation failed. GitHub does not redeliver by itself. Redeliver it from the app&amp;rsquo;s &lt;strong&gt;Advanced&lt;/strong&gt; settings. A 404 from GitHub counts as success&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;h2 data-hextra-search-id="get-login-app"&gt;&lt;code&gt;GET /login-app&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="get-login-app"&gt;&lt;/span&gt;
 &lt;a href="#get-login-app" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-json" data-lang="json"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;&amp;#34;client_id&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;&amp;lt;login app client ID&amp;gt;&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
@@ -619,6 +671,23 @@ that permission to the app. The broker does not start if &lt;code&gt;workflows&l
 &lt;code&gt;config.agentPermissions&lt;/code&gt; holds &lt;code&gt;actions: write&lt;/code&gt;. &lt;code&gt;config.actionsOidc.scopeWorkflows&lt;/code&gt; lists the
 &lt;code&gt;job_workflow_ref&lt;/code&gt; patterns of workflows that can request a scope. Empty means none. See
 &lt;a href="../../guides/scopes/"&gt;Scopes&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="webhook"&gt;Webhook&lt;span class="hx:absolute hx:-mt-20" id="webhook"&gt;&lt;/span&gt;
+&lt;a href="#webhook" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Value&lt;/th&gt;
+&lt;th&gt;Default&lt;/th&gt;
+&lt;th&gt;Meaning&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;webhook.enabled&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Sets &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt; from the Secret key &lt;code&gt;webhook-secret&lt;/code&gt;. The broker then serves &lt;code&gt;POST /webhook&lt;/code&gt; and removes installations outside &lt;code&gt;config.org&lt;/code&gt;. Needs &lt;code&gt;secret.webhookSecret&lt;/code&gt; or the key in &lt;code&gt;existingSecret&lt;/code&gt;.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;h2 data-hextra-search-id="secret"&gt;Secret&lt;span class="hx:absolute hx:-mt-20" id="secret"&gt;&lt;/span&gt;
 &lt;a href="#secret" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
 &lt;thead&gt;
@@ -632,12 +701,12 @@ that permission to the app. The broker does not start if &lt;code&gt;workflows&l
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;existingSecret&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;empty&lt;/td&gt;
-&lt;td&gt;Name of a Secret with the keys &lt;code&gt;private-key.pem&lt;/code&gt; and &lt;code&gt;login-client-secret&lt;/code&gt;. When set, the chart renders no Secret and ignores &lt;code&gt;secret&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;Name of a Secret with the keys &lt;code&gt;private-key.pem&lt;/code&gt; and &lt;code&gt;login-client-secret&lt;/code&gt;, and &lt;code&gt;webhook-secret&lt;/code&gt; with &lt;code&gt;webhook.enabled&lt;/code&gt;. When set, the chart renders no Secret and ignores &lt;code&gt;secret&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
-&lt;td&gt;&lt;code&gt;secret.privateKey&lt;/code&gt;, &lt;code&gt;secret.loginClientSecret&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;secret.privateKey&lt;/code&gt;, &lt;code&gt;secret.loginClientSecret&lt;/code&gt;, &lt;code&gt;secret.webhookSecret&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;empty&lt;/td&gt;
-&lt;td&gt;Rendered into a chart-managed Secret when &lt;code&gt;existingSecret&lt;/code&gt; is empty.&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;webhookSecret&lt;/code&gt; is required with &lt;code&gt;webhook.enabled&lt;/code&gt;. Rendered into a chart-managed Secret when &lt;code&gt;existingSecret&lt;/code&gt; is empty.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -664,12 +733,17 @@ that permission to the app. The broker does not start if &lt;code&gt;workflows&l
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;actionsRoute.enabled&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Public route for GitHub-hosted runners: forwards only &lt;code&gt;POST &amp;lt;path&amp;gt;&lt;/code&gt; to &lt;code&gt;/token/actions&lt;/code&gt;. Needs &lt;code&gt;parentRefs&lt;/code&gt; (an internet-facing Gateway).&lt;/td&gt;
+&lt;td&gt;Public route for GitHub-hosted runners: forwards only &lt;code&gt;POST &amp;lt;path&amp;gt;&lt;/code&gt; to &lt;code&gt;/token/actions&lt;/code&gt;. With &lt;code&gt;webhook.enabled&lt;/code&gt; it also forwards &lt;code&gt;POST &amp;lt;webhookPath&amp;gt;&lt;/code&gt; to &lt;code&gt;/webhook&lt;/code&gt;. Needs &lt;code&gt;parentRefs&lt;/code&gt; (an internet-facing Gateway).&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;actionsRoute.path&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;/token/actions&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;Public path, rewritten to &lt;code&gt;/token/actions&lt;/code&gt;. If the host is shared, set a prefix.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;actionsRoute.webhookPath&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;/webhook&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Public webhook path, rewritten to &lt;code&gt;/webhook&lt;/code&gt;. The webhook URL of the agent app points here.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;actionsRoute.hostnames&lt;/code&gt;, &lt;code&gt;.annotations&lt;/code&gt;, &lt;code&gt;.labels&lt;/code&gt;&lt;/td&gt;
@@ -735,9 +809,15 @@ type suffixes. In the chart, &lt;code&gt;metrics.serviceMonitor.enabled&lt;/code
 &lt;td&gt;histogram (&lt;code&gt;_bucket&lt;/code&gt;, &lt;code&gt;_sum&lt;/code&gt;, &lt;code&gt;_count&lt;/code&gt;)&lt;/td&gt;
 &lt;td&gt;seconds&lt;/td&gt;
 &lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;broker.webhook.requests&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;broker_webhook_requests_total&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;counter&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-&lt;p&gt;Both metrics carry three attributes:&lt;/p&gt;
+&lt;p&gt;The first two metrics carry three attributes:&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -763,5 +843,37 @@ type suffixes. In the chart, &lt;code&gt;metrics.serviceMonitor.enabled&lt;/code
 &lt;p&gt;&lt;code&gt;broker.token.requests&lt;/code&gt; counts token requests by outcome. &lt;code&gt;broker.token.duration&lt;/code&gt; records how long
 they took. Requests to &lt;code&gt;/token/actions&lt;/code&gt; without a JWT-shaped bearer token count as
 &lt;code&gt;unauthenticated&lt;/code&gt; via &lt;code&gt;actions&lt;/code&gt; and record no duration.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;broker.webhook.requests&lt;/code&gt; counts webhook deliveries. It exists only with &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt;
+and has one attribute, &lt;code&gt;outcome&lt;/code&gt;:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;code&gt;outcome&lt;/code&gt;&lt;/th&gt;
+&lt;th&gt;Meaning&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;removed&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;The broker deleted an installation outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;ignored&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Other event, other action, or an allowed account&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;bad_request&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Body too large, unreadable or not an installation event&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;unauthenticated&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Missing or invalid signature&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;error&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Deleting the installation failed&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;p&gt;The exporter also adds &lt;code&gt;otel_scope_*&lt;/code&gt; labels and a &lt;code&gt;target_info&lt;/code&gt; series. The broker serves the Go
 runtime and process metrics of the default Prometheus registry alongside.&lt;/p&gt;</description></item></channel></rss>

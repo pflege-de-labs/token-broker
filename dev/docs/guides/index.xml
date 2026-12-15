@@ -45,8 +45,15 @@ Developer settings → GitHub Apps&lt;/strong&gt;.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="agent-app"&gt;Agent app&lt;span class="hx:absolute hx:-mt-20" id="agent-app"&gt;&lt;/span&gt;
 &lt;a href="#agent-app" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;The owner is the organization, not a personal account. &lt;strong&gt;Where can this app be installed:&lt;/strong&gt;
-only on this account.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Webhook:&lt;/strong&gt; active unchecked. The broker receives no events.&lt;/li&gt;
+any account, so the other organizations in &lt;code&gt;GITHUB_ORG&lt;/code&gt; can install it. The broker refuses
+tokens for accounts outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. With the webhook on, it also removes their
+installations.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Webhook:&lt;/strong&gt; active, with the URL of the public webhook route
+(&lt;code&gt;https://&amp;lt;public host&amp;gt;&amp;lt;actionsRoute.webhookPath&amp;gt;&lt;/code&gt;) and a random &lt;strong&gt;Webhook secret&lt;/strong&gt;, for example
+from &lt;code&gt;openssl rand -hex 32&lt;/code&gt;. Put the secret into the broker Secret as &lt;code&gt;webhook-secret&lt;/code&gt;. Deploy
+the broker with &lt;code&gt;webhook.enabled: true&lt;/code&gt; first, because GitHub shows failed deliveries until the
+route exists. Without a webhook, uncheck &lt;strong&gt;Active&lt;/strong&gt;. Foreign installations then stay, but get no
+tokens.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Identifying and authorizing users:&lt;/strong&gt; no callback URL, &lt;strong&gt;Request user authorization (OAuth)
 during installation&lt;/strong&gt; off, &lt;strong&gt;Enable Device Flow&lt;/strong&gt; off. Keep them off, because a user
 token of this app acts as the developer.&lt;/li&gt;
@@ -62,10 +69,14 @@ access lets the agent report a required check as green. Agents start workflows w
 &lt;li&gt;Administration, Secrets and Environments, so the app cannot manage repositories or secrets.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt; none.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt; none. GitHub sends the
+&lt;code&gt;installation&lt;/code&gt; event to every app with an active webhook.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Private keys:&lt;/strong&gt; generate one key. Put it only into the broker Secret as &lt;code&gt;private-key.pem&lt;/code&gt;.
 Never put it into a repository secret or onto a laptop. Delete the downloaded file afterwards.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; on &lt;strong&gt;Only select repositories&lt;/strong&gt;: the repositories that you allow agents to work on.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; on &lt;strong&gt;Only select repositories&lt;/strong&gt;: the repositories that you allow agents to work on.
+Add another organization to &lt;code&gt;GITHUB_ORG&lt;/code&gt; (chart: &lt;code&gt;config.org&lt;/code&gt;) and deploy the broker before that
+organization installs the app. Otherwise the broker removes the installation. A removal cannot be
+undone. An organization owner must install the app again and select the repositories again.&lt;/li&gt;
 &lt;li&gt;The app is not a bypass actor in any ruleset.&lt;/li&gt;
 &lt;li&gt;Note the &lt;strong&gt;App ID&lt;/strong&gt; (&lt;code&gt;config.appId&lt;/code&gt;).&lt;/li&gt;
 &lt;/ul&gt;
@@ -92,7 +103,8 @@ installed.&lt;/li&gt;
 &lt;a href="#broker-secret-and-values" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;kubectl create secret generic token-broker-credentials &lt;span class="se"&gt;\
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-file&lt;span class="o"&gt;=&lt;/span&gt;private-key.pem&lt;span class="o"&gt;=&lt;/span&gt;&amp;lt;agent-app&amp;gt;.private-key.pem &lt;span class="se"&gt;\
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;login-client-secret&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$LOGIN_CLIENT_SECRET&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;login-client-secret&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$LOGIN_CLIENT_SECRET&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt; &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;webhook-secret&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$WEBHOOK_SECRET&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
 class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
 title="Copy code"
@@ -109,7 +121,12 @@ data-copied-label="Copied!"
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;config&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;appId&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&amp;lt;agent app ID&amp;gt;&amp;#34;&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;org&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;my-org&lt;/span&gt;&lt;span class="w"&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;loginClientId&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&amp;lt;login app client ID&amp;gt;&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;loginClientId&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&amp;lt;login app client ID&amp;gt;&amp;#34;&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;webhook&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;enabled&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kc"&gt;true&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c"&gt;# needs webhook-secret in the Secret&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;actionsRoute&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;enabled&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kc"&gt;true&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;webhookPath&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;/webhook&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
 class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
 title="Copy code"
