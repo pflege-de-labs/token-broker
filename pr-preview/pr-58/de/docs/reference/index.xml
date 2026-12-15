@@ -444,10 +444,9 @@ aufgebaut ist, bekommt 401 &lt;code&gt;only GitHub Actions OIDC tokens are accep
 &lt;a href="#post-webhook" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;GitHub sendet den Webhook der Agent-App hierher. Die Route existiert nur, wenn
 &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt; gesetzt ist. Leite sie auf der öffentlichen Route neben &lt;code&gt;/token/actions&lt;/code&gt;
 weiter.&lt;/p&gt;
-&lt;p&gt;Der Broker liest höchstens 1 MB und prüft den Header &lt;code&gt;X-Hub-Signature-256&lt;/code&gt;. Er wertet die
-Ereignisse &lt;code&gt;installation&lt;/code&gt; und &lt;code&gt;installation_repositories&lt;/code&gt; aus. Gehört das Konto der Installation
-nicht zu &lt;code&gt;GITHUB_ORG&lt;/code&gt;, löscht der Broker die Installation. Das gilt für jede Aktion außer
-&lt;code&gt;deleted&lt;/code&gt;. Ein Löschen lässt sich nicht rückgängig machen.&lt;/p&gt;
+&lt;p&gt;Der Broker liest höchstens 1 MB und prüft den Header &lt;code&gt;X-Hub-Signature-256&lt;/code&gt;. Er wertet nur
+das Ereignis &lt;code&gt;installation&lt;/code&gt; mit der Aktion &lt;code&gt;created&lt;/code&gt; aus. Gehört das Konto der Installation nicht
+zu &lt;code&gt;GITHUB_ORG&lt;/code&gt;, löscht der Broker die Installation. Ein Löschen lässt sich nicht rückgängig machen.&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -458,7 +457,7 @@ nicht zu &lt;code&gt;GITHUB_ORG&lt;/code&gt;, löscht der Broker die Installatio
 &lt;tbody&gt;
 &lt;tr&gt;
 &lt;td&gt;204&lt;/td&gt;
-&lt;td&gt;Entfernt, oder nichts zu tun: anderes Ereignis, Aktion &lt;code&gt;deleted&lt;/code&gt; oder erlaubtes Konto&lt;/td&gt;
+&lt;td&gt;Entfernt, oder nichts zu tun: anderes Ereignis, andere Aktion oder erlaubtes Konto&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;400&lt;/td&gt;
@@ -478,7 +477,7 @@ nicht zu &lt;code&gt;GITHUB_ORG&lt;/code&gt;, löscht der Broker die Installatio
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;502&lt;/td&gt;
-&lt;td&gt;Löschen der Installation fehlgeschlagen. GitHub kann die Zustellung wiederholen. Ein 404 von GitHub gilt als Erfolg&lt;/td&gt;
+&lt;td&gt;Löschen der Installation fehlgeschlagen. GitHub wiederholt die Zustellung nicht von selbst. Stelle sie in den &lt;strong&gt;Advanced&lt;/strong&gt;-Einstellungen der App erneut zu. Ein 404 von GitHub gilt als Erfolg&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -863,7 +862,7 @@ lange sie dauerten. Anfragen an &lt;code&gt;/token/actions&lt;/code&gt; ohne ein
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;ignored&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Anderes Ereignis, Aktion &lt;code&gt;deleted&lt;/code&gt; oder erlaubtes Konto&lt;/td&gt;
+&lt;td&gt;Anderes Ereignis, andere Aktion oder erlaubtes Konto&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;bad_request&lt;/code&gt;&lt;/td&gt;

@@ -441,10 +441,9 @@ this path.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="post-webhook"&gt;&lt;code&gt;POST /webhook&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="post-webhook"&gt;&lt;/span&gt;
 &lt;a href="#post-webhook" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;GitHub sends the webhook of the agent app here. The route exists only if &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt;
 is set. Forward it on the public route next to &lt;code&gt;/token/actions&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;The broker reads at most 1 MB and checks the &lt;code&gt;X-Hub-Signature-256&lt;/code&gt; header. It acts on the events
-&lt;code&gt;installation&lt;/code&gt; and &lt;code&gt;installation_repositories&lt;/code&gt;. If the account of the installation is not in
-&lt;code&gt;GITHUB_ORG&lt;/code&gt;, the broker deletes the installation. It does so for every action except &lt;code&gt;deleted&lt;/code&gt;.
-A delete cannot be undone.&lt;/p&gt;
+&lt;p&gt;The broker reads at most 1 MB and checks the &lt;code&gt;X-Hub-Signature-256&lt;/code&gt; header. It acts only on the
+event &lt;code&gt;installation&lt;/code&gt; with action &lt;code&gt;created&lt;/code&gt;. If the account of the installation is not in
+&lt;code&gt;GITHUB_ORG&lt;/code&gt;, the broker deletes the installation. A delete cannot be undone.&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -455,7 +454,7 @@ A delete cannot be undone.&lt;/p&gt;
 &lt;tbody&gt;
 &lt;tr&gt;
 &lt;td&gt;204&lt;/td&gt;
-&lt;td&gt;Removed, or nothing to do: other event, &lt;code&gt;deleted&lt;/code&gt; action, or an allowed account&lt;/td&gt;
+&lt;td&gt;Removed, or nothing to do: other event, other action, or an allowed account&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;400&lt;/td&gt;
@@ -475,7 +474,7 @@ A delete cannot be undone.&lt;/p&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;502&lt;/td&gt;
-&lt;td&gt;Deleting the installation failed. GitHub can redeliver. A 404 from GitHub counts as success&lt;/td&gt;
+&lt;td&gt;Deleting the installation failed. GitHub does not redeliver by itself. Redeliver it from the app&amp;rsquo;s &lt;strong&gt;Advanced&lt;/strong&gt; settings. A 404 from GitHub counts as success&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -859,7 +858,7 @@ and has one attribute, &lt;code&gt;outcome&lt;/code&gt;:&lt;/p&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;ignored&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Other event, &lt;code&gt;deleted&lt;/code&gt; action, or an allowed account&lt;/td&gt;
+&lt;td&gt;Other event, other action, or an allowed account&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;bad_request&lt;/code&gt;&lt;/td&gt;

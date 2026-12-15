@@ -94,11 +94,11 @@ does not enforce the
 installation. The broker limits the damage in two ways:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;It checks the account of the installation against &lt;code&gt;GITHUB_ORG&lt;/code&gt; before it mints a token. It
-refuses a token for any other account. This check also covers a repository that GitHub moved to
-a new owner.&lt;/li&gt;
+refuses a token for any other account. It checks the account that the token comes from, not
+only the owner that the request names.&lt;/li&gt;
 &lt;li&gt;With a webhook secret, it deletes installations on accounts outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. It acts on
-every &lt;code&gt;installation&lt;/code&gt; and &lt;code&gt;installation_repositories&lt;/code&gt; event except &lt;code&gt;deleted&lt;/code&gt;, so a missed event
-gets another chance. A delete cannot be undone. Add an organization to &lt;code&gt;GITHUB_ORG&lt;/code&gt; before it
+new installations only (event &lt;code&gt;installation&lt;/code&gt;, action &lt;code&gt;created&lt;/code&gt;). If the broker misses the
+event, the installation stays, but it gets no tokens. A delete cannot be undone. Add an organization to &lt;code&gt;GITHUB_ORG&lt;/code&gt; before it
 installs the app.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;See &lt;a href="https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md" target="_blank" rel="noopener"&gt;ADR 24&lt;/a&gt;.&lt;/p&gt;

@@ -70,7 +70,7 @@ access lets the agent report a required check as green. Agents start workflows w
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt; none. GitHub sends the
-&lt;code&gt;installation&lt;/code&gt; and &lt;code&gt;installation_repositories&lt;/code&gt; events to every app with an active webhook.&lt;/li&gt;
+&lt;code&gt;installation&lt;/code&gt; event to every app with an active webhook.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Private keys:&lt;/strong&gt; generate one key. Put it only into the broker Secret as &lt;code&gt;private-key.pem&lt;/code&gt;.
 Never put it into a repository secret or onto a laptop. Delete the downloaded file afterwards.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; on &lt;strong&gt;Only select repositories&lt;/strong&gt;: the repositories that you allow agents to work on.

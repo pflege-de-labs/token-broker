@@ -73,8 +73,8 @@ verwalten kann.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; und &lt;strong&gt;Account permissions:&lt;/strong&gt; überall &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt;
-keine. GitHub sendet die Ereignisse &lt;code&gt;installation&lt;/code&gt; und &lt;code&gt;installation_repositories&lt;/code&gt; an jede App
-mit aktivem Webhook.&lt;/li&gt;
+keine. GitHub sendet das Ereignis &lt;code&gt;installation&lt;/code&gt; an jede App mit aktivem
+Webhook.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Private keys:&lt;/strong&gt; Erzeuge einen Schlüssel. Lege ihn nur als &lt;code&gt;private-key.pem&lt;/code&gt; ins Broker-Secret.
 Lege ihn nie in ein Repository-Secret und nie auf einen Laptop. Lösche danach die heruntergeladene
 Datei.&lt;/li&gt;

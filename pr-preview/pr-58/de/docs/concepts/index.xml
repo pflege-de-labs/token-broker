@@ -100,12 +100,11 @@ Das schützt ein Repository. Der Broker erzwingt die
 Möglichkeit, eine Installation abzulehnen. Der Broker begrenzt den Schaden auf zwei Wegen:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Er prüft das Konto der Installation gegen &lt;code&gt;GITHUB_ORG&lt;/code&gt;, bevor er ein Token ausstellt. Für jedes
-andere Konto verweigert er das Token. Die Prüfung gilt auch für ein Repository, das GitHub an
-einen neuen Besitzer verschoben hat.&lt;/li&gt;
+andere Konto verweigert er das Token. Er prüft das Konto, aus dem das Token kommt, nicht nur den
+Besitzer aus der Anfrage.&lt;/li&gt;
 &lt;li&gt;Mit einem Webhook-Secret löscht er Installationen auf Konten außerhalb von &lt;code&gt;GITHUB_ORG&lt;/code&gt;. Er
-reagiert auf jedes Ereignis &lt;code&gt;installation&lt;/code&gt; und &lt;code&gt;installation_repositories&lt;/code&gt; außer &lt;code&gt;deleted&lt;/code&gt;.
-Verpasst er ein Ereignis, bekommt die Installation beim nächsten Ereignis eine weitere Chance zur
-Entfernung. Ein Löschen lässt sich nicht rückgängig machen. Trage eine Organisation in
+reagiert nur auf neue Installationen (Ereignis &lt;code&gt;installation&lt;/code&gt;, Aktion &lt;code&gt;created&lt;/code&gt;). Verpasst er
+das Ereignis, bleibt die Installation bestehen, bekommt aber keine Token. Ein Löschen lässt sich nicht rückgängig machen. Trage eine Organisation in
 &lt;code&gt;GITHUB_ORG&lt;/code&gt; ein, bevor sie die App installiert.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Siehe &lt;a href="https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md" target="_blank" rel="noopener"&gt;ADR 24&lt;/a&gt;.&lt;/p&gt;

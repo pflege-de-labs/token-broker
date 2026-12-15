@@ -361,7 +361,7 @@ access lets the agent report a required check as green. Agents start workflows w
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Organization&lt;/strong&gt; and &lt;strong&gt;Account permissions:&lt;/strong&gt; all &lt;strong&gt;No access&lt;/strong&gt;. &lt;strong&gt;Subscribe to events:&lt;/strong&gt; none. GitHub sends the
-&lt;code&gt;installation&lt;/code&gt; and &lt;code&gt;installation_repositories&lt;/code&gt; events to every app with an active webhook.&lt;/li&gt;
+&lt;code&gt;installation&lt;/code&gt; event to every app with an active webhook.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Private keys:&lt;/strong&gt; generate one key. Put it only into the broker Secret as &lt;code&gt;private-key.pem&lt;/code&gt;.
 Never put it into a repository secret or onto a laptop. Delete the downloaded file afterwards.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; on &lt;strong&gt;Only select repositories&lt;/strong&gt;: the repositories that you allow agents to work on.
@@ -708,11 +708,11 @@ does not enforce the
 installation. The broker limits the damage in two ways:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;It checks the account of the installation against &lt;code&gt;GITHUB_ORG&lt;/code&gt; before it mints a token. It
-refuses a token for any other account. This check also covers a repository that GitHub moved to
-a new owner.&lt;/li&gt;
+refuses a token for any other account. It checks the account that the token comes from, not
+only the owner that the request names.&lt;/li&gt;
 &lt;li&gt;With a webhook secret, it deletes installations on accounts outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. It acts on
-every &lt;code&gt;installation&lt;/code&gt; and &lt;code&gt;installation_repositories&lt;/code&gt; event except &lt;code&gt;deleted&lt;/code&gt;, so a missed event
-gets another chance. A delete cannot be undone. Add an organization to &lt;code&gt;GITHUB_ORG&lt;/code&gt; before it
+new installations only (event &lt;code&gt;installation&lt;/code&gt;, action &lt;code&gt;created&lt;/code&gt;). If the broker misses the
+event, the installation stays, but it gets no tokens. A delete cannot be undone. Add an organization to &lt;code&gt;GITHUB_ORG&lt;/code&gt; before it
 installs the app.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;See &lt;a href="https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md" target="_blank" rel="noopener"&gt;ADR 24&lt;/a&gt;.&lt;/p&gt;
@@ -1355,10 +1355,9 @@ this path.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="post-webhook"&gt;&lt;code&gt;POST /webhook&lt;/code&gt;&lt;span class="hx:absolute hx:-mt-20" id="post-webhook"&gt;&lt;/span&gt;
 &lt;a href="#post-webhook" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;GitHub sends the webhook of the agent app here. The route exists only if &lt;code&gt;GITHUB_WEBHOOK_SECRET&lt;/code&gt;
 is set. Forward it on the public route next to &lt;code&gt;/token/actions&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;The broker reads at most 1 MB and checks the &lt;code&gt;X-Hub-Signature-256&lt;/code&gt; header. It acts on the events
-&lt;code&gt;installation&lt;/code&gt; and &lt;code&gt;installation_repositories&lt;/code&gt;. If the account of the installation is not in
-&lt;code&gt;GITHUB_ORG&lt;/code&gt;, the broker deletes the installation. It does so for every action except &lt;code&gt;deleted&lt;/code&gt;.
-A delete cannot be undone.&lt;/p&gt;
+&lt;p&gt;The broker reads at most 1 MB and checks the &lt;code&gt;X-Hub-Signature-256&lt;/code&gt; header. It acts only on the
+event &lt;code&gt;installation&lt;/code&gt; with action &lt;code&gt;created&lt;/code&gt;. If the account of the installation is not in
+&lt;code&gt;GITHUB_ORG&lt;/code&gt;, the broker deletes the installation. A delete cannot be undone.&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -1369,7 +1368,7 @@ A delete cannot be undone.&lt;/p&gt;
 &lt;tbody&gt;
 &lt;tr&gt;
 &lt;td&gt;204&lt;/td&gt;
-&lt;td&gt;Removed, or nothing to do: other event, &lt;code&gt;deleted&lt;/code&gt; action, or an allowed account&lt;/td&gt;
+&lt;td&gt;Removed, or nothing to do: other event, other action, or an allowed account&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;400&lt;/td&gt;
@@ -1389,7 +1388,7 @@ A delete cannot be undone.&lt;/p&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;502&lt;/td&gt;
-&lt;td&gt;Deleting the installation failed. GitHub can redeliver. A 404 from GitHub counts as success&lt;/td&gt;
+&lt;td&gt;Deleting the installation failed. GitHub does not redeliver by itself. Redeliver it from the app&amp;rsquo;s &lt;strong&gt;Advanced&lt;/strong&gt; settings. A 404 from GitHub counts as success&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -2064,7 +2063,7 @@ and has one attribute, &lt;code&gt;outcome&lt;/code&gt;:&lt;/p&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;ignored&lt;/code&gt;&lt;/td&gt;
-&lt;td&gt;Other event, &lt;code&gt;deleted&lt;/code&gt; action, or an allowed account&lt;/td&gt;
+&lt;td&gt;Other event, other action, or an allowed account&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;bad_request&lt;/code&gt;&lt;/td&gt;
