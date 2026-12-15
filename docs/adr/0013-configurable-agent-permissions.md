@@ -1,6 +1,6 @@
 # 13. Configurable agent token permissions
 
-- Status: accepted, amended by ADR 16 (opt-in scopes)
+- Status: accepted, amended by ADR 16 (opt-in scopes) and ADR 21 (allowlist)
 - Date: 2026-10-29
 
 ## Context

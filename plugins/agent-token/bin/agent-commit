@@ -3,6 +3,7 @@
 # Commits the staged changes through GitHub's createCommitOnBranch, so GitHub signs the commit,
 # then moves the local branch onto it. AGENT_COMMIT_MODE=local runs plain `git commit` instead.
 # Changes over AGENT_COMMIT_MAX_BYTES (file contents, default 3 MB) go up as several commits.
+# Each commit names the driving developer in a Co-authored-by trailer unless the repo opted out.
 set -euo pipefail
 if [[ ${AGENT_COMMIT_MODE:-api} == local ]]; then exec git commit "$@"; fi
 
@@ -34,6 +35,15 @@ repo=${repo#*github.com[:/]}
 head=$(git rev-parse HEAD)
 token=$(AGENT_TOKEN_NONINTERACTIVE=1 agent-token "$repo")
 api() { curl -fsS -H "Authorization: Bearer $token" -H "Content-Type: application/json" "https://api.github.com/$1" --data @-; }
+
+# The app authors the commit; name the human driving it, so a review check can refuse their approval (ADR 20).
+trailer=$(AGENT_TOKEN_NONINTERACTIVE=1 agent-token --trailer "$repo")
+if [[ -n $trailer ]]; then
+  re='^Co-authored-by: [A-Za-z0-9-]+(\[bot\])? <[0-9]+\+[A-Za-z0-9-]+(\[bot\])?@users\.noreply\.github\.com>$'
+  [[ $trailer =~ $re ]] ||
+    { echo "agent-commit: unexpected trailer from agent-token: $trailer" >&2; exit 1; }
+  msg=$(git interpret-trailers --no-divider --if-exists addIfDifferent --trailer "$trailer" <<<"$msg")
+fi
 
 remote=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
 if [[ -z $remote ]]; then

@@ -32,6 +32,8 @@ app's installation repositories authoritatively and fails the plan if `CODEOWNER
 ## Consequences
 
 - An agent approval never merges a human-merged PR on its own.
+- The developer who drives the agent still counts as a reviewer of the agent's PRs. ADR 20 names
+  them as co-author, and ADR 21 proposes a check that refuses their approval.
 - Renovate PRs merged by Renovate need only the agent's approval; in repositories that opted out
   of the default ruleset Renovate can merge without any approval.
 - Every new agent repository needs a `CODEOWNERS` file before the app can be enabled.

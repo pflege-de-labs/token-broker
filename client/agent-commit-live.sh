@@ -5,6 +5,8 @@ set -euo pipefail
 repo=${1:?usage: client/agent-commit-live.sh org/repo}
 PATH=$(cd "$(dirname "$0")/../plugins/agent-token/bin" && pwd):$PATH
 token=$(AGENT_TOKEN_NONINTERACTIVE=1 agent-token "$repo")
+# Empty with brokers before ADR 20 or for repos with the topic agent-no-co-author.
+trailer=$(AGENT_TOKEN_NONINTERACTIVE=1 agent-token --trailer "$repo")
 gh_api() { curl -fsS -H "Authorization: Bearer $token" "https://api.github.com/repos/$repo/$1" "${@:2}"; }
 branch=test/agent-commit-$(date +%s)
 dir=$(mktemp -d)
@@ -25,7 +27,7 @@ agent-commit -m "test: first" -m "body line"
 [[ $(git rev-parse HEAD) == $(git rev-parse "origin/$branch") ]] || fail "HEAD not on origin"
 [[ -z $(git status --porcelain) ]] || fail "worktree not clean"
 [[ $(gh_api "commits/$(git rev-parse HEAD)" | jq .commit.verification.verified) == true ]] || fail "not verified"
-[[ $(git log -1 --format=%b) == "body line" ]] || fail "body lost"
+[[ $(git log -1 --format=%b) == "body line${trailer:+$'\n\n'$trailer}" ]] || fail "body or trailer lost: $(git log -1 --format=%b)"
 
 # Existing remote branch.
 echo again >>added.txt
@@ -44,7 +46,7 @@ AGENT_COMMIT_MAX_BYTES=1 agent-commit -m "test: split" -m "Trailer: kept"
 [[ -z $(git status --porcelain) ]] || fail "worktree not clean after split"
 [[ $(git log --format=%s "$base..HEAD" | tr '\n' '|') == "test: split|test: split (part 2/3)|test: split (part 1/3)|" ]] ||
   fail "split subjects: $(git log --format=%s "$base..HEAD")"
-[[ $(git log -1 --format=%b HEAD~1) == "Trailer: kept" ]] || fail "split body lost"
+[[ $(git log -1 --format=%b HEAD~1) == "Trailer: kept${trailer:+$'\n'$trailer}" ]] || fail "split body lost"
 for c in $(git rev-list "$base..HEAD"); do
   [[ $(gh_api "commits/$c" | jq .commit.verification.verified) == true ]] || fail "split commit $c not verified"
 done

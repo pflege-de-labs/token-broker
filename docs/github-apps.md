@@ -41,7 +41,8 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 
 The broker requests only the four permissions above per token, so granting more to the app
 widens nothing for agents. `AGENT_PERMISSIONS` (chart: `config.agentPermissions`) changes that set
-(ADR 13). `AGENT_SCOPES` (chart: `config.scopes`) adds Workflows for tokens that ask for it
+(ADR 13), but only within a hard-coded allowlist: Checks and Statuses stay read-only (ADR 21).
+`AGENT_SCOPES` (chart: `config.scopes`) adds Workflows for tokens that ask for it
 (ADR 16, ADR 19). Every installation must accept each requested permission, or GitHub refuses the
 token. Keep the app minimal, because the private key alone can mint tokens with everything the app
 has.

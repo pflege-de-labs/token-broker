@@ -1,6 +1,6 @@
 # 19. Agents run workflows by dispatch, not with an actions scope
 
-- Status: accepted
+- Status: accepted, amended by ADR 21 (no actions: write, allowlist replaces the "never both" check)
 - Date: 2026-12-01
 - Amends: ADR 16
 

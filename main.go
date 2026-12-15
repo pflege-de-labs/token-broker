@@ -24,6 +24,7 @@ import (
 	"os/signal"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -42,6 +43,18 @@ var agentPermissions = map[string]string{
 	"pull_requests": "write",
 	"issues":        "write",
 	"metadata":      "read",
+}
+
+// The only permissions an agent token may get, with their highest level; config cannot widen it (ADR 21).
+var agentPermissionAllowlist = map[string]string{
+	"contents":      "write",
+	"pull_requests": "write",
+	"issues":        "write",
+	"metadata":      "read",
+	"actions":       "read", // write runs, cancels and deletes workflows (ADR 16, ADR 19)
+	"workflows":     "write",
+	"checks":        "read", // write would let agents post the co-author check
+	"statuses":      "read", // a status from the agent app also satisfies that check
 }
 
 // Opt-in scopes (AGENT_SCOPES): the default set plus one permission each (ADR 16, ADR 19).
@@ -94,6 +107,7 @@ type actionsClaims struct {
 	RepositoryID      string `json:"repository_id"`
 	RepositoryOwnerID string `json:"repository_owner_id"`
 	Actor             string `json:"actor"`
+	ActorID           string `json:"actor_id"`
 	Ref               string `json:"ref"`
 	JobWorkflowRef    string `json:"job_workflow_ref"`
 	RunID             string `json:"run_id"`
@@ -185,10 +199,11 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 		p[extra[0]] = extra[1]
 		profiles[name] = p
 	}
-	// One token must never both change workflows and run them (ADR 16).
 	for name, p := range profiles {
-		if p["workflows"] != "" && p["actions"] == "write" {
-			return nil, fmt.Errorf("scope %q would grant workflows and actions:write together; remove actions:write from AGENT_PERMISSIONS", name)
+		for perm, level := range p {
+			if top, ok := agentPermissionAllowlist[perm]; !ok || (level == "write" && top != "write") {
+				return nil, fmt.Errorf("scope %q: %s:%s is not allowed for agent tokens (ADR 21)", name, perm, level)
+			}
 		}
 	}
 	requests, err := meter.Int64Counter("broker.token.requests", metric.WithDescription("Token requests by outcome"))
@@ -272,6 +287,8 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	// Login app user tokens (ghu_) never contain dots; Actions OIDC tokens are JWTs.
 	var developer string
+	// Who drives the agent: the developer, or the workflow's actor; agent-commit names them as co-author (ADR 20).
+	var driver *person
 	if strings.Count(bearer, ".") == 2 {
 		via = "actions"
 		idToken, err := b.actions.Verify(ctx, bearer)
@@ -294,6 +311,9 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 			fail(http.StatusForbidden, "denied", "Actions token subject is for a different repo")
 			return
 		}
+		if id, err := strconv.ParseInt(c.ActorID, 10, 64); err == nil && c.Actor != "" {
+			driver = &person{Login: c.Actor, ID: id}
+		}
 		if !matchesAny(b.cfg.allowedRefs, c.Ref) {
 			fail(http.StatusForbidden, "denied", "Actions ref not allowed")
 			return
@@ -309,7 +329,7 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		via = "device"
-		login, expires, status, err := b.loginUser(ctx, bearer)
+		user, expires, status, err := b.loginUser(ctx, bearer)
 		if err != nil {
 			if status == http.StatusNotFound {
 				fail(http.StatusUnauthorized, "unauthenticated", "invalid login token, run agent-token again to log in")
@@ -318,8 +338,8 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 			}
 			return
 		}
-		developer = login
-		audit = append(audit, "user", login)
+		developer, driver = user.Login, &user
+		audit = append(audit, "user", user.Login)
 		// Step-up: the agent may hold a cached login, but only a human completes a fresh device flow.
 		if scope != "default" && (expires == nil || time.Since(expires.Add(-userTokenLifetime)) > stepUpWindow) {
 			fail(http.StatusForbidden, "denied", "scope "+scope+" needs a login from the last 10 minutes: run agent-token --login, then retry")
@@ -372,10 +392,34 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	coAuthor := b.coAuthor(ctx, owner, name, tok.Token)
+
 	outcome = "issued"
-	slog.Info("token issued", append([]any{"via", via, "expires_at", tok.ExpiresAt, "permissions", tok.Permissions}, audit...)...)
+	slog.Info("token issued", append([]any{"via", via, "expires_at", tok.ExpiresAt, "permissions", tok.Permissions, "co_author", coAuthor}, audit...)...)
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(map[string]any{"token": tok.Token, "expires_at": tok.ExpiresAt, "permissions": tok.Permissions})
+	_ = json.NewEncoder(w).Encode(map[string]any{"token": tok.Token, "expires_at": tok.ExpiresAt, "permissions": tok.Permissions, "developer": driver, "co_author": coAuthor})
+}
+
+// person is a GitHub account; ID and login form its noreply address.
+type person struct {
+	Login string `json:"login"`
+	ID    int64  `json:"id"`
+}
+
+// noCoAuthorTopic opts a repository out of the co-author trailer; github-ops sets it (ADR 20).
+const noCoAuthorTopic = "agent-no-co-author"
+
+// coAuthor reports whether agent commits in owner/name name their driver. A failed lookup keeps
+// the trailer: dropping it would weaken a review check, adding it costs nothing.
+func (b *broker) coAuthor(ctx context.Context, owner, name, token string) bool {
+	var repo struct {
+		Topics []string `json:"topics"`
+	}
+	if _, err := b.github(ctx, http.MethodGet, "/repos/"+owner+"/"+name, "Bearer "+token, nil, &repo); err != nil {
+		slog.Warn("topic lookup failed, keeping co-author trailer", "repo", owner+"/"+name, "err", err)
+		return true
+	}
+	return !slices.Contains(repo.Topics, noCoAuthorTopic)
 }
 
 // subjectMatches reports whether sub names owner/name, in either GitHub's classic form
@@ -410,22 +454,20 @@ func (b *broker) installationToken(ctx context.Context, jwt string, id int64, re
 
 // loginUser returns the login behind a login app user token and when the token expires (nil:
 // never); only that app's tokens are accepted.
-func (b *broker) loginUser(ctx context.Context, token string) (string, *time.Time, int, error) {
+func (b *broker) loginUser(ctx context.Context, token string) (person, *time.Time, int, error) {
 	var check struct {
-		User *struct {
-			Login string `json:"login"`
-		} `json:"user"`
+		User      *person    `json:"user"`
 		ExpiresAt *time.Time `json:"expires_at"`
 	}
 	basic := "Basic " + base64.StdEncoding.EncodeToString([]byte(b.cfg.loginID+":"+b.cfg.loginSecret))
 	status, err := b.github(ctx, http.MethodPost, "/applications/"+b.cfg.loginID+"/token", basic, map[string]string{"access_token": token}, &check)
 	if err != nil {
-		return "", nil, status, err
+		return person{}, nil, status, err
 	}
 	if check.User == nil || check.User.Login == "" {
-		return "", nil, http.StatusNotFound, errors.New("token has no user")
+		return person{}, nil, http.StatusNotFound, errors.New("token has no user")
 	}
-	return check.User.Login, check.ExpiresAt, status, nil
+	return *check.User, check.ExpiresAt, status, nil
 }
 
 // Ready when GitHub accepts the app key; a GitHub outage marks every replica unready by design.

@@ -3,6 +3,7 @@
 #        agent-token --login   — logs in via the login app's device flow (interactive), always anew.
 #        agent-token --check   — exits 1 unless a login is cached.
 #        agent-token --permissions org/repo — prints the permissions GitHub granted that token (JSON).
+#        agent-token --trailer org/repo — prints the Co-authored-by trailer for agent commits there, or nothing.
 #        agent-token --version — prints the client version.
 # Logs in once via the login app's device flow and caches that login token.
 # LOGIN_APP_CLIENT_ID overrides the login app the broker names at /login-app.
@@ -13,7 +14,7 @@ set -euo pipefail
 version=dev # release.yml stamps the release version
 if [[ ${1:-} == --version ]]; then echo "agent-token $version"; exit; fi
 : "${TOKEN_BROKER_URL:?set TOKEN_BROKER_URL, e.g. https://token-broker.internal}"
-usage="usage: agent-token org/repo | --login | --check | --permissions org/repo | --version"
+usage="usage: agent-token org/repo | --login | --check | --permissions org/repo | --trailer org/repo | --version"
 repo="${1:?$usage}"
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/agent-token"
 cache="$cache_dir/login.json"
@@ -62,6 +63,7 @@ case $repo in
   --login) rm -f "$cache"; login_token >/dev/null; echo "agent-token: logged in" >&2; exit ;;
   --check) cached "$cache" 300 >/dev/null || { echo "agent-token: not logged in; run: agent-token --login" >&2; exit 1; }; exit ;;
   --permissions) show=permissions; repo=${2:?usage: agent-token --permissions org/repo} ;;
+  --trailer) show=trailer; repo=${2:?usage: agent-token --trailer org/repo} ;;
 esac
 # Before any login or request: an unknown flag reached the broker as a repo name; the name is also a cache path.
 [[ $repo =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || { echo "agent-token: not a repo or option: $repo; $usage" >&2; exit 2; }
@@ -73,9 +75,15 @@ request=$(jq -cn --arg repo "$repo" --arg scope "$scope" '{repo: $repo} + if $sc
 # git and gh ask for every call, so reuse a repo token until 5 minutes before it expires.
 repo_cache="$cache_dir/repos/${repo//\//__}.json"
 [[ $scope == default ]] || repo_cache="${repo_cache%.json}@$scope.json"
-if [[ ${show:-} ]]; then
+# The broker names the driver unless the repo opted out (ADR 20); brokers before that send nothing.
+trailer='select(.co_author != false and .developer != null) | .developer
+  | "Co-authored-by: \(.login) <\(.id)+\(.login)@users.noreply.github.com>"'
+if [[ ${show:-} == permissions ]]; then
   # Caches written before permissions were stored hold null; mint a fresh token for those.
   cached "$repo_cache" 300 >/dev/null && jq -e '.permissions // empty' "$repo_cache" && exit
+elif [[ ${show:-} == trailer ]]; then
+  # Caches from older clients lack the field; mint a fresh token for those.
+  cached "$repo_cache" 300 >/dev/null && jq -e 'has("co_author")' "$repo_cache" >/dev/null && { jq -r "$trailer" "$repo_cache"; exit; }
 else
   cached "$repo_cache" 300 && exit
 fi
@@ -98,8 +106,10 @@ if [[ $status != 200 ]]; then
   exit 1
 fi
 (umask 077 && mkdir -p "$cache_dir/repos" &&
-  jq '{access_token: .token, expires_at: (.expires_at | fromdateiso8601), permissions}' <<<"$body" >"$repo_cache")
-if [[ ${show:-} ]]; then
+  jq '{access_token: .token, expires_at: (.expires_at | fromdateiso8601), permissions, developer, co_author}' <<<"$body" >"$repo_cache")
+if [[ ${show:-} == trailer ]]; then
+  jq -r "$trailer" <<<"$body"
+elif [[ ${show:-} ]]; then
   jq -e '.permissions // empty' <<<"$body" || { echo "agent-token: broker sends no permissions; upgrade it to >= 0.6.0" >&2; exit 1; }
 else
   jq -r .token <<<"$body"

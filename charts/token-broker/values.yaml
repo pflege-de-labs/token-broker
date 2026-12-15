@@ -57,13 +57,13 @@ config:
   apiUrl: ""
   # Agent token permissions (AGENT_PERMISSIONS), replacing the default contents, pull_requests,
   # issues: write and metadata: read. List the full set. The agent app must be granted all of them.
+  # The broker refuses to start with a permission outside its allowlist (ADR 21): checks and statuses at most read.
   # To read CI results on private repos, list for example {contents: write, pull_requests: write,
   # issues: write, metadata: read, actions: read, checks: read, statuses: read}.
   agentPermissions: {}
   # Opt-in scopes clients can request (AGENT_SCOPES): `workflows` adds workflows: write to the set
   # above. The app must be granted it. There is no `actions` scope (ADR 19): agents start reviewed
-  # workflows with repository_dispatch. The broker refuses to start if `workflows` is enabled while
-  # agentPermissions holds actions: write.
+  # workflows with repository_dispatch. agentPermissions cannot hold actions: write (ADR 21 allowlist).
   scopes: []
   actionsOidc:
     # Audience workflows must request (ACTIONS_OIDC_AUDIENCE).

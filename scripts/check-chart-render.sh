@@ -76,8 +76,8 @@ if echo "$default" | grep -q "AGENT_PERMISSIONS"; then
   fail "AGENT_PERMISSIONS set without being configured"
 fi
 helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" \
-  --set config.agentPermissions.contents=write --set config.agentPermissions.actions=write \
-  | grep -A1 "name: AGENT_PERMISSIONS" | grep -q 'value: "actions:write,contents:write"' \
+  --set config.agentPermissions.contents=write --set config.agentPermissions.actions=read \
+  | grep -A1 "name: AGENT_PERMISSIONS" | grep -q 'value: "actions:read,contents:write"' \
   || fail "agentPermissions not rendered as AGENT_PERMISSIONS"
 
 # Scopes stay off by default; a deployment opts in per scope and per workflow.
