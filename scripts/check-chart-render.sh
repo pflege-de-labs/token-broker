@@ -59,6 +59,31 @@ if helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" 
   fail "public route renders without parentRefs"
 fi
 
+# The webhook stays off by default, so an existingSecret without webhook-secret keeps working.
+if echo "$default" | grep -q "GITHUB_WEBHOOK_SECRET\|webhook-secret\|/webhook"; then
+  fail "webhook enabled without being configured"
+fi
+webhook=$(helm template token-broker "$chart" --values "$chart/ci/webhook-values.yaml")
+echo "$webhook" | grep -A4 "name: GITHUB_WEBHOOK_SECRET" | grep -q "key: webhook-secret" \
+  || fail "GITHUB_WEBHOOK_SECRET does not come from the webhook-secret key"
+echo "$webhook" | grep -q "^  webhook-secret: " \
+  || fail "chart-managed Secret has no webhook-secret"
+route=$(helm template token-broker "$chart" --values "$chart/ci/webhook-values.yaml" \
+  --show-only templates/httproute-actions.yaml)
+[ "$(echo "$route" | grep -c "value: ")" -eq 2 ] && [ "$(echo "$route" | grep -c "method: POST")" -eq 2 ] \
+  || fail "public route with webhook must match exactly two POST paths"
+echo "$route" | grep -A1 'value: "/broker/webhook"' | grep -q "method: POST" \
+  || fail "public route does not match the configured webhook path"
+echo "$route" | grep -q "replaceFullPath: /webhook" \
+  || fail "public route does not rewrite the webhook path to /webhook"
+if helm template token-broker "$chart" --values "$chart/ci/webhook-values.yaml" \
+     --set secret.webhookSecret= >/dev/null 2>&1; then
+  fail "chart renders the webhook without a secret"
+fi
+[ "$(helm template token-broker "$chart" --values "$chart/ci/existing-secret-values.yaml" \
+     --set webhook.enabled=true | grep -c "token-broker-credentials")" -eq 3 ] \
+  || fail "existingSecret is not used for the webhook secret"
+
 # Actions allowlists stay off by default and reach the broker as comma-separated env vars.
 if echo "$default" | grep -q "ACTIONS_ALLOWED_"; then
   fail "Actions allowlists set without being configured"

@@ -74,15 +74,24 @@ config:
     # pflege-de/agent-workflows/.github/workflows/agent.yml@refs/heads/main.
     allowedWorkflows: []
 
+# Receives the agent app's webhook and uninstalls the app from accounts outside config.org
+# (GITHUB_WEBHOOK_SECRET, ADR 24). Needs the key `webhook-secret` in the Secret, with the same
+# value as the app's webhook secret. GitHub reaches it through actionsRoute.webhookPath.
+webhook:
+  enabled: false
+
 # Name of a pre-existing Secret with the keys `private-key.pem` (agent app private
-# key) and `login-client-secret` (login app client secret). When set, the chart
-# does not render its own Secret and `secret` below is ignored.
+# key), `login-client-secret` (login app client secret) and, with webhook.enabled,
+# `webhook-secret`. When set, the chart does not render its own Secret and `secret`
+# below is ignored.
 existingSecret: ""
 
 # Rendered into a chart-managed Secret when existingSecret is empty.
 secret:
   privateKey: ""
   loginClientSecret: ""
+  # Required when webhook.enabled.
+  webhookSecret: ""
 
 metrics:
   # Requires the Prometheus Operator CRDs. Scrapes /metrics on the service port.
@@ -131,7 +140,8 @@ httpRoute:
 
 # Public route for GitHub-hosted runners: forwards only POST <path> to /token/actions,
 # which accepts Actions OIDC tokens and nothing else. Workflows on internal runners can
-# use the internal route's /token instead and leave this disabled.
+# use the internal route's /token instead and leave this disabled. With webhook.enabled
+# it also forwards POST <webhookPath> to /webhook, which needs a valid GitHub signature.
 actionsRoute:
   enabled: false
   annotations: {}
@@ -141,6 +151,8 @@ actionsRoute:
   hostnames: []
   # Public path, rewritten to /token/actions. Set a prefix when the host is shared.
   path: /token/actions
+  # Public webhook path, rewritten to /webhook. The agent app's webhook URL points here.
+  webhookPath: /webhook
 
 resources: {}
   # requests:

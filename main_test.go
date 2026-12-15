@@ -88,7 +88,10 @@ func newTestBrokerWith(t *testing.T, edit func(*config)) (*broker, *map[string]a
 			}
 			_ = json.NewEncoder(w).Encode(map[string]any{"user": map[string]any{"login": users[in.AccessToken], "id": 1001}})
 		case r.URL.Path == "/repos/acme/app/installation" && strings.HasPrefix(auth, "Bearer "):
-			_, _ = w.Write([]byte(`{"id":42}`))
+			_, _ = w.Write([]byte(`{"id":42,"account":{"login":"Acme"}}`))
+		case r.URL.Path == "/repos/acme/moved/installation" && strings.HasPrefix(auth, "Bearer "):
+			// For example a transferred repo, if GitHub follows it to the installation of its new owner.
+			_, _ = w.Write([]byte(`{"id":42,"account":{"login":"evil"}}`))
 		case r.URL.Path == "/app/installations/42/access_tokens" && r.Method == http.MethodPost:
 			var body map[string]any
 			_ = json.NewDecoder(r.Body).Decode(&body)
@@ -136,6 +139,7 @@ func TestHandleToken(t *testing.T) {
 		{"missing token", "", "acme/app", http.StatusUnauthorized},
 		{"app not installed", "ghu_dev", "acme/uninstalled", http.StatusForbidden},
 		{"other org", "ghu_dev", "evil/app", http.StatusForbidden},
+		{"installation of other account", "ghu_dev", "acme/moved", http.StatusForbidden},
 		{"path traversal", "ghu_dev", "acme/../app", http.StatusBadRequest},
 		{"actions issued", actionsToken(t, "acme/app", "token-broker"), "acme/app", http.StatusOK},
 		{"actions other repo", actionsToken(t, "acme/other", "token-broker"), "acme/app", http.StatusForbidden},

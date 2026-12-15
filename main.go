@@ -73,6 +73,7 @@ type config struct {
 	allowedRefs      []string
 	allowedWorkflows []string
 	permissions      map[string]string // agent token permissions; nil uses agentPermissions
+	webhookSecret    []byte            // GITHUB_WEBHOOK_SECRET; empty disables /webhook
 }
 
 type broker struct {
@@ -81,6 +82,7 @@ type broker struct {
 	actions  *oidc.IDTokenVerifier
 	requests metric.Int64Counter
 	latency  metric.Float64Histogram
+	webhooks metric.Int64Counter
 }
 
 // Claims we use from GitHub Actions OIDC tokens.
@@ -122,6 +124,7 @@ func run() error {
 		allowedRefs:      splitList(os.Getenv("ACTIONS_ALLOWED_REFS")),
 		allowedWorkflows: splitList(os.Getenv("ACTIONS_ALLOWED_WORKFLOWS")),
 		permissions:      perms,
+		webhookSecret:    []byte(os.Getenv("GITHUB_WEBHOOK_SECRET")),
 	}
 	// A deployment that still sets these expects a workflows scope that no longer exists (ADR 23).
 	if os.Getenv("AGENT_SCOPES") != "" || os.Getenv("ACTIONS_SCOPE_WORKFLOWS") != "" {
@@ -148,6 +151,10 @@ func run() error {
 	mux.HandleFunc("POST /token", b.handleToken)
 	mux.HandleFunc("POST /token/actions", b.handleActionsToken)
 	mux.HandleFunc("GET /login-app", b.handleLoginApp)
+	// Without a secret anyone could forge events, so the route does not exist.
+	if len(cfg.webhookSecret) > 0 {
+		mux.HandleFunc("POST /webhook", b.handleWebhook)
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", b.handleReady)
 	mux.Handle("GET /metrics", promhttp.Handler())
@@ -162,7 +169,7 @@ func run() error {
 		_ = srv.Shutdown(shutdownCtx)
 	}()
 
-	slog.Info("listening", "addr", srv.Addr, "orgs", cfg.orgs, "version", version)
+	slog.Info("listening", "addr", srv.Addr, "orgs", cfg.orgs, "webhook", len(cfg.webhookSecret) > 0, "version", version)
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
@@ -187,7 +194,11 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 	if err != nil {
 		return nil, err
 	}
-	return &broker{cfg: cfg, client: &http.Client{Timeout: 10 * time.Second}, actions: actions, requests: requests, latency: latency}, nil
+	webhooks, err := meter.Int64Counter("broker.webhook.requests", metric.WithDescription("Webhook deliveries by outcome"))
+	if err != nil {
+		return nil, err
+	}
+	return &broker{cfg: cfg, client: &http.Client{Timeout: 10 * time.Second}, actions: actions, requests: requests, latency: latency, webhooks: webhooks}, nil
 }
 
 // handleActionsToken is the only path a public route should forward: it never accepts
@@ -313,7 +324,10 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var inst struct {
-		ID int64 `json:"id"`
+		ID      int64 `json:"id"`
+		Account struct {
+			Login string `json:"login"`
+		} `json:"account"`
 	}
 	status, err := b.github(ctx, http.MethodGet, "/repos/"+owner+"/"+name+"/installation", "Bearer "+jwt, nil, &inst)
 	if status == http.StatusNotFound {
@@ -322,6 +336,11 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		fail(http.StatusBadGateway, "error", "installation lookup failed", "err", err)
+		return
+	}
+	// Check the account the token comes from, not only the owner the request names (ADR 24).
+	if !b.cfg.allowedOrg(inst.Account.Login) {
+		fail(http.StatusForbidden, "denied", "app installation belongs to an account outside the allowed orgs", "account", inst.Account.Login)
 		return
 	}
 

@@ -61,6 +61,13 @@ spec:
                 secretKeyRef:
                   name: {{ include "token-broker.secretName" . }}
                   key: login-client-secret
+            {{- if .Values.webhook.enabled }}
+            - name: GITHUB_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "token-broker.secretName" . }}
+                  key: webhook-secret
+            {{- end }}
             {{- with .Values.config.apiUrl }}
             - name: GITHUB_API_URL
               value: {{ . | quote }}

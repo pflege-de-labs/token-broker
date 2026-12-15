@@ -15,8 +15,15 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 ## Agent app
 
 - [ ] Owner is the `pflege-de` org, not a personal account.
-- [ ] *Where can this app be installed:* **Only on this account**.
-- [ ] *Webhook:* **Active unchecked**. The broker receives no events.
+- [ ] *Where can this app be installed:* **Any account**, so the other orgs of ADR 6 can install
+  it. The broker refuses tokens for accounts outside `GITHUB_ORG`. If the webhook is on, the
+  broker also removes their installations (ADR 24).
+- [ ] *Webhook:* **Active** with the URL of the public webhook route
+  (`https://<public host><actionsRoute.webhookPath>`) and a random *Webhook secret*, for example
+  from `openssl rand -hex 32`. The secret goes into the broker Secret as `webhook-secret`. Deploy
+  the broker with `webhook.enabled: true` first: GitHub shows failed deliveries until the route
+  exists. Without a webhook, leave it unchecked. Foreign installations then stay, but get no
+  tokens.
 - [ ] *Identifying and authorizing users:* no callback URL, *Request user authorization (OAuth)
   during installation* off, **Enable Device Flow off**. If enabled, user tokens of this app act as
   the developer with write access.
@@ -27,10 +34,14 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
     required check as green. Agents start workflows with `repository_dispatch` (ADR 19).
   - Administration, Secrets, Environments: no repo or secret management.
 - [ ] *Organization* and *Account permissions:* all **No access**.
-- [ ] *Subscribe to events:* none.
+- [ ] *Subscribe to events:* none. GitHub sends the `installation` event to every app with an
+  active webhook. The broker acts only on new installations (ADR 24).
 - [ ] *Private keys:* one key generated. It goes only into the broker Secret as `private-key.pem`, never into a repo secret or onto a laptop. Delete the downloaded file afterwards.
 - [ ] *Install App* → `pflege-de` → **Only select repositories**: the repos that you allow agents to
   work on (none yet is fine).
+  - Before another org installs the app, add it to `GITHUB_ORG` (chart: `config.org`) and deploy
+    the broker. Otherwise the broker removes the new installation, and an org owner must install
+    it again and select the repos again.
   - Every repo with the app installed must require a code owner review on its default branch and
     have a `CODEOWNERS` file that names human teams. The app has contents write, so otherwise its
     approvals count toward required reviews. Bots cannot be code owners.
@@ -66,7 +77,8 @@ Prefer External Secrets. For a manual setup:
 ```bash
 kubectl create secret generic token-broker-credentials \
   --from-file=private-key.pem=pflege-de-agent.private-key.pem \
-  --from-literal=login-client-secret="$LOGIN_CLIENT_SECRET"
+  --from-literal=login-client-secret="$LOGIN_CLIENT_SECRET" \
+  --from-literal=webhook-secret="$WEBHOOK_SECRET"
 ```
 
 Chart values:
@@ -77,6 +89,11 @@ config:
   appId: "<agent app ID>"
   org: pflege-de
   loginClientId: "<login app client ID>"
+webhook:
+  enabled: true # needs webhook-secret in the Secret
+actionsRoute:
+  enabled: true
+  webhookPath: /webhook
 ```
 
 ## Commit identity of the agent

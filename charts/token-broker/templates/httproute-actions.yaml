@@ -24,7 +24,26 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   rules:
-    # Exactly one path and method: the login, probe and metrics endpoints never become public.
+    # Only these POST paths: the login, probe and metrics endpoints never become public.
+    {{- if .Values.webhook.enabled }}
+    - matches:
+        - path:
+            type: Exact
+            value: {{ .Values.actionsRoute.webhookPath | quote }}
+          method: POST
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /webhook
+      backendRefs:
+        - group: ''
+          kind: Service
+          name: {{ $fullName }}
+          port: {{ .Values.service.port }}
+          weight: 1
+    {{- end }}
     - matches:
         - path:
             type: Exact
