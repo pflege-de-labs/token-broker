@@ -68,6 +68,23 @@ spec:
                   name: {{ include "token-broker.secretName" . }}
                   key: webhook-secret
             {{- end }}
+            {{- with .Values.config.nats }}
+            {{- if .url }}
+            - name: NATS_URL
+              value: {{ .url | quote }}
+            - name: NATS_USER
+              value: {{ required "config.nats.user is required when config.nats.url is set" .user | quote }}
+            - name: NATS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "token-broker.secretName" $ }}
+                  key: nats-password
+            {{- with .bucket }}
+            - name: NATS_BUCKET
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
             {{- with .Values.config.apiUrl }}
             - name: GITHUB_API_URL
               value: {{ . | quote }}

@@ -83,6 +83,7 @@ type broker struct {
 	requests metric.Int64Counter
 	latency  metric.Float64Histogram
 	webhooks metric.Int64Counter
+	records  recorder // nil without NATS_URL: tokens are not recorded (ADR 22)
 }
 
 // Claims we use from GitHub Actions OIDC tokens.
@@ -146,6 +147,16 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	connectCtx, cancelConnect := context.WithTimeout(context.Background(), 10*time.Second)
+	records, nc, err := openRecorder(connectCtx)
+	cancelConnect()
+	if err != nil {
+		return err
+	}
+	if nc != nil {
+		b.records = records
+		defer nc.Close()
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /token", b.handleToken)
@@ -169,7 +180,7 @@ func run() error {
 		_ = srv.Shutdown(shutdownCtx)
 	}()
 
-	slog.Info("listening", "addr", srv.Addr, "orgs", cfg.orgs, "webhook", len(cfg.webhookSecret) > 0, "version", version)
+	slog.Info("listening", "addr", srv.Addr, "orgs", cfg.orgs, "webhook", len(cfg.webhookSecret) > 0, "records", b.records != nil, "version", version)
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
@@ -270,6 +281,7 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 	var developer string
 	// Who drives the agent: the developer, or the workflow's actor; agent-commit names them as co-author (ADR 20).
 	var driver *person
+	var runID string // Actions only
 	if strings.Count(bearer, ".") == 2 {
 		via = "actions"
 		idToken, err := b.actions.Verify(ctx, bearer)
@@ -292,6 +304,7 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 			fail(http.StatusForbidden, "denied", "Actions token subject is for a different repo")
 			return
 		}
+		runID = c.RunID
 		if id, err := strconv.ParseInt(c.ActorID, 10, 64); err == nil && c.Actor != "" {
 			driver = &person{Login: c.Actor, ID: id}
 		}
@@ -316,6 +329,12 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		}
 		developer, driver = user.Login, &user
 		audit = append(audit, "user", user.Login)
+	}
+
+	// A record without user_id would hide the driver from the co-author check (ADR 22).
+	if b.records != nil && driver == nil {
+		fail(http.StatusForbidden, "denied", "Actions token has no actor_id")
+		return
 	}
 
 	jwt, err := b.appJWT(time.Now())
@@ -371,6 +390,13 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if b.records != nil {
+		if err := b.record(ctx, tok, driver, via, runID); err != nil {
+			fail(http.StatusServiceUnavailable, "error", "recording the token failed, try again later", "err", err)
+			return
+		}
+	}
+
 	coAuthor := b.coAuthor(ctx, owner, name, tok.Token)
 
 	outcome = "issued"
@@ -422,6 +448,25 @@ type installationToken struct {
 	ExpiresAt string `json:"expires_at"`
 	// What GitHub granted, which can be less than requested; passed on for debugging.
 	Permissions map[string]string `json:"permissions"`
+	// The repository the token is for; its ID survives renames (ADR 22).
+	Repositories []struct {
+		ID int64 `json:"id"`
+	} `json:"repositories"`
+}
+
+// record stores the issued token before the client gets it; an unrecorded token is a blind spot (ADR 22).
+func (b *broker) record(ctx context.Context, tok installationToken, driver *person, via, runID string) error {
+	if len(tok.Repositories) != 1 || tok.Repositories[0].ID == 0 {
+		return errors.New("GitHub returned no repository ID with the token")
+	}
+	value, err := json.Marshal(tokenRecord{Login: driver.Login, ExpiresAt: tok.ExpiresAt, Via: via, RunID: runID})
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	_, err = b.records.Create(ctx, recordKey(tok.Repositories[0].ID, driver.ID, time.Now()), value)
+	return err
 }
 
 func (b *broker) installationToken(ctx context.Context, jwt string, id int64, repo string, perms map[string]string) (installationToken, error) {

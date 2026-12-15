@@ -73,6 +73,17 @@ config:
     # Patterns for the `job_workflow_ref` claim (ACTIONS_ALLOWED_WORKFLOWS), for example
     # pflege-de/agent-workflows/.github/workflows/agent.yml@refs/heads/main.
     allowedWorkflows: []
+  # Records every issued token in a NATS JetStream key-value bucket before the client gets it
+  # (ADR 22). If the write fails, the broker answers 503. Empty url issues tokens unrecorded.
+  # The bucket must exist: the broker never creates it. The password comes from the Secret key
+  # `nats-password`.
+  nats:
+    # For example nats://nats.nats.svc:4222 (NATS_URL).
+    url: ""
+    # Static NATS user (NATS_USER). It needs put, get and list on the bucket only.
+    user: token-broker
+    # Bucket name (NATS_BUCKET). Empty uses agent-tokens.
+    bucket: ""
 
 # Receives the agent app's webhook and uninstalls the app from accounts outside config.org
 # (GITHUB_WEBHOOK_SECRET, ADR 24). Needs the key `webhook-secret` in the Secret, with the same
@@ -81,8 +92,8 @@ webhook:
   enabled: false
 
 # Name of a pre-existing Secret with the keys `private-key.pem` (agent app private
-# key), `login-client-secret` (login app client secret) and, with webhook.enabled,
-# `webhook-secret`. When set, the chart does not render its own Secret and `secret`
+# key), `login-client-secret` (login app client secret), with webhook.enabled
+# `webhook-secret`, and with config.nats.url `nats-password`. When set, the chart does not render its own Secret and `secret`
 # below is ignored.
 existingSecret: ""
 
@@ -92,6 +103,8 @@ secret:
   loginClientSecret: ""
   # Required when webhook.enabled.
   webhookSecret: ""
+  # Required when config.nats.url is set.
+  natsPassword: ""
 
 metrics:
   # Requires the Prometheus Operator CRDs. Scrapes /metrics on the service port.

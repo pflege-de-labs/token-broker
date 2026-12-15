@@ -78,7 +78,8 @@ Prefer External Secrets. For a manual setup:
 kubectl create secret generic token-broker-credentials \
   --from-file=private-key.pem=pflege-de-agent.private-key.pem \
   --from-literal=login-client-secret="$LOGIN_CLIENT_SECRET" \
-  --from-literal=webhook-secret="$WEBHOOK_SECRET"
+  --from-literal=webhook-secret="$WEBHOOK_SECRET" \
+  --from-literal=nats-password="$NATS_PASSWORD"
 ```
 
 Chart values:
@@ -89,6 +90,8 @@ config:
   appId: "<agent app ID>"
   org: pflege-de
   loginClientId: "<login app client ID>"
+  nats: # token records (ADR 22), needs nats-password in the Secret
+    url: nats://nats.nats.svc:4222
 webhook:
   enabled: true # needs webhook-secret in the Secret
 actionsRoute:

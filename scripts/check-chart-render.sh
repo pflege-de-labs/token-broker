@@ -123,4 +123,15 @@ if helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" 
   fail "chart renders without a private key"
 fi
 
+# Token records (ADR 22): the password comes from the Secret, and records stay off by default.
+nats=$(helm template token-broker "$chart" --values "$chart/ci/nats-values.yaml")
+echo "$nats" | grep -A4 "name: NATS_PASSWORD" | grep -q "key: nats-password" \
+  || fail "NATS_PASSWORD does not come from the Secret key nats-password"
+echo "$nats" | grep -q "nats-password:" || fail "chart-managed Secret lacks nats-password"
+echo "$default" | grep -q "NATS_" && fail "default render enables token records"
+if helm template token-broker "$chart" --values "$chart/ci/nats-values.yaml" \
+     --set secret.natsPassword= >/dev/null 2>&1; then
+  fail "chart renders token records without a NATS password"
+fi
+
 echo "chart render assertions passed"

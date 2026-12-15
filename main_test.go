@@ -101,7 +101,7 @@ func newTestBrokerWith(t *testing.T, edit func(*config)) (*broker, *map[string]a
 			}
 			minted = body
 			// Like GitHub, grant what was requested.
-			_ = json.NewEncoder(w).Encode(map[string]any{"token": "ghs_agent", "expires_at": "2026-01-01T00:00:00Z", "permissions": body["permissions"]})
+			_ = json.NewEncoder(w).Encode(map[string]any{"token": "ghs_agent", "expires_at": "2026-01-01T00:00:00Z", "permissions": body["permissions"], "repositories": []any{map[string]any{"id": 1431, "name": "app"}}})
 		case r.URL.Path == "/repos/acme/app" && auth == "Bearer ghs_agent":
 			if fakeTopics == nil {
 				w.WriteHeader(http.StatusInternalServerError)
