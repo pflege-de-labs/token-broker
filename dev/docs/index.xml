@@ -396,7 +396,8 @@ installed.&lt;/li&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;kubectl create secret generic token-broker-credentials &lt;span class="se"&gt;\
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-file&lt;span class="o"&gt;=&lt;/span&gt;private-key.pem&lt;span class="o"&gt;=&lt;/span&gt;&amp;lt;agent-app&amp;gt;.private-key.pem &lt;span class="se"&gt;\
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;login-client-secret&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$LOGIN_CLIENT_SECRET&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt; &lt;span class="se"&gt;\
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;webhook-secret&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$WEBHOOK_SECRET&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;webhook-secret&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$WEBHOOK_SECRET&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt; &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; --from-literal&lt;span class="o"&gt;=&lt;/span&gt;nats-password&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;$NATS_PASSWORD&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
 class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
 title="Copy code"
@@ -414,6 +415,8 @@ data-copied-label="Copied!"
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;appId&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&amp;lt;agent app ID&amp;gt;&amp;#34;&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;org&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;my-org&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;loginClientId&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;&amp;lt;login app client ID&amp;gt;&amp;#34;&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;nats&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c"&gt;# token records (ADR 22), needs nats-password in the Secret&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;url&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;nats://nats.nats.svc:4222&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;webhook&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;enabled&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kc"&gt;true&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c"&gt;# needs webhook-secret in the Secret&lt;/span&gt;&lt;span class="w"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;actionsRoute&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
@@ -864,6 +867,24 @@ its &lt;a href="../helm-values/"&gt;values&lt;/a&gt;.&lt;/p&gt;
 &lt;td&gt;Webhook secret of the agent app. If empty, the broker serves no &lt;code&gt;/webhook&lt;/code&gt; route.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
+&lt;td&gt;&lt;code&gt;NATS_URL&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;config.nats.url&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;empty: no records&lt;/td&gt;
+&lt;td&gt;NATS server. If set, the broker records every issued token in a key-value bucket before it returns the token (ADR 22). If the write fails, the request gets 503.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;NATS_USER&lt;/code&gt;, &lt;code&gt;NATS_PASSWORD&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;config.nats.user&lt;/code&gt;, Secret key &lt;code&gt;nats-password&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;/td&gt;
+&lt;td&gt;Static NATS user. It needs put, get and list on the bucket only.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;NATS_BUCKET&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;config.nats.bucket&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;agent-tokens&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Bucket name. The bucket must exist: the broker does not start without it and never creates it.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
 &lt;td&gt;&lt;code&gt;LISTEN_ADDR&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;:8080&lt;/code&gt;&lt;/td&gt;
@@ -884,8 +905,8 @@ the token. An invalid entry stops the broker at start.&lt;/p&gt;
 to the agent app. Any other scope name, including the removed &lt;code&gt;actions&lt;/code&gt;, stops the broker at start.
 The broker also refuses to start if &lt;code&gt;workflows&lt;/code&gt; is enabled while &lt;code&gt;AGENT_PERMISSIONS&lt;/code&gt; holds
 &lt;code&gt;actions: write&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt; and &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt;
-only. With a webhook secret, GitHub also calls the broker. See &lt;a href="../endpoints/#post-webhook"&gt;Endpoints&lt;/a&gt;.
+&lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt;, &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt; and,
+with &lt;code&gt;NATS_URL&lt;/code&gt;, the NATS server only. With a webhook secret, GitHub also calls the broker. See &lt;a href="../endpoints/#post-webhook"&gt;Endpoints&lt;/a&gt;.
 It logs every issued and denied token as a structured log line with the caller and the
 repository.&lt;/p&gt;</description></item><item><title>Edit or run workflows</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/scopes/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/scopes/</guid><description>
 &lt;p&gt;Agent tokens can commit, push, open pull requests and work on issues. They cannot change
@@ -1334,7 +1355,7 @@ data-copied-label="Copied!"
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;403&lt;/td&gt;
-&lt;td&gt;Repository outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App installation on an account outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App not installed on the repository. Actions token for a different repository or subject. Ref or workflow not allowed. The developer has no push access. An elevated &lt;code&gt;scope&lt;/code&gt; without a login from the last 10 minutes (the message says to run &lt;code&gt;agent-token --login&lt;/code&gt;) or for a workflow outside &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Repository outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App installation on an account outside &lt;code&gt;GITHUB_ORG&lt;/code&gt;. App not installed on the repository. Actions token for a different repository or subject. Ref or workflow not allowed. The developer has no push access. With &lt;code&gt;NATS_URL&lt;/code&gt;: the Actions token has no &lt;code&gt;actor_id&lt;/code&gt;. An elevated &lt;code&gt;scope&lt;/code&gt; without a login from the last 10 minutes (the message says to run &lt;code&gt;agent-token --login&lt;/code&gt;) or for a workflow outside &lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;500&lt;/td&gt;
@@ -1343,6 +1364,10 @@ data-copied-label="Copied!"
 &lt;tr&gt;
 &lt;td&gt;502&lt;/td&gt;
 &lt;td&gt;GitHub failed: login token check, installation lookup, permission lookup or token minting&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;503&lt;/td&gt;
+&lt;td&gt;With &lt;code&gt;NATS_URL&lt;/code&gt;: the token record could not be written. The broker does not return the token&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -1706,6 +1731,21 @@ The authoritative list with comments is
 &lt;td&gt;&lt;code&gt;ACTIONS_SCOPE_WORKFLOWS&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;[]&lt;/code&gt;: none&lt;/td&gt;
 &lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;config.nats.url&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;NATS_URL&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;empty: tokens are not recorded&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;config.nats.user&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;NATS_USER&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;token-broker&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;config.nats.bucket&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;NATS_BUCKET&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;empty: &lt;code&gt;agent-tokens&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;&lt;code&gt;config.agentPermissions&lt;/code&gt; is a map, for example
@@ -1747,12 +1787,12 @@ that permission to the app. The broker does not start if &lt;code&gt;workflows&l
 &lt;tr&gt;
 &lt;td&gt;&lt;code&gt;existingSecret&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;empty&lt;/td&gt;
-&lt;td&gt;Name of a Secret with the keys &lt;code&gt;private-key.pem&lt;/code&gt; and &lt;code&gt;login-client-secret&lt;/code&gt;, and &lt;code&gt;webhook-secret&lt;/code&gt; with &lt;code&gt;webhook.enabled&lt;/code&gt;. When set, the chart renders no Secret and ignores &lt;code&gt;secret&lt;/code&gt;.&lt;/td&gt;
+&lt;td&gt;Name of a Secret with the keys &lt;code&gt;private-key.pem&lt;/code&gt; and &lt;code&gt;login-client-secret&lt;/code&gt;, &lt;code&gt;webhook-secret&lt;/code&gt; with &lt;code&gt;webhook.enabled&lt;/code&gt;, and &lt;code&gt;nats-password&lt;/code&gt; with &lt;code&gt;config.nats.url&lt;/code&gt;. When set, the chart renders no Secret and ignores &lt;code&gt;secret&lt;/code&gt;.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
-&lt;td&gt;&lt;code&gt;secret.privateKey&lt;/code&gt;, &lt;code&gt;secret.loginClientSecret&lt;/code&gt;, &lt;code&gt;secret.webhookSecret&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;secret.privateKey&lt;/code&gt;, &lt;code&gt;secret.loginClientSecret&lt;/code&gt;, &lt;code&gt;secret.webhookSecret&lt;/code&gt;, &lt;code&gt;secret.natsPassword&lt;/code&gt;&lt;/td&gt;
 &lt;td&gt;empty&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;webhookSecret&lt;/code&gt; is required with &lt;code&gt;webhook.enabled&lt;/code&gt;. Rendered into a chart-managed Secret when &lt;code&gt;existingSecret&lt;/code&gt; is empty.&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;webhookSecret&lt;/code&gt; is required with &lt;code&gt;webhook.enabled&lt;/code&gt;, &lt;code&gt;natsPassword&lt;/code&gt; with &lt;code&gt;config.nats.url&lt;/code&gt;. Rendered into a chart-managed Secret when &lt;code&gt;existingSecret&lt;/code&gt; is empty.&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -1992,8 +2032,8 @@ data-copied-label="Copied!"
 invites phishing. Workflows on GitHub-hosted runners need the public &lt;code&gt;actionsRoute&lt;/code&gt;, which
 forwards only &lt;code&gt;POST&lt;/code&gt; on one path to &lt;code&gt;/token/actions&lt;/code&gt;
 (&lt;a href="../../guides/actions/"&gt;details&lt;/a&gt;).&lt;/p&gt;
-&lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt; and &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt;
-only. GitHub never calls it. Run it behind TLS.&lt;/p&gt;
+&lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt;, &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt; and,
+with token records (&lt;code&gt;config.nats.url&lt;/code&gt;), the NATS server only. GitHub never calls it. Run it behind TLS.&lt;/p&gt;
 &lt;p&gt;Check it with &lt;code&gt;GET /healthz&lt;/code&gt; and &lt;code&gt;GET /readyz&lt;/code&gt;. &lt;code&gt;/readyz&lt;/code&gt; succeeds when GitHub accepts the app
 key. See &lt;a href="../../reference/helm-values/"&gt;Helm values&lt;/a&gt; and
 &lt;a href="../../reference/broker-config/"&gt;broker configuration&lt;/a&gt;.&lt;/p&gt;</description></item><item><title>Metrics</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/reference/metrics/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/reference/metrics/</guid><description>

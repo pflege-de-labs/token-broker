@@ -481,8 +481,8 @@ data-copied-label="Kopiert!"
 erreichbarer Broker lädt daher zu Phishing ein. Workflows auf GitHub-gehosteten Runnern brauchen
 die öffentliche &lt;code&gt;actionsRoute&lt;/code&gt;, die nur &lt;code&gt;POST&lt;/code&gt; auf einem Pfad an &lt;code&gt;/token/actions&lt;/code&gt; weiterleitet
 (&lt;a href="../../guides/actions/"&gt;Details&lt;/a&gt;).&lt;/p&gt;
-&lt;p&gt;Der Broker braucht ausgehenden Zugriff nur auf &lt;code&gt;api.github.com&lt;/code&gt; und
-&lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt;. GitHub ruft ihn nie auf. Betreibe ihn hinter TLS.&lt;/p&gt;
+&lt;p&gt;Der Broker braucht ausgehenden Zugriff nur auf &lt;code&gt;api.github.com&lt;/code&gt;,
+&lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt; und, mit Token-Einträgen (&lt;code&gt;config.nats.url&lt;/code&gt;), den NATS-Server. GitHub ruft ihn nie auf. Betreibe ihn hinter TLS.&lt;/p&gt;
 &lt;p&gt;Prüfe ihn mit &lt;code&gt;GET /healthz&lt;/code&gt; und &lt;code&gt;GET /readyz&lt;/code&gt;. &lt;code&gt;/readyz&lt;/code&gt; gelingt, wenn GitHub den App-Schlüssel
 akzeptiert. Siehe &lt;a href="../../reference/helm-values/"&gt;Helm-Values&lt;/a&gt; und
 &lt;a href="../../reference/broker-config/"&gt;Broker-Konfiguration&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>

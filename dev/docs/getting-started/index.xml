@@ -466,8 +466,8 @@ data-copied-label="Copied!"
 invites phishing. Workflows on GitHub-hosted runners need the public &lt;code&gt;actionsRoute&lt;/code&gt;, which
 forwards only &lt;code&gt;POST&lt;/code&gt; on one path to &lt;code&gt;/token/actions&lt;/code&gt;
 (&lt;a href="../../guides/actions/"&gt;details&lt;/a&gt;).&lt;/p&gt;
-&lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt; and &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt;
-only. GitHub never calls it. Run it behind TLS.&lt;/p&gt;
+&lt;p&gt;The broker needs outbound access to &lt;code&gt;api.github.com&lt;/code&gt;, &lt;code&gt;token.actions.githubusercontent.com&lt;/code&gt; and,
+with token records (&lt;code&gt;config.nats.url&lt;/code&gt;), the NATS server only. GitHub never calls it. Run it behind TLS.&lt;/p&gt;
 &lt;p&gt;Check it with &lt;code&gt;GET /healthz&lt;/code&gt; and &lt;code&gt;GET /readyz&lt;/code&gt;. &lt;code&gt;/readyz&lt;/code&gt; succeeds when GitHub accepts the app
 key. See &lt;a href="../../reference/helm-values/"&gt;Helm values&lt;/a&gt; and
 &lt;a href="../../reference/broker-config/"&gt;broker configuration&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>
