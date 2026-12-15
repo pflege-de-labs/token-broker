@@ -52,9 +52,10 @@ blind spot for the check.
 
 - A NATS outage stops token issuance. This is deliberate: the alternative is unrecorded tokens.
 - Audit questions need the `nats` CLI or an export, because there is no SQL.
-- A lost bucket blocks every PR whose window started before the loss. A person must then decide
-  how each of these PRs gets merged. To avoid this, a backup must hold every record up to the
-  loss. A backup also keeps personal data beyond `max_age`.
+- A lost bucket blocks every PR whose window started before the loss. An organization or
+  repository admin then merges each of these PRs through a ruleset bypass. The ruleset that
+  requires the check must list that role as a bypass actor. To avoid this, a backup must hold
+  every record up to the loss. A backup also keeps personal data beyond `max_age`.
 - The broker log keeps a copy of every issued token, as before. It is an audit trail only: the
   check never reads it (see Alternatives).
 - Logins and user IDs are personal data. The retention period must be documented for data
