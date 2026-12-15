@@ -21,6 +21,9 @@ its [values](../helm-values/).
 | `AGENT_SCOPES` | `config.scopes` | empty: none | Comma-separated opt-in scopes clients may request: `workflows`. See [Scopes](../../guides/scopes/). |
 | `ACTIONS_SCOPE_WORKFLOWS` | `config.actionsOidc.scopeWorkflows` | empty: none | Comma-separated glob patterns for the `job_workflow_ref` claim of workflows that may request a scope. |
 | `GITHUB_WEBHOOK_SECRET` | Secret key `webhook-secret` (with `webhook.enabled`) | empty: no `/webhook` | Webhook secret of the agent app. If empty, the broker serves no `/webhook` route. |
+| `NATS_URL` | `config.nats.url` | empty: no records | NATS server. If set, the broker records every issued token in a key-value bucket before it returns the token (ADR 22). If the write fails, the request gets 503. |
+| `NATS_USER`, `NATS_PASSWORD` | `config.nats.user`, Secret key `nats-password` | | Static NATS user. It needs put, get and list on the bucket only. |
+| `NATS_BUCKET` | `config.nats.bucket` | `agent-tokens` | Bucket name. The bucket must exist: the broker does not start without it and never creates it. |
 | `LISTEN_ADDR` | | `:8080` | Listen address. |
 | `GITHUB_API_URL` | `config.apiUrl` | `https://api.github.com` | GitHub API base URL. |
 
@@ -33,7 +36,7 @@ to the agent app. Any other scope name, including the removed `actions`, stops t
 The broker also refuses to start if `workflows` is enabled while `AGENT_PERMISSIONS` holds
 `actions: write`.
 
-The broker needs outbound access to `api.github.com` and `token.actions.githubusercontent.com`
-only. With a webhook secret, GitHub also calls the broker. See [Endpoints](../endpoints/#post-webhook).
+The broker needs outbound access to `api.github.com`, `token.actions.githubusercontent.com` and,
+with `NATS_URL`, the NATS server only. With a webhook secret, GitHub also calls the broker. See [Endpoints](../endpoints/#post-webhook).
 It logs every issued and denied token as a structured log line with the caller and the
 repository.

@@ -42,9 +42,10 @@ The token covers the one repository and lives one hour. Errors are plain-text bo
 | --- | --- |
 | 400 | Invalid JSON, `repo` is not `owner/name`, or `scope` is unknown or not enabled |
 | 401 | Missing bearer token, invalid or unreadable Actions OIDC token, invalid login token |
-| 403 | Repository outside `GITHUB_ORG`. App installation on an account outside `GITHUB_ORG`. App not installed on the repository. Actions token for a different repository or subject. Ref or workflow not allowed. The developer has no push access. An elevated `scope` without a login from the last 10 minutes (the message says to run `agent-token --login`) or for a workflow outside `ACTIONS_SCOPE_WORKFLOWS` |
+| 403 | Repository outside `GITHUB_ORG`. App installation on an account outside `GITHUB_ORG`. App not installed on the repository. Actions token for a different repository or subject. Ref or workflow not allowed. The developer has no push access. With `NATS_URL`: the Actions token has no `actor_id`. An elevated `scope` without a login from the last 10 minutes (the message says to run `agent-token --login`) or for a workflow outside `ACTIONS_SCOPE_WORKFLOWS` |
 | 500 | Signing the app JWT failed |
 | 502 | GitHub failed: login token check, installation lookup, permission lookup or token minting |
+| 503 | With `NATS_URL`: the token record could not be written. The broker does not return the token |
 
 For a login token the broker issues a token only if the developer has `write` or `admin` access
 to the repository. For an Actions token, the `repository` claim and the `sub` claim must both name
