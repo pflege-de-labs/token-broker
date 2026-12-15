@@ -43,6 +43,9 @@ The authoritative list with comments is
 | `config.actionsOidc.allowedRefs` | `ACTIONS_ALLOWED_REFS` | `[]` |
 | `config.actionsOidc.allowedWorkflows` | `ACTIONS_ALLOWED_WORKFLOWS` | `[]` |
 | `config.actionsOidc.scopeWorkflows` | `ACTIONS_SCOPE_WORKFLOWS` | `[]`: none |
+| `config.nats.url` | `NATS_URL` | empty: tokens are not recorded |
+| `config.nats.user` | `NATS_USER` | `token-broker` |
+| `config.nats.bucket` | `NATS_BUCKET` | empty: `agent-tokens` |
 
 `config.agentPermissions` is a map, for example
 `{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. List the
@@ -65,8 +68,8 @@ that permission to the app. The broker does not start if `workflows` is enabled 
 
 | Value | Default | Meaning |
 | --- | --- | --- |
-| `existingSecret` | empty | Name of a Secret with the keys `private-key.pem` and `login-client-secret`, and `webhook-secret` with `webhook.enabled`. When set, the chart renders no Secret and ignores `secret`. |
-| `secret.privateKey`, `secret.loginClientSecret`, `secret.webhookSecret` | empty | `webhookSecret` is required with `webhook.enabled`. Rendered into a chart-managed Secret when `existingSecret` is empty. |
+| `existingSecret` | empty | Name of a Secret with the keys `private-key.pem` and `login-client-secret`, `webhook-secret` with `webhook.enabled`, and `nats-password` with `config.nats.url`. When set, the chart renders no Secret and ignores `secret`. |
+| `secret.privateKey`, `secret.loginClientSecret`, `secret.webhookSecret`, `secret.natsPassword` | empty | `webhookSecret` is required with `webhook.enabled`, `natsPassword` with `config.nats.url`. Rendered into a chart-managed Secret when `existingSecret` is empty. |
 
 ## Exposure
 

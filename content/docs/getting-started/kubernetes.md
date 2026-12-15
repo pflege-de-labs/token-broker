@@ -44,8 +44,8 @@ invites phishing. Workflows on GitHub-hosted runners need the public `actionsRou
 forwards only `POST` on one path to `/token/actions`
 ([details](../../guides/actions/)).
 
-The broker needs outbound access to `api.github.com` and `token.actions.githubusercontent.com`
-only. GitHub never calls it. Run it behind TLS.
+The broker needs outbound access to `api.github.com`, `token.actions.githubusercontent.com` and,
+with token records (`config.nats.url`), the NATS server only. GitHub never calls it. Run it behind TLS.
 
 Check it with `GET /healthz` and `GET /readyz`. `/readyz` succeeds when GitHub accepts the app
 key. See [Helm values](../../reference/helm-values/) and

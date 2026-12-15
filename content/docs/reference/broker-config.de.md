@@ -21,6 +21,9 @@ Der Broker liest seine Konfiguration aus Umgebungsvariablen. Das Helm-Chart erze
 | `AGENT_SCOPES` | `config.scopes` | leer: keine | Kommagetrennte optionale Scopes, die Clients anfordern dürfen: `workflows`. Siehe [Scopes](../../guides/scopes/). |
 | `ACTIONS_SCOPE_WORKFLOWS` | `config.actionsOidc.scopeWorkflows` | leer: keine | Kommagetrennte Glob-Muster für den Claim `job_workflow_ref` von Workflows, die einen Scope anfordern dürfen. |
 | `GITHUB_WEBHOOK_SECRET` | Secret-Schlüssel `webhook-secret` (mit `webhook.enabled`) | leer: kein `/webhook` | Webhook-Secret der Agent-App. Ist es leer, bedient der Broker keine Route `/webhook`. |
+| `NATS_URL` | `config.nats.url` | leer: keine Aufzeichnung | NATS-Server. Ist er gesetzt, speichert der Broker jedes ausgestellte Token in einem Key-Value-Bucket, bevor er es zurückgibt (ADR 22). Schlägt das Schreiben fehl, bekommt die Anfrage 503. |
+| `NATS_USER`, `NATS_PASSWORD` | `config.nats.user`, Secret-Schlüssel `nats-password` | | Statischer NATS-Benutzer. Er braucht nur Put, Get und List auf dem Bucket. |
+| `NATS_BUCKET` | `config.nats.bucket` | `agent-tokens` | Name des Buckets. Der Bucket muss existieren: Ohne ihn startet der Broker nicht, und er legt ihn nie selbst an. |
 | `LISTEN_ADDR` | | `:8080` | Listen-Adresse. |
 | `GITHUB_API_URL` | `config.apiUrl` | `https://api.github.com` | Basis-URL der GitHub-API. |
 
@@ -33,7 +36,7 @@ Berechtigung der Agent-App erteilen. Jeder andere Scope-Name, auch das entfernte
 den Broker beim Start. Der Broker startet auch nicht, wenn `workflows` aktiviert ist, während
 `AGENT_PERMISSIONS` `actions: write` enthält.
 
-Der Broker braucht ausgehenden Zugriff nur auf `api.github.com` und
-`token.actions.githubusercontent.com`. Mit einem Webhook-Secret ruft auch GitHub den Broker auf. Siehe
+Der Broker braucht ausgehenden Zugriff nur auf `api.github.com`,
+`token.actions.githubusercontent.com` und, mit `NATS_URL`, den NATS-Server. Mit einem Webhook-Secret ruft auch GitHub den Broker auf. Siehe
 [Endpunkte](../endpoints/#post-webhook). Er protokolliert jedes ausgestellte und abgelehnte Token als
 strukturierte Logzeile mit Aufrufer und Repository.

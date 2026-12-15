@@ -42,9 +42,10 @@ Das Token gilt für das eine Repository und lebt eine Stunde. Fehler sind Klarte
 | --- | --- |
 | 400 | Ungültiges JSON, `repo` ist nicht `owner/name`, oder `scope` ist unbekannt oder nicht aktiviert |
 | 401 | Fehlendes Bearer-Token, ungültiges oder unlesbares Actions-OIDC-Token, ungültiges Login-Token |
-| 403 | Repository außerhalb von `GITHUB_ORG`. App-Installation auf einem Konto außerhalb von `GITHUB_ORG`. App nicht auf dem Repository installiert. Actions-Token für ein anderes Repository oder ein anderes Subject. Ref oder Workflow nicht erlaubt. Der Entwickler hat keinen Push-Zugriff. Ein erhöhter `scope` ohne Login der letzten 10 Minuten (die Meldung verweist auf `agent-token --login`) oder für einen Workflow außerhalb von `ACTIONS_SCOPE_WORKFLOWS` |
+| 403 | Repository außerhalb von `GITHUB_ORG`. App-Installation auf einem Konto außerhalb von `GITHUB_ORG`. App nicht auf dem Repository installiert. Actions-Token für ein anderes Repository oder ein anderes Subject. Ref oder Workflow nicht erlaubt. Der Entwickler hat keinen Push-Zugriff. Mit `NATS_URL`: Das Actions-Token hat keine `actor_id`. Ein erhöhter `scope` ohne Login der letzten 10 Minuten (die Meldung verweist auf `agent-token --login`) oder für einen Workflow außerhalb von `ACTIONS_SCOPE_WORKFLOWS` |
 | 500 | Signieren des App-JWT fehlgeschlagen |
 | 502 | GitHub-Aufruf fehlgeschlagen: Prüfung des Login-Tokens, Installation-Lookup, Berechtigungsabfrage oder Ausstellen des Tokens |
+| 503 | Mit `NATS_URL`: Der Eintrag zum Token ließ sich nicht schreiben. Der Broker gibt das Token nicht zurück |
 
 Bei einem Login-Token stellt der Broker nur dann ein Token aus, wenn der Entwickler `write`- oder
 `admin`-Zugriff auf das Repository hat. Bei einem Actions-Token müssen der Claim `repository` und

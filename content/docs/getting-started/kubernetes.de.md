@@ -45,8 +45,8 @@ erreichbarer Broker lädt daher zu Phishing ein. Workflows auf GitHub-gehosteten
 die öffentliche `actionsRoute`, die nur `POST` auf einem Pfad an `/token/actions` weiterleitet
 ([Details](../../guides/actions/)).
 
-Der Broker braucht ausgehenden Zugriff nur auf `api.github.com` und
-`token.actions.githubusercontent.com`. GitHub ruft ihn nie auf. Betreibe ihn hinter TLS.
+Der Broker braucht ausgehenden Zugriff nur auf `api.github.com`,
+`token.actions.githubusercontent.com` und, mit Token-Einträgen (`config.nats.url`), den NATS-Server. GitHub ruft ihn nie auf. Betreibe ihn hinter TLS.
 
 Prüfe ihn mit `GET /healthz` und `GET /readyz`. `/readyz` gelingt, wenn GitHub den App-Schlüssel
 akzeptiert. Siehe [Helm-Values](../../reference/helm-values/) und

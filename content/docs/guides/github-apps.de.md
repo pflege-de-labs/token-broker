@@ -89,7 +89,8 @@ App hat.
 kubectl create secret generic token-broker-credentials \
   --from-file=private-key.pem=<agent-app>.private-key.pem \
   --from-literal=login-client-secret="$LOGIN_CLIENT_SECRET" \
-  --from-literal=webhook-secret="$WEBHOOK_SECRET"
+  --from-literal=webhook-secret="$WEBHOOK_SECRET" \
+  --from-literal=nats-password="$NATS_PASSWORD"
 ```
 
 ```yaml
@@ -98,6 +99,8 @@ config:
   appId: "<agent app ID>"
   org: my-org
   loginClientId: "<login app client ID>"
+  nats: # token records (ADR 22), braucht nats-password im Secret
+    url: nats://nats.nats.svc:4222
 webhook:
   enabled: true # braucht webhook-secret im Secret
 actionsRoute:

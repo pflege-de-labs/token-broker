@@ -43,6 +43,9 @@ Values des Charts `token-broker`, veröffentlicht unter
 | `config.actionsOidc.allowedRefs` | `ACTIONS_ALLOWED_REFS` | `[]` |
 | `config.actionsOidc.allowedWorkflows` | `ACTIONS_ALLOWED_WORKFLOWS` | `[]` |
 | `config.actionsOidc.scopeWorkflows` | `ACTIONS_SCOPE_WORKFLOWS` | `[]`: keine |
+| `config.nats.url` | `NATS_URL` | leer: Tokens werden nicht aufgezeichnet |
+| `config.nats.user` | `NATS_USER` | `token-broker` |
+| `config.nats.bucket` | `NATS_BUCKET` | leer: `agent-tokens` |
 
 `config.agentPermissions` ist eine Map, zum Beispiel
 `{contents: write, pull_requests: write, issues: write, metadata: read, actions: read}`. Liste die
@@ -65,8 +68,8 @@ Siehe [Scopes](../../guides/scopes/).
 
 | Value | Standard | Bedeutung |
 | --- | --- | --- |
-| `existingSecret` | leer | Name eines Secrets mit den Schlüsseln `private-key.pem` und `login-client-secret`, mit `webhook.enabled` auch `webhook-secret`. Ist es gesetzt, rendert das Chart kein Secret und ignoriert `secret`. |
-| `secret.privateKey`, `secret.loginClientSecret`, `secret.webhookSecret` | leer | `webhookSecret` ist mit `webhook.enabled` Pflicht. Wird in ein vom Chart verwaltetes Secret gerendert, wenn `existingSecret` leer ist. |
+| `existingSecret` | leer | Name eines Secrets mit den Schlüsseln `private-key.pem` und `login-client-secret`, mit `webhook.enabled` auch `webhook-secret`, mit `config.nats.url` auch `nats-password`. Ist es gesetzt, rendert das Chart kein Secret und ignoriert `secret`. |
+| `secret.privateKey`, `secret.loginClientSecret`, `secret.webhookSecret`, `secret.natsPassword` | leer | `webhookSecret` ist mit `webhook.enabled` Pflicht, `natsPassword` mit `config.nats.url`. Wird in ein vom Chart verwaltetes Secret gerendert, wenn `existingSecret` leer ist. |
 
 ## Erreichbarkeit {#exposure}
 
