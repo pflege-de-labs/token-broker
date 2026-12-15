@@ -45,6 +45,18 @@ var agentPermissions = map[string]string{
 	"metadata":      "read",
 }
 
+// The only permissions an agent token may get, with their highest level; config cannot widen it (ADR 21).
+var agentPermissionAllowlist = map[string]string{
+	"contents":      "write",
+	"pull_requests": "write",
+	"issues":        "write",
+	"metadata":      "read",
+	"actions":       "write",
+	"workflows":     "write",
+	"checks":        "read", // write would let agents post the co-author check
+	"statuses":      "read", // a status from the agent app also satisfies that check
+}
+
 // Opt-in scopes (AGENT_SCOPES): the default set plus one permission each (ADR 16, ADR 19).
 var scopeExtras = map[string][2]string{
 	"workflows": {"workflows", "write"},
@@ -191,6 +203,11 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 	for name, p := range profiles {
 		if p["workflows"] != "" && p["actions"] == "write" {
 			return nil, fmt.Errorf("scope %q would grant workflows and actions:write together; remove actions:write from AGENT_PERMISSIONS", name)
+		}
+		for perm, level := range p {
+			if top, ok := agentPermissionAllowlist[perm]; !ok || (level == "write" && top != "write") {
+				return nil, fmt.Errorf("scope %q: %s:%s is not allowed for agent tokens (ADR 21)", name, perm, level)
+			}
 		}
 	}
 	requests, err := meter.Int64Counter("broker.token.requests", metric.WithDescription("Token requests by outcome"))

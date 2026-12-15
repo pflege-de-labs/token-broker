@@ -405,6 +405,11 @@ func TestScopeConfig(t *testing.T) {
 		{"actions:write in default, no scopes", map[string]string{"contents": "write", "actions": "write"}, nil, true},
 		{"actions:read in default, workflows enabled", map[string]string{"contents": "write", "actions": "read"}, []string{"workflows"}, true},
 		{"workflows and actions:write in default", map[string]string{"workflows": "write", "actions": "write"}, nil, false},
+		{"read-only CI set", map[string]string{"contents": "write", "pull_requests": "write", "issues": "write", "metadata": "read", "actions": "read", "checks": "read", "statuses": "read"}, []string{"workflows"}, true},
+		{"checks:write", map[string]string{"contents": "write", "checks": "write"}, nil, false},
+		{"statuses:write", map[string]string{"contents": "write", "statuses": "write"}, nil, false},
+		{"metadata:write", map[string]string{"metadata": "write"}, nil, false},
+		{"permission not on the list", map[string]string{"contents": "write", "administration": "read"}, nil, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

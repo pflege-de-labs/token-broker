@@ -2,7 +2,7 @@
 
 - Status: proposed
 - Date: 2026-12-14
-- Amends: ADR 2 (the broker receives webhooks), ADR 3, ADR 4
+- Amends: ADR 2 (the broker receives webhooks), ADR 3, ADR 4, ADR 13 (allowlist)
 
 ## Context
 
@@ -14,13 +14,20 @@ any writer: a PR can add a workflow that posts the same status with `GITHUB_TOKE
 
 ## Decision
 
-The broker runs the check. A separate GitHub App, the review app, posts it. Its key lives only in
-the broker, next to the agent app's key:
+The broker runs the check and posts it as the agent app. No other app is needed:
 
-- Permissions: Checks read and write, Pull requests read, Metadata read. Webhook active, events
-  `pull_request` and `pull_request_review`, with a webhook secret.
-- github-ops installs it where `agent.co_author_check` is true. github-ops also requires the check
-  `agent-co-author` in the `agent-review` ruleset, with the review app's ID as `integration_id`.
+- The agent app gets Checks read and write, and a webhook with the events `pull_request` and
+  `pull_request_review` and a webhook secret.
+- Agent tokens never get Checks write or Statuses write. A token with either one can post a
+  passing check, because GitHub accepts a required check from any token of the app with that
+  `integration_id`. The broker has a hard-coded allowlist of the permissions an agent token can
+  get, each with its highest level. `AGENT_PERMISSIONS` and scopes can only choose from that list.
+  If the configuration asks for more, the broker refuses to start. The list: contents,
+  pull_requests, issues, actions and workflows up to write. metadata, checks and statuses up to
+  read. A new permission needs a code change in this repository.
+- github-ops sets the topic `agent-co-author-check` where `agent.co_author_check` is true. The
+  broker evaluates PRs only in repositories with that topic. github-ops also requires the check
+  `agent-co-author` in the `agent-review` ruleset, with the agent app's ID as `integration_id`.
   So extra `agent.branches` and repos without `protect-default-branch` are covered.
 - The broker serves `POST /webhook` on the existing public hostname, next to
   `POST /token/actions` (ADR 3), with the same rate limit. It rejects requests without a valid
@@ -51,8 +58,9 @@ The evaluation reads only current state, so redelivered or replayed events chang
   because agent tokens cannot change workflows.
 - **Org ruleset with a required workflow:** required workflows do not run on review events. An
   approval does not update the check.
-- **Checks write for the agent app:** developer tokens leave it out. But then one app key mints
-  both the agent's tokens and the check that judges the agent.
+- **Separate review app:** its key also lives in the broker. An attacker who takes over the
+  broker gets both keys. The app protects only against a configuration that gives agent tokens Checks
+  write, and the allowlist covers that case. It costs a third app, key and installation.
 - **Trailer only:** the client adds it, so the driver can remove it or name a colleague.
 
 ## Consequences
@@ -68,5 +76,12 @@ The evaluation reads only current state, so redelivered or replayed events chang
   token in the window. Push times from the activity API close this gap too.
 - A broker outage blocks merges in opted-in repositories until the next event, or until someone
   posts a review or pushes again.
-- Order of rollout: create the app and the `agent-tokens` bucket, deploy the broker, then enable the check in
-  github-ops. A required check that nothing reports blocks every merge.
+- The allowlist applies now, before the check exists. Unlike ADR 13, a deployment can no longer
+  widen agent tokens beyond the list without a code review in this repository.
+- The check shows the agent app as its author. Its API calls count against the rate limit of the
+  agent app's installation, together with the agent tokens.
+- Every installation of the agent app must accept the new Checks write permission. Until then,
+  the broker cannot post the check in that installation's repositories.
+- Order of rollout: add Checks write and the webhook to the agent app, create the `agent-tokens`
+  bucket, deploy the broker, then enable the check in github-ops. A required check that nothing
+  reports blocks every merge.

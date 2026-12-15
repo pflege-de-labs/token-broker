@@ -108,7 +108,7 @@ The broker needs outbound access only to `api.github.com` and
 | `ACTIONS_OIDC_AUDIENCE` | default `token-broker` |
 | `ACTIONS_OIDC_ISSUER` | default `https://token.actions.githubusercontent.com` |
 | `ACTIONS_ALLOWED_REFS`, `ACTIONS_ALLOWED_WORKFLOWS` | optional allowlists, comma-separated globs |
-| `AGENT_PERMISSIONS` | agent token permissions as `name:level,...`. Default `contents:write,pull_requests:write,issues:write,metadata:read` |
+| `AGENT_PERMISSIONS` | agent token permissions as `name:level,...`. Default `contents:write,pull_requests:write,issues:write,metadata:read`. Only permissions on the allowlist in `main.go` (ADR 21) |
 | `AGENT_SCOPES` | opt-in scopes clients can request: `workflows` ([docs/scopes.md](docs/scopes.md)) |
 | `ACTIONS_SCOPE_WORKFLOWS` | `job_workflow_ref` globs of workflows that can request a scope. Empty allows none |
 | `LISTEN_ADDR`, `GITHUB_API_URL` | defaults `:8080`, `https://api.github.com` |
