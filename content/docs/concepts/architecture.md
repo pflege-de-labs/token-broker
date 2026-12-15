@@ -37,7 +37,8 @@ In both cases the broker then does three steps:
 
 1. It checks that the repository belongs to one of the configured organizations.
 2. It signs an app JWT with the private key and looks up the app's installation on the repository.
-   It refuses if the app is not installed there.
+   It refuses if the app is not installed there, or if the installation belongs to an account
+   outside the configured organizations.
 3. It mints an installation token for that one repository, with the configured permissions
    (default: contents, pull requests and issues write, metadata read).
 

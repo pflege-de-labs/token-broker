@@ -11,8 +11,9 @@ type suffixes. In the chart, `metrics.serviceMonitor.enabled` renders a `Service
 | --- | --- | --- | --- |
 | `broker.token.requests` | `broker_token_requests_total` | counter | |
 | `broker.token.duration` | `broker_token_duration_seconds` | histogram (`_bucket`, `_sum`, `_count`) | seconds |
+| `broker.webhook.requests` | `broker_webhook_requests_total` | counter | |
 
-Both metrics carry three attributes:
+The first two metrics carry three attributes:
 
 | Attribute | Values |
 | --- | --- |
@@ -23,6 +24,17 @@ Both metrics carry three attributes:
 `broker.token.requests` counts token requests by outcome. `broker.token.duration` records how long
 they took. Requests to `/token/actions` without a JWT-shaped bearer token count as
 `unauthenticated` via `actions` and record no duration.
+
+`broker.webhook.requests` counts webhook deliveries. It exists only with `GITHUB_WEBHOOK_SECRET`
+and has one attribute, `outcome`:
+
+| `outcome` | Meaning |
+| --- | --- |
+| `removed` | The broker deleted an installation outside `GITHUB_ORG` |
+| `ignored` | Other event, other action, or an allowed account |
+| `bad_request` | Body too large, unreadable or not an installation event |
+| `unauthenticated` | Missing or invalid signature |
+| `error` | Deleting the installation failed |
 
 The exporter also adds `otel_scope_*` labels and a `target_info` series. The broker serves the Go
 runtime and process metrics of the default Prometheus registry alongside.

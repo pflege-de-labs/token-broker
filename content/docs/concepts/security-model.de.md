@@ -37,6 +37,21 @@ Schreibrechte anheben. Code aus Agent-Branches läuft ohne Privilegien, bis ein 
 Das schützt ein Repository. Der Broker erzwingt die
 [Voraussetzungen](../../guides/scopes/#before-enabling-workflows-on-a-repository) nicht.
 
+## Installationen außerhalb deiner Organisationen {#installations-outside-your-organizations}
+
+Die Agent-App ist öffentlich, also kann jedes GitHub-Konto sie installieren. GitHub bietet keine
+Möglichkeit, eine Installation abzulehnen. Der Broker begrenzt den Schaden auf zwei Wegen:
+
+* Er prüft das Konto der Installation gegen `GITHUB_ORG`, bevor er ein Token ausstellt. Für jedes
+  andere Konto verweigert er das Token. Er prüft das Konto, aus dem das Token kommt, nicht nur den
+  Besitzer aus der Anfrage.
+* Mit einem Webhook-Secret löscht er Installationen auf Konten außerhalb von `GITHUB_ORG`. Er
+  reagiert nur auf neue Installationen (Ereignis `installation`, Aktion `created`). Verpasst er
+  das Ereignis, bleibt die Installation bestehen, bekommt aber keine Token. Ein Löschen lässt sich nicht rückgängig machen. Trage eine Organisation in
+  `GITHUB_ORG` ein, bevor sie die App installiert.
+
+Siehe [ADR 24](https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md).
+
 ## Menschen bleiben beteiligt {#humans-stay-in-the-loop}
 
 Die Agent-App kann Pull Requests freigeben, und mit Schreibrechten auf Inhalte zählen ihre
@@ -78,9 +93,10 @@ nicht aufheben. Aber dein weitergeleiteter SSH-Agent kann noch signieren. Für v
 
 Die Client-ID des Device Flows ist öffentlich. Ein erreichbarer Broker lädt daher zu Phishing ein.
 Halte `/token` intern. Nur `/token/actions` ist für die öffentliche Erreichbarkeit gebaut. Es
-akzeptiert Actions-OIDC-Tokens und sonst nichts. GitHub ruft den Broker nie auf. Der Broker braucht
-ausgehenden Zugriff nur auf `api.github.com` und `token.actions.githubusercontent.com`. Betreibe
-den Broker hinter TLS.
+akzeptiert Actions-OIDC-Tokens und sonst nichts. Die optionale Route `POST /webhook` ist die einzige
+weitere Route, die GitHub aufruft. Sie existiert nur mit einem Webhook-Secret und weist jede Anfrage
+ohne gültige Signatur ab. Der Broker braucht ausgehenden Zugriff nur auf `api.github.com` und
+`token.actions.githubusercontent.com`. Betreibe den Broker hinter TLS.
 
 Grenzen: Lokales git erzeugt unsignierte Commits. Nutze auf Branches, die Signaturen verlangen,
 [`agent-commit`](../../guides/signed-commits/) oder Squash-Merge.
