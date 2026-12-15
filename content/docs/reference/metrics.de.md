@@ -32,7 +32,7 @@ lange sie dauerten. Anfragen an `/token/actions` ohne ein Bearer-Token in JWT-Fo
 | `outcome` | Bedeutung |
 | --- | --- |
 | `removed` | Der Broker hat eine Installation außerhalb von `GITHUB_ORG` gelöscht |
-| `ignored` | Anderes Ereignis, Aktion `deleted` oder erlaubtes Konto |
+| `ignored` | Anderes Ereignis, andere Aktion oder erlaubtes Konto |
 | `bad_request` | Body zu groß, nicht lesbar oder kein Installationsereignis |
 | `unauthenticated` | Signatur fehlt oder ist ungültig |
 | `error` | Löschen der Installation fehlgeschlagen |

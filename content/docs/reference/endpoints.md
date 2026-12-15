@@ -66,19 +66,18 @@ this path.
 GitHub sends the webhook of the agent app here. The route exists only if `GITHUB_WEBHOOK_SECRET`
 is set. Forward it on the public route next to `/token/actions`.
 
-The broker reads at most 1 MB and checks the `X-Hub-Signature-256` header. It acts on the events
-`installation` and `installation_repositories`. If the account of the installation is not in
-`GITHUB_ORG`, the broker deletes the installation. It does so for every action except `deleted`.
-A delete cannot be undone.
+The broker reads at most 1 MB and checks the `X-Hub-Signature-256` header. It acts only on the
+event `installation` with action `created`. If the account of the installation is not in
+`GITHUB_ORG`, the broker deletes the installation. A delete cannot be undone.
 
 | Status | Cause |
 | --- | --- |
-| 204 | Removed, or nothing to do: other event, `deleted` action, or an allowed account |
+| 204 | Removed, or nothing to do: other event, other action, or an allowed account |
 | 400 | The event has no installation |
 | 401 | Missing or invalid signature |
 | 413 | Body larger than 1 MB or unreadable |
 | 500 | Signing the app JWT failed |
-| 502 | Deleting the installation failed. GitHub can redeliver. A 404 from GitHub counts as success |
+| 502 | Deleting the installation failed. GitHub does not redeliver by itself. Redeliver it from the app's **Advanced** settings. A 404 from GitHub counts as success |
 
 ## `GET /login-app`
 

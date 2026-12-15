@@ -40,7 +40,7 @@ Developer settings → GitHub Apps**.
     [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
   * Administration, Secrets and Environments, so the app cannot manage repositories or secrets.
 * **Organization** and **Account permissions:** all **No access**. **Subscribe to events:** none. GitHub sends the
-  `installation` and `installation_repositories` events to every app with an active webhook.
+  `installation` event to every app with an active webhook.
 * **Private keys:** generate one key. Put it only into the broker Secret as `private-key.pem`.
   Never put it into a repository secret or onto a laptop. Delete the downloaded file afterwards.
 * **Install App** on **Only select repositories**: the repositories that you allow agents to work on.

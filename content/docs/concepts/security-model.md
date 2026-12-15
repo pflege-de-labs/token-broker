@@ -39,11 +39,11 @@ The agent app is public, so any GitHub account can install it. GitHub offers no 
 installation. The broker limits the damage in two ways:
 
 * It checks the account of the installation against `GITHUB_ORG` before it mints a token. It
-  refuses a token for any other account. This check also covers a repository that GitHub moved to
-  a new owner.
+  refuses a token for any other account. It checks the account that the token comes from, not
+  only the owner that the request names.
 * With a webhook secret, it deletes installations on accounts outside `GITHUB_ORG`. It acts on
-  every `installation` and `installation_repositories` event except `deleted`, so a missed event
-  gets another chance. A delete cannot be undone. Add an organization to `GITHUB_ORG` before it
+  new installations only (event `installation`, action `created`). If the broker misses the
+  event, the installation stays, but it gets no tokens. A delete cannot be undone. Add an organization to `GITHUB_ORG` before it
   installs the app.
 
 See [ADR 24](https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md).

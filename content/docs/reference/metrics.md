@@ -31,7 +31,7 @@ and has one attribute, `outcome`:
 | `outcome` | Meaning |
 | --- | --- |
 | `removed` | The broker deleted an installation outside `GITHUB_ORG` |
-| `ignored` | Other event, `deleted` action, or an allowed account |
+| `ignored` | Other event, other action, or an allowed account |
 | `bad_request` | Body too large, unreadable or not an installation event |
 | `unauthenticated` | Missing or invalid signature |
 | `error` | Deleting the installation failed |

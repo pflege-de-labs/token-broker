@@ -43,8 +43,8 @@ Der Broker braucht zwei GitHub-Apps im Besitz der Organisation. Die Einstellunge
   * Administration, Secrets und Environments, damit die App weder Repositories noch Secrets
     verwalten kann.
 * **Organization** und **Account permissions:** überall **No access**. **Subscribe to events:**
-  keine. GitHub sendet die Ereignisse `installation` und `installation_repositories` an jede App
-  mit aktivem Webhook.
+  keine. GitHub sendet das Ereignis `installation` an jede App mit aktivem
+  Webhook.
 * **Private keys:** Erzeuge einen Schlüssel. Lege ihn nur als `private-key.pem` ins Broker-Secret.
   Lege ihn nie in ein Repository-Secret und nie auf einen Laptop. Lösche danach die heruntergeladene
   Datei.

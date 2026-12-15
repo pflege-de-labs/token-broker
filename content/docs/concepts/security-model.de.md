@@ -43,12 +43,11 @@ Die Agent-App ist öffentlich, also kann jedes GitHub-Konto sie installieren. Gi
 Möglichkeit, eine Installation abzulehnen. Der Broker begrenzt den Schaden auf zwei Wegen:
 
 * Er prüft das Konto der Installation gegen `GITHUB_ORG`, bevor er ein Token ausstellt. Für jedes
-  andere Konto verweigert er das Token. Die Prüfung gilt auch für ein Repository, das GitHub an
-  einen neuen Besitzer verschoben hat.
+  andere Konto verweigert er das Token. Er prüft das Konto, aus dem das Token kommt, nicht nur den
+  Besitzer aus der Anfrage.
 * Mit einem Webhook-Secret löscht er Installationen auf Konten außerhalb von `GITHUB_ORG`. Er
-  reagiert auf jedes Ereignis `installation` und `installation_repositories` außer `deleted`.
-  Verpasst er ein Ereignis, bekommt die Installation beim nächsten Ereignis eine weitere Chance zur
-  Entfernung. Ein Löschen lässt sich nicht rückgängig machen. Trage eine Organisation in
+  reagiert nur auf neue Installationen (Ereignis `installation`, Aktion `created`). Verpasst er
+  das Ereignis, bleibt die Installation bestehen, bekommt aber keine Token. Ein Löschen lässt sich nicht rückgängig machen. Trage eine Organisation in
   `GITHUB_ORG` ein, bevor sie die App installiert.
 
 Siehe [ADR 24](https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md).

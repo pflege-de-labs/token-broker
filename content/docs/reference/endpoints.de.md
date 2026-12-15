@@ -68,19 +68,18 @@ GitHub sendet den Webhook der Agent-App hierher. Die Route existiert nur, wenn
 `GITHUB_WEBHOOK_SECRET` gesetzt ist. Leite sie auf der öffentlichen Route neben `/token/actions`
 weiter.
 
-Der Broker liest höchstens 1 MB und prüft den Header `X-Hub-Signature-256`. Er wertet die
-Ereignisse `installation` und `installation_repositories` aus. Gehört das Konto der Installation
-nicht zu `GITHUB_ORG`, löscht der Broker die Installation. Das gilt für jede Aktion außer
-`deleted`. Ein Löschen lässt sich nicht rückgängig machen.
+Der Broker liest höchstens 1 MB und prüft den Header `X-Hub-Signature-256`. Er wertet nur
+das Ereignis `installation` mit der Aktion `created` aus. Gehört das Konto der Installation nicht
+zu `GITHUB_ORG`, löscht der Broker die Installation. Ein Löschen lässt sich nicht rückgängig machen.
 
 | Status | Ursache |
 | --- | --- |
-| 204 | Entfernt, oder nichts zu tun: anderes Ereignis, Aktion `deleted` oder erlaubtes Konto |
+| 204 | Entfernt, oder nichts zu tun: anderes Ereignis, andere Aktion oder erlaubtes Konto |
 | 400 | Das Ereignis enthält keine Installation |
 | 401 | Signatur fehlt oder ist ungültig |
 | 413 | Body größer als 1 MB oder nicht lesbar |
 | 500 | Signieren des App-JWT fehlgeschlagen |
-| 502 | Löschen der Installation fehlgeschlagen. GitHub kann die Zustellung wiederholen. Ein 404 von GitHub gilt als Erfolg |
+| 502 | Löschen der Installation fehlgeschlagen. GitHub wiederholt die Zustellung nicht von selbst. Stelle sie in den **Advanced**-Einstellungen der App erneut zu. Ein 404 von GitHub gilt als Erfolg |
 
 ## `GET /login-app` {#get-login-app}
 
