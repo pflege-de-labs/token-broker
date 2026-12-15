@@ -1,0 +1,12 @@
+# Token records in a NATS key-value bucket (ADR 22).
+config:
+  appId: "123456"
+  org: acme
+  loginClientId: Iv23ci-login-client
+  nats:
+    url: nats://nats.nats.svc:4222
+    bucket: agent-tokens
+secret:
+  privateKey: ci-not-a-real-key
+  loginClientSecret: ci-login-secret
+  natsPassword: ci-nats-password

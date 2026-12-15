@@ -98,8 +98,9 @@ The container image is `ghcr.io/pflege-de-labs/token-broker`. The Helm chart is
 deployment-specific defaults. The pflege-de deployment lives in
 [cc-gitops `apps/token-broker/`](https://github.com/pflege-de/cc-gitops/tree/main/apps/token-broker).
 
-The broker needs outbound access only to `api.github.com` and
-`token.actions.githubusercontent.com`. If the webhook is on, GitHub also calls it. Run it behind
+The broker needs outbound access only to `api.github.com`,
+`token.actions.githubusercontent.com` and, with token records, NATS. If the webhook is on, GitHub
+also calls it. Run it behind
 TLS.
 
 | Variable | |
@@ -112,6 +113,8 @@ TLS.
 | `ACTIONS_ALLOWED_REFS`, `ACTIONS_ALLOWED_WORKFLOWS` | optional allowlists, comma-separated globs |
 | `AGENT_PERMISSIONS` | agent token permissions as `name:level,...`. Default `contents:write,pull_requests:write,issues:write,metadata:read`. Only permissions on the allowlist in `main.go` (ADR 21) |
 | `GITHUB_WEBHOOK_SECRET` | webhook secret of the agent app. Empty disables `/webhook` |
+| `NATS_URL`, `NATS_USER`, `NATS_PASSWORD` | records every issued token in a NATS key-value bucket (ADR 22). Empty `NATS_URL` issues tokens unrecorded |
+| `NATS_BUCKET` | default `agent-tokens`. The bucket must exist |
 | `LISTEN_ADDR`, `GITHUB_API_URL` | defaults `:8080`, `https://api.github.com` |
 
 Endpoints besides `/token` and `/token/actions`: `/login-app` (`{"client_id": ...}` for the
