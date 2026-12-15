@@ -81,20 +81,12 @@ func newTestBrokerWith(t *testing.T, edit func(*config)) (*broker, *map[string]a
 				AccessToken string `json:"access_token"`
 			}
 			_ = json.NewDecoder(r.Body).Decode(&in)
-			users := map[string]string{"ghu_dev": "dev", "ghu_reader": "reader", "ghu_fresh": "dev", "ghu_noexp": "dev"}
+			users := map[string]string{"ghu_dev": "dev", "ghu_reader": "reader"}
 			if id != "login-client" || secret != "s3cret" || users[in.AccessToken] == "" {
 				w.WriteHeader(http.StatusNotFound)
 				return
 			}
-			// ghu_dev was issued two hours ago (8h lifetime), the others a minute ago; ghu_noexp never expires.
-			var expires any = time.Now().Add(8*time.Hour - time.Minute).UTC().Format(time.RFC3339)
-			switch in.AccessToken {
-			case "ghu_dev":
-				expires = time.Now().Add(6 * time.Hour).UTC().Format(time.RFC3339)
-			case "ghu_noexp":
-				expires = nil
-			}
-			_ = json.NewEncoder(w).Encode(map[string]any{"user": map[string]any{"login": users[in.AccessToken], "id": 1001}, "expires_at": expires})
+			_ = json.NewEncoder(w).Encode(map[string]any{"user": map[string]any{"login": users[in.AccessToken], "id": 1001}})
 		case r.URL.Path == "/repos/acme/app/installation" && strings.HasPrefix(auth, "Bearer "):
 			_, _ = w.Write([]byte(`{"id":42}`))
 		case r.URL.Path == "/app/installations/42/access_tokens" && r.Method == http.MethodPost:
@@ -327,94 +319,55 @@ func TestConfiguredPermissions(t *testing.T) {
 	}
 }
 
-func TestScopes(t *testing.T) {
-	const wf = "acme/app/.github/workflows/agent.yml@refs/heads/main"
-	actions := func(jobWorkflowRef string) string {
-		return actionsTokenWith(t, map[string]any{"job_workflow_ref": jobWorkflowRef})
-	}
+func TestScopeRefused(t *testing.T) {
+	actions := actionsTokenWith(t, map[string]any{"job_workflow_ref": "acme/app/.github/workflows/agent.yml@refs/heads/main"})
 	tests := []struct {
-		name, bearer, scope string
-		enabled, workflows  []string // AGENT_SCOPES, ACTIONS_SCOPE_WORKFLOWS
-		want                int
-		grants, absent      string // permission granted at write level, permission not granted
+		name, bearer, body string
+		want               int
 	}{
-		{"no scope is default", "ghu_dev", "", []string{"workflows"}, nil, http.StatusOK, "contents", "workflows"},
-		{"explicit default", "ghu_dev", "default", nil, nil, http.StatusOK, "contents", "actions"},
-		{"workflows with fresh login", "ghu_fresh", "workflows", []string{"workflows"}, nil, http.StatusOK, "workflows", "actions"},
-		{"workflows with old login", "ghu_dev", "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
-		{"workflows with non-expiring login", "ghu_noexp", "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
-		{"workflows without push access", "ghu_reader", "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
-		{"scope not enabled", "ghu_fresh", "workflows", nil, nil, http.StatusBadRequest, "", ""},
-		{"actions scope removed", "ghu_fresh", "actions", []string{"workflows"}, nil, http.StatusBadRequest, "", ""},
-		{"unknown scope", "ghu_fresh", "admin", []string{"workflows"}, nil, http.StatusBadRequest, "", ""},
-		{"actions default scope", actions(wf), "", []string{"workflows"}, nil, http.StatusOK, "contents", "workflows"},
-		{"actions scope without allowlist", actions(wf), "workflows", []string{"workflows"}, nil, http.StatusForbidden, "", ""},
-		{"actions scope allowed workflow", actions(wf), "workflows", []string{"workflows"}, []string{"acme/app/.github/workflows/agent.yml@refs/heads/main"}, http.StatusOK, "workflows", "actions"},
-		{"actions scope other workflow", actions("acme/app/.github/workflows/x.yml@refs/heads/feat"), "workflows", []string{"workflows"}, []string{wf}, http.StatusForbidden, "", ""},
+		{"no scope", "ghu_dev", `{"repo":"acme/app"}`, http.StatusOK},
+		{"explicit default", "ghu_dev", `{"repo":"acme/app","scope":"default"}`, http.StatusOK},
+		{"workflows scope", "ghu_dev", `{"repo":"acme/app","scope":"workflows"}`, http.StatusBadRequest},
+		{"workflows scope via Actions", actions, `{"repo":"acme/app","scope":"workflows"}`, http.StatusBadRequest},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			b, minted := newTestBrokerWith(t, func(c *config) { c.scopes, c.scopeWorkflows = tt.enabled, tt.workflows })
-			body := `{"repo":"acme/app"}`
-			if tt.scope != "" {
-				body = `{"repo":"acme/app","scope":"` + tt.scope + `"}`
-			}
-			req := httptest.NewRequest(http.MethodPost, "/token", strings.NewReader(body))
+			b, minted := newTestBrokerWith(t, func(*config) {})
+			req := httptest.NewRequest(http.MethodPost, "/token", strings.NewReader(tt.body))
 			req.Header.Set("Authorization", "Bearer "+tt.bearer)
 			rec := httptest.NewRecorder()
 			b.handleToken(rec, req)
 			if rec.Code != tt.want {
 				t.Fatalf("status = %d, want %d: %s", rec.Code, tt.want, rec.Body)
 			}
-			if tt.want != http.StatusOK {
-				if *minted != nil {
-					t.Errorf("agent token minted on denied request")
-				}
-				return
+			if perms, _ := (*minted)["permissions"].(map[string]any); tt.want == http.StatusOK && perms["workflows"] != nil {
+				t.Errorf("permissions = %v, want no workflows", perms)
 			}
-			perms, _ := (*minted)["permissions"].(map[string]any)
-			if perms[tt.grants] != "write" || perms[tt.absent] != nil || perms["contents"] != "write" {
-				t.Errorf("permissions = %v, want %s:write without %s", perms, tt.grants, tt.absent)
+			if tt.want != http.StatusOK && *minted != nil {
+				t.Errorf("agent token minted on denied request")
 			}
 		})
 	}
 }
 
-func TestStaleLoginHint(t *testing.T) {
-	b, _ := newTestBrokerWith(t, func(c *config) { c.scopes = []string{"workflows"} })
-	req := httptest.NewRequest(http.MethodPost, "/token", strings.NewReader(`{"repo":"acme/app","scope":"workflows"}`))
-	req.Header.Set("Authorization", "Bearer ghu_dev")
-	rec := httptest.NewRecorder()
-	b.handleToken(rec, req)
-	if !strings.Contains(rec.Body.String(), "agent-token --login") {
-		t.Errorf("denial does not tell the user to log in again: %s", rec.Body)
-	}
-}
-
-func TestScopeConfig(t *testing.T) {
+func TestPermissionConfig(t *testing.T) {
 	tests := []struct {
-		name    string
-		perms   map[string]string
-		enabled []string
-		ok      bool
+		name  string
+		perms map[string]string
+		ok    bool
 	}{
-		{"defaults with workflows", nil, []string{"workflows"}, true},
-		{"unknown scope", nil, []string{"admin"}, false},
-		{"actions scope removed", nil, []string{"actions"}, false},
-		{"actions:write in default, workflows enabled", map[string]string{"contents": "write", "actions": "write"}, []string{"workflows"}, false},
-		{"actions:write in default, no scopes", map[string]string{"contents": "write", "actions": "write"}, nil, false},
-		{"actions:read in default, workflows enabled", map[string]string{"contents": "write", "actions": "read"}, []string{"workflows"}, true},
-		{"workflows and actions:write in default", map[string]string{"workflows": "write", "actions": "write"}, nil, false},
-		{"read-only CI set", map[string]string{"contents": "write", "pull_requests": "write", "issues": "write", "metadata": "read", "actions": "read", "checks": "read", "statuses": "read"}, []string{"workflows"}, true},
-		{"checks:write", map[string]string{"contents": "write", "checks": "write"}, nil, false},
-		{"statuses:write", map[string]string{"contents": "write", "statuses": "write"}, nil, false},
-		{"metadata:write", map[string]string{"metadata": "write"}, nil, false},
-		{"permission not on the list", map[string]string{"contents": "write", "administration": "read"}, nil, false},
+		{"defaults", nil, true},
+		{"read-only CI set", map[string]string{"contents": "write", "pull_requests": "write", "issues": "write", "metadata": "read", "actions": "read", "checks": "read", "statuses": "read"}, true},
+		{"actions:write", map[string]string{"contents": "write", "actions": "write"}, false},
+		{"workflows:write", map[string]string{"contents": "write", "workflows": "write"}, false},
+		{"checks:write", map[string]string{"contents": "write", "checks": "write"}, false},
+		{"statuses:write", map[string]string{"contents": "write", "statuses": "write"}, false},
+		{"metadata:write", map[string]string{"metadata": "write"}, false},
+		{"permission not on the list", map[string]string{"contents": "write", "administration": "read"}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg := config{permissions: tt.perms, scopes: tt.enabled}
-			if _, err := newBroker(cfg, nil, noop.NewMeterProvider().Meter("")); (err == nil) != tt.ok {
+			if _, err := newBroker(config{permissions: tt.perms}, nil, noop.NewMeterProvider().Meter("")); (err == nil) != tt.ok {
 				t.Errorf("newBroker error = %v, want ok %v", err, tt.ok)
 			}
 		})

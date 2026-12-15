@@ -1,6 +1,6 @@
 # 19. Agents run workflows by dispatch, not with an actions scope
 
-- Status: accepted, amended by ADR 21 (no actions: write, allowlist replaces the "never both" check)
+- Status: accepted, amended by ADR 21 (no actions: write, allowlist replaces the "never both" check) and ADR 23 (no workflows scope)
 - Date: 2026-12-01
 - Amends: ADR 16
 
@@ -29,7 +29,7 @@ repo the developer can push to.
 - **Run by dispatch.** Agents start workflows with `repository_dispatch`, which every agent token
   can send (`contents: write`). It runs the workflow from the default branch, so only reviewed code
   runs. A repository that wants a human to approve each run puts the job in an environment with
-  required reviewers. To re-run CI, the agent pushes a commit. See [docs/scopes.md](../scopes.md).
+  required reviewers. To re-run CI, the agent pushes a commit. See [docs/workflows.md](../workflows.md).
 - **Workflow edits stay human by default.** The `workflows` scope remains for deployments that meet
   the repository prerequisites. The recommended path is still that the agent leaves workflow
   changes uncommitted and a human commits them. The plugin's session text says so and no longer

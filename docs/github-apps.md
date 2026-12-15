@@ -6,7 +6,7 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 | | Agent app (`pflege-de-agent`) | Login app (`pflege-de-agent-login`) |
 |---|---|---|
 | Purpose | Identity agents commit, push and open PRs as | Proves who a developer is (device flow) |
-| Repository permissions | Contents RW, Pull requests RW, Issues RW, Metadata R. Workflows RW only for the [`workflows` scope](scopes.md) | none |
+| Repository permissions | Contents RW, Pull requests RW, Issues RW, Metadata R. No Workflows | none |
 | Organization / account permissions | none | none |
 | Device flow | off | on |
 | Installed | on selected repos | not needed |
@@ -21,8 +21,7 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
   during installation* off, **Enable Device Flow off**. If enabled, user tokens of this app act as
   the developer with write access.
 - [ ] *Repository permissions:* Contents **Read and write**, Pull requests **Read and write**, Issues **Read and write**, Metadata **Read-only**. Everything else **No access**, in particular:
-  - Workflows: only if the deployment enables the `workflows` [scope](scopes.md), and only after
-    the repository prerequisites listed there. Default tokens never get it.
+  - Workflows: **No access**. Agents never edit workflows (ADR 23, [workflows](workflows.md)).
   - Actions, Checks, Commit statuses: at most **Read-only**, for CI runs, logs and check results
     on private repos (add them to `agentPermissions` too). Write access lets the agent report a
     required check as green. Agents start workflows with `repository_dispatch` (ADR 19).
@@ -41,9 +40,8 @@ The broker needs two org-owned GitHub Apps in `pflege-de`. Settings live under
 
 The broker requests only the four permissions above per token, so granting more to the app
 widens nothing for agents. `AGENT_PERMISSIONS` (chart: `config.agentPermissions`) changes that set
-(ADR 13), but only within a hard-coded allowlist: Checks and Statuses stay read-only (ADR 21).
-`AGENT_SCOPES` (chart: `config.scopes`) adds Workflows for tokens that ask for it
-(ADR 16, ADR 19). Every installation must accept each requested permission, or GitHub refuses the
+(ADR 13), but only within a hard-coded allowlist: Actions, Checks and Statuses stay read-only, and
+Workflows is not on it (ADR 21, ADR 23). Every installation must accept each requested permission, or GitHub refuses the
 token. Keep the app minimal, because the private key alone can mint tokens with everything the app
 has.
 

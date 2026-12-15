@@ -61,10 +61,3 @@ config:
 
 A request must match one pattern of each configured list. Empty lists apply no restriction.
 Pull request runs carry `ref: refs/pull/<n>/merge`, so `allowedRefs` without `refs/pull/*` blocks agents on PRs.
-
-## Scopes
-
-A workflow gets the `workflows` [scope](scopes.md) only if three conditions hold: the request
-body has `"scope":"workflows"`, the deployment enables the scope, and the `job_workflow_ref` of the
-workflow matches `config.actionsOidc.scopeWorkflows`. That list is empty by default, so no workflow
-gets the scope.

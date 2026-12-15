@@ -8,8 +8,8 @@ and need a human review. Developer credentials never reach the agent.
 ## Features
 
 - Tokens are narrow: one repository, one hour, contents, pull request and issue access only.
-- An opt-in `workflows` scope lets agents edit workflows after a fresh login. Agents start
-  workflows only through `repository_dispatch` ([docs/scopes.md](docs/scopes.md)).
+- Agents never edit workflows. They start reviewed workflows only through `repository_dispatch`
+  ([docs/workflows.md](docs/workflows.md)).
 - Developers log in with the device flow and a permission-less login app. A developer gets a
   token only for repos with write access.
 - GitHub Actions workflows authenticate with OIDC through `POST /token/actions`. This route is
@@ -109,8 +109,6 @@ The broker needs outbound access only to `api.github.com` and
 | `ACTIONS_OIDC_ISSUER` | default `https://token.actions.githubusercontent.com` |
 | `ACTIONS_ALLOWED_REFS`, `ACTIONS_ALLOWED_WORKFLOWS` | optional allowlists, comma-separated globs |
 | `AGENT_PERMISSIONS` | agent token permissions as `name:level,...`. Default `contents:write,pull_requests:write,issues:write,metadata:read`. Only permissions on the allowlist in `main.go` (ADR 21) |
-| `AGENT_SCOPES` | opt-in scopes clients can request: `workflows` ([docs/scopes.md](docs/scopes.md)) |
-| `ACTIONS_SCOPE_WORKFLOWS` | `job_workflow_ref` globs of workflows that can request a scope. Empty allows none |
 | `LISTEN_ADDR`, `GITHUB_API_URL` | defaults `:8080`, `https://api.github.com` |
 
 Endpoints besides `/token` and `/token/actions`: `/login-app` (`{"client_id": ...}` for the

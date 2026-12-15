@@ -23,8 +23,8 @@ The broker runs the check and posts it as the agent app. No other app is needed:
   `integration_id`. The broker has a hard-coded allowlist of the permissions an agent token can
   get, each with its highest level. `AGENT_PERMISSIONS` and scopes can only choose from that list.
   If the configuration asks for more, the broker refuses to start. The list: contents,
-  pull_requests, issues and workflows up to write. metadata, actions, checks and statuses up to
-  read. A new permission needs a code change in this repository.
+  pull_requests and issues up to write. metadata, actions, checks and statuses up to read.
+  Workflows is not on it (ADR 23). A new permission needs a code change in this repository.
 - github-ops sets the topic `agent-co-author-check` where `agent.co_author_check` is true. The
   broker evaluates PRs only in repositories with that topic. github-ops also requires the check
   `agent-co-author` in the `agent-review` ruleset, with the agent app's ID as `integration_id`.
