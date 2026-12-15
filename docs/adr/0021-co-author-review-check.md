@@ -38,7 +38,9 @@ and posts the check run on the head commit:
    - every login that received a token for this repository (by `repo_id`) that was valid at some
      point in the window.
 4. If the PR has commits by the agent app but no token record in the window, fail.
-5. If at least one user approved the head commit as their latest review, is not excluded, is not
+5. If the window starts before the bucket was created (ADR 22), fail. Records from that time can
+   be missing, so step 3 can miss a driver.
+6. If at least one user approved the head commit as their latest review, is not excluded, is not
    a bot, and has write access, pass. Otherwise fail.
 
 The evaluation reads only current state, so redelivered or replayed events change nothing.

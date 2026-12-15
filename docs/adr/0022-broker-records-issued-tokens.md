@@ -27,8 +27,15 @@ blind spot for the check.
   only).
 - Query for ADR 21: list the keys under `<repo_id>.>` and keep those issued from one hour before
   the window start (the longest token life) until now.
-- The broker's NATS credentials allow only this bucket. All replicas write to the same bucket.
-  There is no leader.
+- The deployment creates the bucket, for example as a nack `KeyValue` resource. The broker binds
+  to it and never creates, changes, purges or deletes it.
+- The broker connects as a static NATS user with a password from a secret, in an account of its
+  own. The user can only put, get and list keys of this bucket. The broker does not log in through
+  an identity provider: an outage of that provider also stops token issuance.
+- All broker replicas write to the same bucket. There is no leader.
+- The bucket has no backup. The 3 replicas cover the loss of one node. If the whole bucket is
+  lost, the deployment creates it again, empty. The co-author check then fails for every PR whose
+  window starts before the new bucket's creation time (ADR 21, step 5).
 - Without NATS configuration, the broker issues tokens as before, and the co-author check reports
   failure.
 
@@ -45,8 +52,11 @@ blind spot for the check.
 
 - A NATS outage stops token issuance. This is deliberate: the alternative is unrecorded tokens.
 - Audit questions need the `nats` CLI or an export, because there is no SQL.
-- The deployment must back up the bucket, or accept that a lost bucket fails the check for PRs
-  opened before the loss.
+- A lost bucket blocks every PR whose window started before the loss. A person must then decide
+  how each of these PRs gets merged. To avoid this, a backup must hold every record up to the
+  loss. A backup also keeps personal data beyond `max_age`.
+- The broker log keeps a copy of every issued token, as before. It is an audit trail only: the
+  check never reads it (see Alternatives).
 - Logins and user IDs are personal data. The retention period must be documented for data
   protection.
 - The bucket is also an audit trail of who used the agent on which repository.
