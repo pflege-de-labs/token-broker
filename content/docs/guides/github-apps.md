@@ -18,8 +18,15 @@ Developer settings → GitHub Apps**.
 ## Agent app
 
 * The owner is the organization, not a personal account. **Where can this app be installed:**
-  only on this account.
-* **Webhook:** active unchecked. The broker receives no events.
+  any account, so the other organizations in `GITHUB_ORG` can install it. The broker refuses
+  tokens for accounts outside `GITHUB_ORG`. With the webhook on, it also removes their
+  installations.
+* **Webhook:** active, with the URL of the public webhook route
+  (`https://<public host><actionsRoute.webhookPath>`) and a random **Webhook secret**, for example
+  from `openssl rand -hex 32`. Put the secret into the broker Secret as `webhook-secret`. Deploy
+  the broker with `webhook.enabled: true` first, because GitHub shows failed deliveries until the
+  route exists. Without a webhook, uncheck **Active**. Foreign installations then stay, but get no
+  tokens.
 * **Identifying and authorizing users:** no callback URL, **Request user authorization (OAuth)
   during installation** off, **Enable Device Flow** off. Keep them off, because a user
   token of this app acts as the developer.
@@ -32,10 +39,14 @@ Developer settings → GitHub Apps**.
     access lets the agent report a required check as green. Agents start workflows with
     [`repository_dispatch`](../scopes/#running-workflows-by-dispatch).
   * Administration, Secrets and Environments, so the app cannot manage repositories or secrets.
-* **Organization** and **Account permissions:** all **No access**. **Subscribe to events:** none.
+* **Organization** and **Account permissions:** all **No access**. **Subscribe to events:** none. GitHub sends the
+  `installation` and `installation_repositories` events to every app with an active webhook.
 * **Private keys:** generate one key. Put it only into the broker Secret as `private-key.pem`.
   Never put it into a repository secret or onto a laptop. Delete the downloaded file afterwards.
 * **Install App** on **Only select repositories**: the repositories that you allow agents to work on.
+  Add another organization to `GITHUB_ORG` (chart: `config.org`) and deploy the broker before that
+  organization installs the app. Otherwise the broker removes the installation. A removal cannot be
+  undone. An organization owner must install the app again and select the repositories again.
 * The app is not a bypass actor in any ruleset.
 * Note the **App ID** (`config.appId`).
 
@@ -66,7 +77,8 @@ the app minimal. The private key alone can issue tokens with everything the app 
 ```sh
 kubectl create secret generic token-broker-credentials \
   --from-file=private-key.pem=<agent-app>.private-key.pem \
-  --from-literal=login-client-secret="$LOGIN_CLIENT_SECRET"
+  --from-literal=login-client-secret="$LOGIN_CLIENT_SECRET" \
+  --from-literal=webhook-secret="$WEBHOOK_SECRET"
 ```
 
 ```yaml
@@ -75,6 +87,11 @@ config:
   appId: "<agent app ID>"
   org: my-org
   loginClientId: "<login app client ID>"
+webhook:
+  enabled: true # needs webhook-secret in the Secret
+actionsRoute:
+  enabled: true
+  webhookPath: /webhook
 ```
 
 Use an external secret manager instead of creating the Secret by hand.

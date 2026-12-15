@@ -39,7 +39,8 @@ In beiden Fällen geht der Broker dann so vor:
 
 1. Er prüft, dass das Repository zu einer der konfigurierten Organisationen gehört.
 2. Er signiert ein App-JWT mit dem privaten Schlüssel und sucht die Installation der App auf dem
-   Repository. Ist die App dort nicht installiert, lehnt er ab.
+   Repository. Ist die App dort nicht installiert oder gehört die Installation zu einem Konto
+   außerhalb der konfigurierten Organisationen, lehnt er ab.
 3. Er stellt ein Installation-Token für genau dieses Repository aus, mit den konfigurierten
    Berechtigungen (Standard: Contents, Pull requests und Issues schreiben, Metadata lesen).
 

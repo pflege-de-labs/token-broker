@@ -10,7 +10,7 @@ Der Broker liest seine Konfiguration aus Umgebungsvariablen. Das Helm-Chart erze
 | --- | --- | --- | --- |
 | `GITHUB_APP_ID` | `config.appId` | | App-ID der Agent-App. Pflicht. |
 | `GITHUB_APP_PRIVATE_KEY_FILE` | Secret-Schlüssel `private-key.pem` | | Pfad zum privaten Schlüssel der Agent-App. Pflicht. |
-| `GITHUB_ORG` | `config.org` | | Kommagetrennte Organisationen. Nur deren Repositories bekommen Tokens. Pflicht. |
+| `GITHUB_ORG` | `config.org` | | Kommagetrennte Organisationen. Nur deren Repositories bekommen Tokens, und nur Installationen auf deren Konten. Pflicht. |
 | `LOGIN_APP_CLIENT_ID` | `config.loginClientId` | | Client-ID der Login-App. Pflicht. |
 | `LOGIN_APP_CLIENT_SECRET` | Secret-Schlüssel `login-client-secret` | | Client-Secret der Login-App. Pflicht. |
 | `ACTIONS_OIDC_AUDIENCE` | `config.actionsOidc.audience` | `token-broker` | Audience, die Workflows anfordern müssen. |
@@ -20,6 +20,7 @@ Der Broker liest seine Konfiguration aus Umgebungsvariablen. Das Helm-Chart erze
 | `AGENT_PERMISSIONS` | `config.agentPermissions` | `contents:write,pull_requests:write,issues:write,metadata:read` | Berechtigungen jedes Agent-Tokens als `name:level,...`. Das Level ist `read` oder `write`. |
 | `AGENT_SCOPES` | `config.scopes` | leer: keine | Kommagetrennte optionale Scopes, die Clients anfordern dürfen: `workflows`. Siehe [Scopes](../../guides/scopes/). |
 | `ACTIONS_SCOPE_WORKFLOWS` | `config.actionsOidc.scopeWorkflows` | leer: keine | Kommagetrennte Glob-Muster für den Claim `job_workflow_ref` von Workflows, die einen Scope anfordern dürfen. |
+| `GITHUB_WEBHOOK_SECRET` | Secret-Schlüssel `webhook-secret` (mit `webhook.enabled`) | leer: kein `/webhook` | Webhook-Secret der Agent-App. Ist es leer, bedient der Broker keine Route `/webhook`. |
 | `LISTEN_ADDR` | | `:8080` | Listen-Adresse. |
 | `GITHUB_API_URL` | `config.apiUrl` | `https://api.github.com` | Basis-URL der GitHub-API. |
 
@@ -33,5 +34,6 @@ den Broker beim Start. Der Broker startet auch nicht, wenn `workflows` aktiviert
 `AGENT_PERMISSIONS` `actions: write` enthält.
 
 Der Broker braucht ausgehenden Zugriff nur auf `api.github.com` und
-`token.actions.githubusercontent.com`. Er protokolliert jedes ausgestellte und abgelehnte Token als
+`token.actions.githubusercontent.com`. Mit einem Webhook-Secret ruft auch GitHub den Broker auf. Siehe
+[Endpunkte](../endpoints/#post-webhook). Er protokolliert jedes ausgestellte und abgelehnte Token als
 strukturierte Logzeile mit Aufrufer und Repository.

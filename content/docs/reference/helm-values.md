@@ -55,12 +55,18 @@ that permission to the app. The broker does not start if `workflows` is enabled 
 `job_workflow_ref` patterns of workflows that can request a scope. Empty means none. See
 [Scopes](../../guides/scopes/).
 
+## Webhook
+
+| Value | Default | Meaning |
+| --- | --- | --- |
+| `webhook.enabled` | `false` | Sets `GITHUB_WEBHOOK_SECRET` from the Secret key `webhook-secret`. The broker then serves `POST /webhook` and removes installations outside `config.org`. Needs `secret.webhookSecret` or the key in `existingSecret`. |
+
 ## Secret
 
 | Value | Default | Meaning |
 | --- | --- | --- |
-| `existingSecret` | empty | Name of a Secret with the keys `private-key.pem` and `login-client-secret`. When set, the chart renders no Secret and ignores `secret`. |
-| `secret.privateKey`, `secret.loginClientSecret` | empty | Rendered into a chart-managed Secret when `existingSecret` is empty. |
+| `existingSecret` | empty | Name of a Secret with the keys `private-key.pem` and `login-client-secret`, and `webhook-secret` with `webhook.enabled`. When set, the chart renders no Secret and ignores `secret`. |
+| `secret.privateKey`, `secret.loginClientSecret`, `secret.webhookSecret` | empty | `webhookSecret` is required with `webhook.enabled`. Rendered into a chart-managed Secret when `existingSecret` is empty. |
 
 ## Exposure
 
@@ -68,8 +74,9 @@ that permission to the app. The broker does not start if `workflows` is enabled 
 | --- | --- | --- |
 | `ingress.enabled` | `false` | Developer and runner access to `/token`. Keep it internal where possible. Also `className`, `annotations`, `hosts`, `tls`. |
 | `httpRoute.enabled` | `false` | The same via a Gateway API `HTTPRoute`. Also `annotations`, `parentRefs`, `hostnames`, `rules`. |
-| `actionsRoute.enabled` | `false` | Public route for GitHub-hosted runners: forwards only `POST <path>` to `/token/actions`. Needs `parentRefs` (an internet-facing Gateway). |
+| `actionsRoute.enabled` | `false` | Public route for GitHub-hosted runners: forwards only `POST <path>` to `/token/actions`. With `webhook.enabled` it also forwards `POST <webhookPath>` to `/webhook`. Needs `parentRefs` (an internet-facing Gateway). |
 | `actionsRoute.path` | `/token/actions` | Public path, rewritten to `/token/actions`. If the host is shared, set a prefix. |
+| `actionsRoute.webhookPath` | `/webhook` | Public webhook path, rewritten to `/webhook`. The webhook URL of the agent app points here. |
 | `actionsRoute.hostnames`, `.annotations`, `.labels` | empty | |
 
 ## Metrics

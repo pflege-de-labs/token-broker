@@ -33,6 +33,21 @@ branches runs without privileges until a human merges it. This protects a reposi
 does not enforce the
 [prerequisites](../../guides/scopes/#before-enabling-workflows-on-a-repository).
 
+## Installations outside your organizations
+
+The agent app is public, so any GitHub account can install it. GitHub offers no way to refuse an
+installation. The broker limits the damage in two ways:
+
+* It checks the account of the installation against `GITHUB_ORG` before it mints a token. It
+  refuses a token for any other account. This check also covers a repository that GitHub moved to
+  a new owner.
+* With a webhook secret, it deletes installations on accounts outside `GITHUB_ORG`. It acts on
+  every `installation` and `installation_repositories` event except `deleted`, so a missed event
+  gets another chance. A delete cannot be undone. Add an organization to `GITHUB_ORG` before it
+  installs the app.
+
+See [ADR 24](https://github.com/pflege-de-labs/token-broker/blob/main/docs/adr/0024-refuse-and-remove-foreign-installations.md).
+
 ## Humans stay in the loop
 
 The agent app can approve pull requests, and with contents write its approvals count toward
@@ -71,8 +86,10 @@ Skipping the permission prompts of Claude is reasonable only with the firewall a
 
 The device-flow client ID is public, so a reachable broker invites phishing. Keep `/token`
 internal. Only `/token/actions` is built for public exposure. It accepts Actions OIDC tokens and
-nothing else. GitHub never calls the broker. The broker needs outbound access to `api.github.com`
-and `token.actions.githubusercontent.com` only. Run the broker behind TLS.
+nothing else. The optional `POST /webhook` is the only other route that GitHub calls. It exists
+only with a webhook secret and rejects every request without a valid signature. The broker needs
+outbound access to `api.github.com` and `token.actions.githubusercontent.com` only. Run the broker
+behind TLS.
 
 Limits: local git makes unsigned commits. On branches that require signatures, use
 [`agent-commit`](../../guides/signed-commits/) or squash-merge.

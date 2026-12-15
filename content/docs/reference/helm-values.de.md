@@ -55,12 +55,18 @@ App diese Berechtigung erteilen. Der Broker startet nicht, wenn `workflows` akti
 Muster für `job_workflow_ref` von Workflows, die einen Scope anfordern können. Leer heißt keine.
 Siehe [Scopes](../../guides/scopes/).
 
+## Webhook {#webhook}
+
+| Value | Standard | Bedeutung |
+| --- | --- | --- |
+| `webhook.enabled` | `false` | Setzt `GITHUB_WEBHOOK_SECRET` aus dem Secret-Schlüssel `webhook-secret`. Der Broker bedient dann `POST /webhook` und entfernt Installationen außerhalb von `config.org`. Braucht `secret.webhookSecret` oder den Schlüssel in `existingSecret`. |
+
 ## Secret {#secret}
 
 | Value | Standard | Bedeutung |
 | --- | --- | --- |
-| `existingSecret` | leer | Name eines Secrets mit den Schlüsseln `private-key.pem` und `login-client-secret`. Ist es gesetzt, rendert das Chart kein Secret und ignoriert `secret`. |
-| `secret.privateKey`, `secret.loginClientSecret` | leer | Wird in ein vom Chart verwaltetes Secret gerendert, wenn `existingSecret` leer ist. |
+| `existingSecret` | leer | Name eines Secrets mit den Schlüsseln `private-key.pem` und `login-client-secret`, mit `webhook.enabled` auch `webhook-secret`. Ist es gesetzt, rendert das Chart kein Secret und ignoriert `secret`. |
+| `secret.privateKey`, `secret.loginClientSecret`, `secret.webhookSecret` | leer | `webhookSecret` ist mit `webhook.enabled` Pflicht. Wird in ein vom Chart verwaltetes Secret gerendert, wenn `existingSecret` leer ist. |
 
 ## Erreichbarkeit {#exposure}
 
@@ -68,8 +74,9 @@ Siehe [Scopes](../../guides/scopes/).
 | --- | --- | --- |
 | `ingress.enabled` | `false` | Zugriff von Entwicklern und Runnern auf `/token`. Halte ihn möglichst intern. Außerdem `className`, `annotations`, `hosts`, `tls`. |
 | `httpRoute.enabled` | `false` | Dasselbe über eine Gateway-API-`HTTPRoute`. Außerdem `annotations`, `parentRefs`, `hostnames`, `rules`. |
-| `actionsRoute.enabled` | `false` | Öffentliche Route für GitHub-gehostete Runner: leitet nur `POST <path>` an `/token/actions` weiter. Braucht `parentRefs` (ein Gateway mit Internetzugang). |
+| `actionsRoute.enabled` | `false` | Öffentliche Route für GitHub-gehostete Runner: leitet nur `POST <path>` an `/token/actions` weiter. Mit `webhook.enabled` leitet sie auch `POST <webhookPath>` an `/webhook` weiter. Braucht `parentRefs` (ein Gateway mit Internetzugang). |
 | `actionsRoute.path` | `/token/actions` | Öffentlicher Pfad, auf `/token/actions` umgeschrieben. Wenn der Host geteilt wird, setze ein Präfix. |
+| `actionsRoute.webhookPath` | `/webhook` | Öffentlicher Webhook-Pfad, auf `/webhook` umgeschrieben. Die Webhook-URL der Agent-App zeigt hierher. |
 | `actionsRoute.hostnames`, `.annotations`, `.labels` | leer | |
 
 ## Metriken {#metrics}

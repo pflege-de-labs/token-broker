@@ -7,6 +7,7 @@ weight: 4
 | --- | --- | --- |
 | `POST /token` | Agent-Token für ein Login-Token eines Entwicklers oder ein Actions-OIDC-Token | intern |
 | `POST /token/actions` | Agent-Token nur für ein Actions-OIDC-Token | darf öffentlich sein |
+| `POST /webhook` | Installationsereignisse der Agent-App. Existiert nur mit `GITHUB_WEBHOOK_SECRET` | öffentlich, von GitHub signiert |
 | `GET /login-app` | Client-ID der Login-App | intern |
 | `GET /healthz` | Liveness | Probes |
 | `GET /readyz` | Readiness | Probes |
@@ -41,7 +42,7 @@ Das Token gilt für das eine Repository und lebt eine Stunde. Fehler sind Klarte
 | --- | --- |
 | 400 | Ungültiges JSON, `repo` ist nicht `owner/name`, oder `scope` ist unbekannt oder nicht aktiviert |
 | 401 | Fehlendes Bearer-Token, ungültiges oder unlesbares Actions-OIDC-Token, ungültiges Login-Token |
-| 403 | Repository außerhalb von `GITHUB_ORG`. App nicht auf dem Repository installiert. Actions-Token für ein anderes Repository oder ein anderes Subject. Ref oder Workflow nicht erlaubt. Der Entwickler hat keinen Push-Zugriff. Ein erhöhter `scope` ohne Login der letzten 10 Minuten (die Meldung verweist auf `agent-token --login`) oder für einen Workflow außerhalb von `ACTIONS_SCOPE_WORKFLOWS` |
+| 403 | Repository außerhalb von `GITHUB_ORG`. App-Installation auf einem Konto außerhalb von `GITHUB_ORG`. App nicht auf dem Repository installiert. Actions-Token für ein anderes Repository oder ein anderes Subject. Ref oder Workflow nicht erlaubt. Der Entwickler hat keinen Push-Zugriff. Ein erhöhter `scope` ohne Login der letzten 10 Minuten (die Meldung verweist auf `agent-token --login`) oder für einen Workflow außerhalb von `ACTIONS_SCOPE_WORKFLOWS` |
 | 500 | Signieren des App-JWT fehlgeschlagen |
 | 502 | GitHub-Aufruf fehlgeschlagen: Prüfung des Login-Tokens, Installation-Lookup, Berechtigungsabfrage oder Ausstellen des Tokens |
 
@@ -60,6 +61,26 @@ die Variable leer, passt kein Workflow.
 Anfrage und Antwort sind dieselben wie bei `/token`. Ein Bearer-Token, das nicht wie ein JWT
 aufgebaut ist, bekommt 401 `only GitHub Actions OIDC tokens are accepted here`. Leite auf einer
 öffentlichen Route nur diesen Pfad weiter.
+
+## `POST /webhook` {#post-webhook}
+
+GitHub sendet den Webhook der Agent-App hierher. Die Route existiert nur, wenn
+`GITHUB_WEBHOOK_SECRET` gesetzt ist. Leite sie auf der öffentlichen Route neben `/token/actions`
+weiter.
+
+Der Broker liest höchstens 1 MB und prüft den Header `X-Hub-Signature-256`. Er wertet die
+Ereignisse `installation` und `installation_repositories` aus. Gehört das Konto der Installation
+nicht zu `GITHUB_ORG`, löscht der Broker die Installation. Das gilt für jede Aktion außer
+`deleted`. Ein Löschen lässt sich nicht rückgängig machen.
+
+| Status | Ursache |
+| --- | --- |
+| 204 | Entfernt, oder nichts zu tun: anderes Ereignis, Aktion `deleted` oder erlaubtes Konto |
+| 400 | Das Ereignis enthält keine Installation |
+| 401 | Signatur fehlt oder ist ungültig |
+| 413 | Body größer als 1 MB oder nicht lesbar |
+| 500 | Signieren des App-JWT fehlgeschlagen |
+| 502 | Löschen der Installation fehlgeschlagen. GitHub kann die Zustellung wiederholen. Ein 404 von GitHub gilt als Erfolg |
 
 ## `GET /login-app` {#get-login-app}
 

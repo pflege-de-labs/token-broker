@@ -10,7 +10,7 @@ its [values](../helm-values/).
 | --- | --- | --- | --- |
 | `GITHUB_APP_ID` | `config.appId` | | App ID of the agent app. Required. |
 | `GITHUB_APP_PRIVATE_KEY_FILE` | Secret key `private-key.pem` | | Path to the agent app's private key. Required. |
-| `GITHUB_ORG` | `config.org` | | Comma-separated organizations. Only their repositories get tokens. Required. |
+| `GITHUB_ORG` | `config.org` | | Comma-separated organizations. Only their repositories get tokens, and only installations on their accounts. Required. |
 | `LOGIN_APP_CLIENT_ID` | `config.loginClientId` | | Client ID of the login app. Required. |
 | `LOGIN_APP_CLIENT_SECRET` | Secret key `login-client-secret` | | Client secret of the login app. Required. |
 | `ACTIONS_OIDC_AUDIENCE` | `config.actionsOidc.audience` | `token-broker` | Audience workflows must request. |
@@ -20,6 +20,7 @@ its [values](../helm-values/).
 | `AGENT_PERMISSIONS` | `config.agentPermissions` | `contents:write,pull_requests:write,issues:write,metadata:read` | Permissions of every agent token, as `name:level,...`. The level is `read` or `write`. |
 | `AGENT_SCOPES` | `config.scopes` | empty: none | Comma-separated opt-in scopes clients may request: `workflows`. See [Scopes](../../guides/scopes/). |
 | `ACTIONS_SCOPE_WORKFLOWS` | `config.actionsOidc.scopeWorkflows` | empty: none | Comma-separated glob patterns for the `job_workflow_ref` claim of workflows that may request a scope. |
+| `GITHUB_WEBHOOK_SECRET` | Secret key `webhook-secret` (with `webhook.enabled`) | empty: no `/webhook` | Webhook secret of the agent app. If empty, the broker serves no `/webhook` route. |
 | `LISTEN_ADDR` | | `:8080` | Listen address. |
 | `GITHUB_API_URL` | `config.apiUrl` | `https://api.github.com` | GitHub API base URL. |
 
@@ -33,5 +34,6 @@ The broker also refuses to start if `workflows` is enabled while `AGENT_PERMISSI
 `actions: write`.
 
 The broker needs outbound access to `api.github.com` and `token.actions.githubusercontent.com`
-only. It logs every issued and denied token as a structured log line with the caller and the
+only. With a webhook secret, GitHub also calls the broker. See [Endpoints](../endpoints/#post-webhook).
+It logs every issued and denied token as a structured log line with the caller and the
 repository.
