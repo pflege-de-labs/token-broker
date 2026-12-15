@@ -211,6 +211,7 @@ Claude-Code-Plugins. Sie brauchen &lt;code&gt;bash&lt;/code&gt;, &lt;code&gt;cur
 &lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;agent-token --login always starts a new device flow (interactive)
 &lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;agent-token --check exits 1 unless a login is cached
 &lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;agent-token --permissions org/repo prints the permissions GitHub granted that token (JSON)
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;agent-token --trailer org/repo prints the Co-authored-by trailer for agent commits, or nothing
 &lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;agent-token --version prints the version (from v0.7.0)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
 class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
@@ -799,6 +800,11 @@ MB), sendet es mehrere Commits mit höchstens dieser Größe. GitHub beantwortet
 letzten, und erst der letzte enthält die ganze Änderung. Schlägt ein Teil fehl, bleiben die
 vorherigen auf origin und der lokale Branch steht auf ihnen. Führe dasselbe &lt;code&gt;agent-commit&lt;/code&gt; erneut
 aus, um den Rest zu senden.&lt;/li&gt;
+&lt;li&gt;Es nennt die Person, die den Agenten steuert. Jeder Commit bekommt
+&lt;code&gt;Co-authored-by: &amp;lt;login&amp;gt; &amp;lt;id+login@users.noreply.github.com&amp;gt;&lt;/code&gt;, damit ein Review-Check die Freigabe
+dieser Person ablehnen kann. Der Broker liefert die Identität mit dem Token. Ein Repository mit dem
+Topic &lt;code&gt;agent-no-co-author&lt;/code&gt; bekommt keinen Trailer. Ein gleicher Trailer in der Nachricht wird nicht
+wiederholt.&lt;/li&gt;
 &lt;li&gt;Es erzeugt keine Merge-Commits. Mache stattdessen einen Rebase auf den Basis-Branch.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;AGENT_COMMIT_MODE=local&lt;/code&gt; macht daraus ein einfaches &lt;code&gt;git commit&lt;/code&gt;, für Repositories, die keine
 API-Commits wollen.&lt;/li&gt;
@@ -1381,6 +1387,10 @@ Repository, auf dem die App installiert ist, braucht deshalb:&lt;/p&gt;
 &lt;/ol&gt;
 &lt;p&gt;Commits und Pull Requests des Agenten erscheinen dann als Bot der App und brauchen ein
 menschliches Review.&lt;/p&gt;
+&lt;p&gt;Das Code-Owner-Review hält die Person nicht auf, die den Agenten steuert. GitHub zählt ihre
+Freigabe, weil die App der Autor ist. &lt;code&gt;agent-commit&lt;/code&gt; nennt sie deshalb als Co-Autor (siehe
+&lt;a href="../signed-commits/"&gt;Agent-Commits signieren&lt;/a&gt;). Ein Check, der Freigaben von Co-Autoren ablehnt, ist
+vorgeschlagen (ADR 21). Bis dahin lässt du Agent-Pull-Requests von einer zweiten Person prüfen.&lt;/p&gt;
 &lt;p&gt;Wenn du signierte Commits verlangst, merge Agent-Pull-Requests mit &lt;strong&gt;Squash&lt;/strong&gt;. Dann erstellt und
 signiert GitHub den Commit auf dem geschützten Branch. Siehe
 &lt;a href="../signed-commits/"&gt;Agent-Commits signieren&lt;/a&gt;.&lt;/p&gt;

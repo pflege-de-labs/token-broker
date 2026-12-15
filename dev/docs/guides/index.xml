@@ -435,6 +435,10 @@ sends several commits of at most that size. GitHub answered a ~17 MB commit with
 &lt;code&gt;agent-commit&lt;/code&gt; appends &lt;code&gt;(part i/n)&lt;/code&gt; to the subject of all but the last commit, and only the last
 holds the whole change. If a part fails, the earlier ones stay on origin and the local branch is
 on them. Run the same &lt;code&gt;agent-commit&lt;/code&gt; again to send the rest.&lt;/li&gt;
+&lt;li&gt;It names the developer who drives the agent. Every commit gets
+&lt;code&gt;Co-authored-by: &amp;lt;login&amp;gt; &amp;lt;id+login@users.noreply.github.com&amp;gt;&lt;/code&gt;, so a review check can refuse that
+developer&amp;rsquo;s approval. The broker sends the identity with the token. A repository with the topic
+&lt;code&gt;agent-no-co-author&lt;/code&gt; gets no trailer. An identical trailer in the message is not repeated.&lt;/li&gt;
 &lt;li&gt;It creates no merge commits. Rebase onto the base branch instead.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;AGENT_COMMIT_MODE=local&lt;/code&gt; turns it into plain &lt;code&gt;git commit&lt;/code&gt;, for repositories that do not want
 API commits.&lt;/li&gt;
@@ -451,6 +455,10 @@ app installed therefore needs:&lt;/p&gt;
 &lt;li&gt;No bypass for the agent app in any ruleset.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;Agent commits and pull requests then appear as the bot of the app and need a human review.&lt;/p&gt;
+&lt;p&gt;The code owner review does not stop the developer who drives the agent. GitHub counts their
+approval, because the app is the author. &lt;code&gt;agent-commit&lt;/code&gt; therefore names them as co-author (see
+&lt;a href="../signed-commits/"&gt;Sign agent commits&lt;/a&gt;). A check that refuses co-author approvals is proposed
+(ADR 21). Until then, ask a second person to review agent pull requests.&lt;/p&gt;
 &lt;p&gt;If you require signed commits, merge agent pull requests with &lt;strong&gt;squash&lt;/strong&gt;. Then GitHub creates and
 signs the commit on the protected branch. See &lt;a href="../signed-commits/"&gt;Sign agent commits&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;See also &lt;a href="../github-apps/"&gt;Set up the GitHub Apps&lt;/a&gt;.&lt;/p&gt;</description></item><item><title>Use the scripts in your own image</title><link>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/image-without-feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://pflege-de-labs.github.io/token-broker/dev/docs/guides/image-without-feature/</guid><description>
