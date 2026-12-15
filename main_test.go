@@ -317,12 +317,12 @@ func TestSplitList(t *testing.T) {
 }
 
 func TestConfiguredPermissions(t *testing.T) {
-	b, minted := newTestBrokerWith(t, func(c *config) { c.permissions = map[string]string{"contents": "write", "actions": "write"} })
+	b, minted := newTestBrokerWith(t, func(c *config) { c.permissions = map[string]string{"contents": "write", "actions": "read"} })
 	req := httptest.NewRequest(http.MethodPost, "/token", strings.NewReader(`{"repo":"acme/app"}`))
 	req.Header.Set("Authorization", "Bearer ghu_dev")
 	rec := httptest.NewRecorder()
 	b.handleToken(rec, req)
-	if perms, _ := (*minted)["permissions"].(map[string]any); rec.Code != http.StatusOK || len(perms) != 2 || perms["actions"] != "write" {
+	if perms, _ := (*minted)["permissions"].(map[string]any); rec.Code != http.StatusOK || len(perms) != 2 || perms["actions"] != "read" {
 		t.Errorf("status %d, permissions %v", rec.Code, perms)
 	}
 }
@@ -402,7 +402,7 @@ func TestScopeConfig(t *testing.T) {
 		{"unknown scope", nil, []string{"admin"}, false},
 		{"actions scope removed", nil, []string{"actions"}, false},
 		{"actions:write in default, workflows enabled", map[string]string{"contents": "write", "actions": "write"}, []string{"workflows"}, false},
-		{"actions:write in default, no scopes", map[string]string{"contents": "write", "actions": "write"}, nil, true},
+		{"actions:write in default, no scopes", map[string]string{"contents": "write", "actions": "write"}, nil, false},
 		{"actions:read in default, workflows enabled", map[string]string{"contents": "write", "actions": "read"}, []string{"workflows"}, true},
 		{"workflows and actions:write in default", map[string]string{"workflows": "write", "actions": "write"}, nil, false},
 		{"read-only CI set", map[string]string{"contents": "write", "pull_requests": "write", "issues": "write", "metadata": "read", "actions": "read", "checks": "read", "statuses": "read"}, []string{"workflows"}, true},

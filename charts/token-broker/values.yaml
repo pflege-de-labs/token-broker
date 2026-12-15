@@ -63,8 +63,7 @@ config:
   agentPermissions: {}
   # Opt-in scopes clients can request (AGENT_SCOPES): `workflows` adds workflows: write to the set
   # above. The app must be granted it. There is no `actions` scope (ADR 19): agents start reviewed
-  # workflows with repository_dispatch. The broker refuses to start if `workflows` is enabled while
-  # agentPermissions holds actions: write.
+  # workflows with repository_dispatch. agentPermissions cannot hold actions: write (ADR 21 allowlist).
   scopes: []
   actionsOidc:
     # Audience workflows must request (ACTIONS_OIDC_AUDIENCE).

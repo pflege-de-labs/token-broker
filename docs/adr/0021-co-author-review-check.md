@@ -23,7 +23,7 @@ The broker runs the check and posts it as the agent app. No other app is needed:
   `integration_id`. The broker has a hard-coded allowlist of the permissions an agent token can
   get, each with its highest level. `AGENT_PERMISSIONS` and scopes can only choose from that list.
   If the configuration asks for more, the broker refuses to start. The list: contents,
-  pull_requests, issues, actions and workflows up to write. metadata, checks and statuses up to
+  pull_requests, issues and workflows up to write. metadata, actions, checks and statuses up to
   read. A new permission needs a code change in this repository.
 - github-ops sets the topic `agent-co-author-check` where `agent.co_author_check` is true. The
   broker evaluates PRs only in repositories with that topic. github-ops also requires the check
@@ -76,6 +76,9 @@ The evaluation reads only current state, so redelivered or replayed events chang
   token in the window. Push times from the activity API close this gap too.
 - A broker outage blocks merges in opted-in repositories until the next event, or until someone
   posts a review or pushes again.
+- Agent tokens no longer get `actions: write`, which ADR 19 still allowed without the
+  `workflows` scope. The "never both" check of ADR 16 and ADR 19 is gone, because the allowlist
+  covers it.
 - The allowlist applies now, before the check exists. Unlike ADR 13, a deployment can no longer
   widen agent tokens beyond the list without a code review in this repository.
 - The check shows the agent app as its author. Its API calls count against the rate limit of the

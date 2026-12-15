@@ -66,8 +66,7 @@ also lets the agent cancel and delete runs and logs, disable workflows and delet
        scopeWorkflows: ["acme/app/.github/workflows/release.yml@refs/heads/main"]
    ```
 
-   The broker does not start if `agentPermissions` contains `actions: write` while `workflows` is
-   enabled.
+   The broker does not start if `agentPermissions` contains `actions: write` (ADR 21 allowlist).
 
 ### Use
 
