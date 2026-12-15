@@ -1,0 +1,22 @@
+# Webhook on the public route of a shared host, under a path prefix.
+webhook:
+  enabled: true
+actionsRoute:
+  enabled: true
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public
+      namespace: gateway-system
+  hostnames:
+    - public.example.com
+  path: /broker/token/actions
+  webhookPath: /broker/webhook
+config:
+  appId: "123456"
+  org: acme
+  loginClientId: Iv23ci-login-client
+secret:
+  privateKey: ci-not-a-real-key
+  loginClientSecret: ci-login-secret
+  webhookSecret: ci-webhook-secret

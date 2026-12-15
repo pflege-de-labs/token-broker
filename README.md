@@ -14,7 +14,8 @@ and need a human review. Developer credentials never reach the agent.
   token only for repos with write access.
 - GitHub Actions workflows authenticate with OIDC through `POST /token/actions`. This route is
   safe to expose publicly and supports optional ref and workflow allowlists.
-- Tokens are limited to a list of orgs and to repos where the agent app is installed.
+- Tokens are limited to a list of orgs and to repos where the agent app is installed. If the
+  webhook is on, the broker uninstalls the app from accounts outside that list (ADR 24).
 - The private key stays in the broker. Agents and workstations never see it.
 - The audit log records every issued or denied token: who, which repo, why.
 - The agent container (`agent-run`) runs Claude Code with only the agent token.
@@ -98,7 +99,8 @@ deployment-specific defaults. The pflege-de deployment lives in
 [cc-gitops `apps/token-broker/`](https://github.com/pflege-de/cc-gitops/tree/main/apps/token-broker).
 
 The broker needs outbound access only to `api.github.com` and
-`token.actions.githubusercontent.com`. GitHub never calls it. Run it behind TLS.
+`token.actions.githubusercontent.com`. If the webhook is on, GitHub also calls it. Run it behind
+TLS.
 
 | Variable | |
 |---|---|
@@ -109,10 +111,12 @@ The broker needs outbound access only to `api.github.com` and
 | `ACTIONS_OIDC_ISSUER` | default `https://token.actions.githubusercontent.com` |
 | `ACTIONS_ALLOWED_REFS`, `ACTIONS_ALLOWED_WORKFLOWS` | optional allowlists, comma-separated globs |
 | `AGENT_PERMISSIONS` | agent token permissions as `name:level,...`. Default `contents:write,pull_requests:write,issues:write,metadata:read`. Only permissions on the allowlist in `main.go` (ADR 21) |
+| `GITHUB_WEBHOOK_SECRET` | webhook secret of the agent app. Empty disables `/webhook` |
 | `LISTEN_ADDR`, `GITHUB_API_URL` | defaults `:8080`, `https://api.github.com` |
 
 Endpoints besides `/token` and `/token/actions`: `/login-app` (`{"client_id": ...}` for the
 device flow), `/healthz` (liveness), `/readyz` (GitHub accepts the app key), `/metrics` (Prometheus).
+With a webhook secret, the broker also serves `POST /webhook` for installation events (ADR 24).
 
 Setting up the two GitHub Apps: [docs/github-apps.md](docs/github-apps.md).
 

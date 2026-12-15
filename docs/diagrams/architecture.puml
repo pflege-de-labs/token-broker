@@ -11,7 +11,7 @@ System_Ext(workflow, "GitHub Actions workflow", "Agent job on a GitHub-hosted or
 System_Boundary(tb, "token-broker") {
   Container(cli, "Client scripts", "bash: agent-token, agent-gh, agent-commit", "Device-flow login, cached 8h; fetches agent tokens")
   Container(broker, "Broker", "Go HTTP service on Kubernetes", "Checks the caller, mints single-repo 1h tokens, audit log of every decision")
-  ContainerDb(secret, "Secret", "Kubernetes Secret", "Agent app private key, login app client secret")
+  ContainerDb(secret, "Secret", "Kubernetes Secret", "Agent app private key, login app client secret, webhook secret")
 }
 
 System_Ext(gh, "GitHub API", "Agent app (pflege-de-agent), login app (pflege-de-agent-login)")
@@ -27,6 +27,7 @@ Rel(workflow, broker, "POST /token/actions with OIDC token", "HTTPS, public rout
 Rel(broker, secret, "Reads")
 Rel(broker, gh, "Verifies login token, checks write access and app installation, mints installation token", "HTTPS, app JWT")
 Rel(broker, oidc, "Fetches JWKS")
+Rel_U(gh, broker, "POST /webhook: installation events; broker uninstalls accounts outside GITHUB_ORG", "HTTPS, public route, signed")
 Rel_U(prom, broker, "Scrapes /metrics", "internal route")
 
 @enduml
