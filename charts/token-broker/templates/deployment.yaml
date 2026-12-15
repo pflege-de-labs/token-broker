@@ -79,13 +79,8 @@ spec:
             - name: ACTIONS_ALLOWED_WORKFLOWS
               value: {{ join "," . | quote }}
             {{- end }}
-            {{- with .Values.config.actionsOidc.scopeWorkflows }}
-            - name: ACTIONS_SCOPE_WORKFLOWS
-              value: {{ join "," . | quote }}
-            {{- end }}
-            {{- with .Values.config.scopes }}
-            - name: AGENT_SCOPES
-              value: {{ join "," . | quote }}
+            {{- if or .Values.config.scopes .Values.config.actionsOidc.scopeWorkflows }}
+            {{- fail "config.scopes and config.actionsOidc.scopeWorkflows are removed (token-broker ADR 23); delete them" }}
             {{- end }}
             {{- with .Values.config.agentPermissions }}
             - name: AGENT_PERMISSIONS

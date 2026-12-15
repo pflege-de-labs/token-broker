@@ -56,13 +56,10 @@ jq '.permissions = null' "$cache" >"$dir/x" && mv "$dir/x" "$cache"
 rm "$cache"
 at 18082 --permissions acme/app 2>/dev/null && fail "broker without permissions accepted"
 [[ $(at 18082 acme/app) == ghs_fake ]] || fail "token after broker without permissions"
-[[ $(jq -c . "$dir/body.18082") == '{"repo":"acme/app"}' ]] || fail "default request carries a scope"
-# Elevated scope: sent to the broker and cached apart from the default token.
-[[ $(AGENT_TOKEN_SCOPE=workflows at 18082 acme/app) == ghs_fake ]] || fail "token with scope"
-[[ $(jq -c . "$dir/body.18082") == '{"repo":"acme/app","scope":"workflows"}' ]] || fail "scope not sent"
-[[ -f $dir/agent-token/repos/acme__app@workflows.json ]] || fail "scoped token not cached per scope"
-rc=0; AGENT_TOKEN_SCOPE='x"y' at 18082 acme/app 2>/dev/null || rc=$?
-[[ $rc == 2 ]] || fail "bad scope: exit $rc, want 2"
+[[ $(jq -c . "$dir/body.18082") == '{"repo":"acme/app"}' ]] || fail "request carries more than the repo"
+# A leftover AGENT_TOKEN_SCOPE from before ADR 23 changes nothing.
+AGENT_TOKEN_SCOPE=workflows at 18082 acme/app >/dev/null || fail "token with leftover scope variable"
+[[ $(jq -c . "$dir/body.18082") == '{"repo":"acme/app"}' ]] || fail "scope still sent"
 # Trailer: from the broker, then from the cache; nothing when opted out or from an old broker.
 want='Co-authored-by: dev <1001+dev@users.noreply.github.com>'
 [[ $(at 18083 --trailer acme/co) == "$want" ]] || fail "trailer from broker"

@@ -4,7 +4,6 @@ package main
 
 import (
 	"bytes"
-	"cmp"
 	"context"
 	"crypto"
 	"crypto/rand"
@@ -18,7 +17,6 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"maps"
 	"net/http"
 	"os"
 	"os/signal"
@@ -51,22 +49,10 @@ var agentPermissionAllowlist = map[string]string{
 	"pull_requests": "write",
 	"issues":        "write",
 	"metadata":      "read",
-	"actions":       "read", // write runs, cancels and deletes workflows (ADR 16, ADR 19)
-	"workflows":     "write",
+	"actions":       "read", // write runs, cancels and deletes workflows (ADR 19)
 	"checks":        "read", // write would let agents post the co-author check
 	"statuses":      "read", // a status from the agent app also satisfies that check
 }
-
-// Opt-in scopes (AGENT_SCOPES): the default set plus one permission each (ADR 16, ADR 19).
-var scopeExtras = map[string][2]string{
-	"workflows": {"workflows", "write"},
-}
-
-// An elevated scope needs a login at most this old, so a human approved it moments ago.
-const stepUpWindow = 10 * time.Minute
-
-// shortcut: assumes GitHub's fixed 8h user-token lifetime; revisit if check-token exposes a per-token issue time.
-const userTokenLifetime = 8 * time.Hour
 
 // Set by the image build via -ldflags.
 var version = "dev"
@@ -87,13 +73,10 @@ type config struct {
 	allowedRefs      []string
 	allowedWorkflows []string
 	permissions      map[string]string // agent token permissions; nil uses agentPermissions
-	scopes           []string          // AGENT_SCOPES: enabled names from scopeExtras
-	scopeWorkflows   []string          // ACTIONS_SCOPE_WORKFLOWS: job_workflow_ref globs that may request a scope; empty allows none
 }
 
 type broker struct {
 	cfg      config
-	profiles map[string]map[string]string // scope name → token permissions
 	client   *http.Client
 	actions  *oidc.IDTokenVerifier
 	requests metric.Int64Counter
@@ -139,8 +122,10 @@ func run() error {
 		allowedRefs:      splitList(os.Getenv("ACTIONS_ALLOWED_REFS")),
 		allowedWorkflows: splitList(os.Getenv("ACTIONS_ALLOWED_WORKFLOWS")),
 		permissions:      perms,
-		scopes:           splitList(os.Getenv("AGENT_SCOPES")),
-		scopeWorkflows:   splitList(os.Getenv("ACTIONS_SCOPE_WORKFLOWS")),
+	}
+	// A deployment that still sets these expects a workflows scope that no longer exists (ADR 23).
+	if os.Getenv("AGENT_SCOPES") != "" || os.Getenv("ACTIONS_SCOPE_WORKFLOWS") != "" {
+		return errors.New("AGENT_SCOPES and ACTIONS_SCOPE_WORKFLOWS are removed (ADR 23); unset them")
 	}
 	if cfg.appID == "" || len(cfg.orgs) == 0 || cfg.loginID == "" || cfg.loginSecret == "" {
 		return errors.New("GITHUB_APP_ID, GITHUB_ORG, LOGIN_APP_CLIENT_ID and LOGIN_APP_CLIENT_SECRET are required")
@@ -189,21 +174,9 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 	if len(cfg.permissions) == 0 {
 		cfg.permissions = agentPermissions
 	}
-	profiles := map[string]map[string]string{"default": cfg.permissions}
-	for _, name := range cfg.scopes {
-		extra, ok := scopeExtras[name]
-		if !ok {
-			return nil, fmt.Errorf("AGENT_SCOPES: unknown scope %q", name)
-		}
-		p := maps.Clone(cfg.permissions)
-		p[extra[0]] = extra[1]
-		profiles[name] = p
-	}
-	for name, p := range profiles {
-		for perm, level := range p {
-			if top, ok := agentPermissionAllowlist[perm]; !ok || (level == "write" && top != "write") {
-				return nil, fmt.Errorf("scope %q: %s:%s is not allowed for agent tokens (ADR 21)", name, perm, level)
-			}
+	for perm, level := range cfg.permissions {
+		if top, ok := agentPermissionAllowlist[perm]; !ok || (level == "write" && top != "write") {
+			return nil, fmt.Errorf("AGENT_PERMISSIONS: %s:%s is not allowed for agent tokens (ADR 21)", perm, level)
 		}
 	}
 	requests, err := meter.Int64Counter("broker.token.requests", metric.WithDescription("Token requests by outcome"))
@@ -214,7 +187,7 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 	if err != nil {
 		return nil, err
 	}
-	return &broker{cfg: cfg, profiles: profiles, client: &http.Client{Timeout: 10 * time.Second}, actions: actions, requests: requests, latency: latency}, nil
+	return &broker{cfg: cfg, client: &http.Client{Timeout: 10 * time.Second}, actions: actions, requests: requests, latency: latency}, nil
 }
 
 // handleActionsToken is the only path a public route should forward: it never accepts
@@ -222,7 +195,7 @@ func newBroker(cfg config, actions *oidc.IDTokenVerifier, meter metric.Meter) (*
 func (b *broker) handleActionsToken(w http.ResponseWriter, r *http.Request) {
 	bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if strings.Count(bearer, ".") != 2 {
-		attrs := metric.WithAttributes(attribute.String("outcome", "unauthenticated"), attribute.String("via", "actions"), attribute.String("scope", "unknown"))
+		attrs := metric.WithAttributes(attribute.String("outcome", "unauthenticated"), attribute.String("via", "actions"))
 		b.requests.Add(r.Context(), 1, attrs)
 		http.Error(w, "only GitHub Actions OIDC tokens are accepted here", http.StatusUnauthorized)
 		return
@@ -238,9 +211,9 @@ func (b *broker) handleLoginApp(w http.ResponseWriter, _ *http.Request) {
 
 func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
-	outcome, via, scope := "error", "unknown", "unknown"
+	outcome, via := "error", "unknown"
 	defer func() {
-		attrs := metric.WithAttributes(attribute.String("outcome", outcome), attribute.String("via", via), attribute.String("scope", scope))
+		attrs := metric.WithAttributes(attribute.String("outcome", outcome), attribute.String("via", via))
 		b.requests.Add(r.Context(), 1, attrs)
 		b.latency.Record(r.Context(), time.Since(start).Seconds(), attrs)
 	}()
@@ -270,15 +243,12 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	audit = append(audit, "repo", req.Repo)
-	requested := cmp.Or(req.Scope, "default")
-	perms, ok := b.profiles[requested]
-	if !ok {
-		fail(http.StatusBadRequest, "bad_request", "unknown or disabled scope")
+	// Older clients send a scope; refuse it, so nobody believes they got workflows: write (ADR 23).
+	if req.Scope != "" && req.Scope != "default" {
+		fail(http.StatusBadRequest, "bad_request", "scopes are removed; request without a scope")
 		return
 	}
-	// Set only once known, so callers cannot add metric label values.
-	scope = requested
-	audit = append(audit, "scope", scope)
+	perms := b.cfg.permissions
 	if !b.cfg.allowedOrg(owner) {
 		fail(http.StatusForbidden, "denied", "repo outside allowed org")
 		return
@@ -322,14 +292,9 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 			fail(http.StatusForbidden, "denied", "Actions workflow not allowed")
 			return
 		}
-		// Elevated scopes only for reviewed workflows named explicitly; empty allows none.
-		if scope != "default" && (len(b.cfg.scopeWorkflows) == 0 || !matchesAny(b.cfg.scopeWorkflows, c.JobWorkflowRef)) {
-			fail(http.StatusForbidden, "denied", "Actions workflow not allowed scope "+scope)
-			return
-		}
 	} else {
 		via = "device"
-		user, expires, status, err := b.loginUser(ctx, bearer)
+		user, status, err := b.loginUser(ctx, bearer)
 		if err != nil {
 			if status == http.StatusNotFound {
 				fail(http.StatusUnauthorized, "unauthenticated", "invalid login token, run agent-token again to log in")
@@ -340,11 +305,6 @@ func (b *broker) handleToken(w http.ResponseWriter, r *http.Request) {
 		}
 		developer, driver = user.Login, &user
 		audit = append(audit, "user", user.Login)
-		// Step-up: the agent may hold a cached login, but only a human completes a fresh device flow.
-		if scope != "default" && (expires == nil || time.Since(expires.Add(-userTokenLifetime)) > stepUpWindow) {
-			fail(http.StatusForbidden, "denied", "scope "+scope+" needs a login from the last 10 minutes: run agent-token --login, then retry")
-			return
-		}
 	}
 
 	jwt, err := b.appJWT(time.Now())
@@ -452,22 +412,20 @@ func (b *broker) installationToken(ctx context.Context, jwt string, id int64, re
 	return tok, err
 }
 
-// loginUser returns the login behind a login app user token and when the token expires (nil:
-// never); only that app's tokens are accepted.
-func (b *broker) loginUser(ctx context.Context, token string) (person, *time.Time, int, error) {
+// loginUser returns the login behind a login app user token; only that app's tokens are accepted.
+func (b *broker) loginUser(ctx context.Context, token string) (person, int, error) {
 	var check struct {
-		User      *person    `json:"user"`
-		ExpiresAt *time.Time `json:"expires_at"`
+		User *person `json:"user"`
 	}
 	basic := "Basic " + base64.StdEncoding.EncodeToString([]byte(b.cfg.loginID+":"+b.cfg.loginSecret))
 	status, err := b.github(ctx, http.MethodPost, "/applications/"+b.cfg.loginID+"/token", basic, map[string]string{"access_token": token}, &check)
 	if err != nil {
-		return person{}, nil, status, err
+		return person{}, status, err
 	}
 	if check.User == nil || check.User.Login == "" {
-		return person{}, nil, http.StatusNotFound, errors.New("token has no user")
+		return person{}, http.StatusNotFound, errors.New("token has no user")
 	}
-	return *check.User, check.ExpiresAt, status, nil
+	return *check.User, status, nil
 }
 
 // Ready when GitHub accepts the app key; a GitHub outage marks every replica unready by design.

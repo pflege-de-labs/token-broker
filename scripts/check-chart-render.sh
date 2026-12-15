@@ -80,17 +80,14 @@ helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" \
   | grep -A1 "name: AGENT_PERMISSIONS" | grep -q 'value: "actions:read,contents:write"' \
   || fail "agentPermissions not rendered as AGENT_PERMISSIONS"
 
-# Scopes stay off by default; a deployment opts in per scope and per workflow.
+# Scopes are removed (ADR 23): leftover values must fail the render, not be dropped silently.
 if echo "$default" | grep -q "AGENT_SCOPES\|ACTIONS_SCOPE_WORKFLOWS"; then
-  fail "scopes enabled without being configured"
+  fail "removed scope variables rendered"
 fi
-scoped=$(helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" \
-  --set 'config.scopes={workflows}' \
-  --set 'config.actionsOidc.scopeWorkflows={acme/app/.github/workflows/release.yml@refs/heads/main}')
-echo "$scoped" | grep -A1 "name: AGENT_SCOPES" | grep -q 'value: "workflows"' \
-  || fail "scopes not rendered as AGENT_SCOPES"
-echo "$scoped" | grep -A1 "name: ACTIONS_SCOPE_WORKFLOWS" | grep -q 'value: "acme/app/.github/workflows/release.yml@refs/heads/main"' \
-  || fail "scopeWorkflows not rendered as ACTIONS_SCOPE_WORKFLOWS"
+for set in 'config.scopes={workflows}' 'config.actionsOidc.scopeWorkflows={acme/app/.github/workflows/release.yml@refs/heads/main}'; do
+  helm template token-broker "$chart" --values "$chart/ci/default-values.yaml" --set "$set" >/dev/null 2>&1 \
+    && fail "leftover $set rendered"
+done
 
 # Missing credentials must fail the render, not deploy a broker that crashes on start.
 if helm template token-broker "$chart" >/dev/null 2>&1; then

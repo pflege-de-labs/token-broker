@@ -1,6 +1,6 @@
 # 16. Opt-in agent token scopes
 
-- Status: accepted, amended by ADR 19 (no actions scope)
+- Status: superseded by ADR 23 (no scopes)
 - Date: 2026-11-04
 - Amends: ADR 13
 
@@ -33,7 +33,7 @@ that code from agent branches runs without privileges until a human merges it.
 - **Client.** `AGENT_TOKEN_SCOPE` selects the scope in `agent-token`, so `agent-commit`, `agent-gh`,
   the git credential helper and `agent-run` need no change. Tokens are cached per scope.
   `agent-token --login` always starts a new device flow.
-- **Repository prerequisites** for `workflows` are documented in [docs/scopes.md](../scopes.md),
+- **Repository prerequisites** for `workflows` are documented in docs/scopes.md (removed with ADR 23),
   not enforced by the broker.
 
 ## Alternatives

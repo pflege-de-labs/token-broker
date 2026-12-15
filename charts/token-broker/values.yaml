@@ -57,14 +57,11 @@ config:
   apiUrl: ""
   # Agent token permissions (AGENT_PERMISSIONS), replacing the default contents, pull_requests,
   # issues: write and metadata: read. List the full set. The agent app must be granted all of them.
-  # The broker refuses to start with a permission outside its allowlist (ADR 21): checks and statuses at most read.
+  # The broker refuses to start with a permission outside its allowlist (ADR 21): actions, checks
+  # and statuses at most read, no workflows. Agents start reviewed workflows with repository_dispatch.
   # To read CI results on private repos, list for example {contents: write, pull_requests: write,
   # issues: write, metadata: read, actions: read, checks: read, statuses: read}.
   agentPermissions: {}
-  # Opt-in scopes clients can request (AGENT_SCOPES): `workflows` adds workflows: write to the set
-  # above. The app must be granted it. There is no `actions` scope (ADR 19): agents start reviewed
-  # workflows with repository_dispatch. agentPermissions cannot hold actions: write (ADR 21 allowlist).
-  scopes: []
   actionsOidc:
     # Audience workflows must request (ACTIONS_OIDC_AUDIENCE).
     audience: token-broker
@@ -76,10 +73,6 @@ config:
     # Patterns for the `job_workflow_ref` claim (ACTIONS_ALLOWED_WORKFLOWS), for example
     # pflege-de/agent-workflows/.github/workflows/agent.yml@refs/heads/main.
     allowedWorkflows: []
-    # Patterns for the `job_workflow_ref` claim of workflows that can request a scope
-    # (ACTIONS_SCOPE_WORKFLOWS), for example acme/app/.github/workflows/release.yml@refs/heads/main.
-    # Empty: workflows get the default set only.
-    scopeWorkflows: []
 
 # Name of a pre-existing Secret with the keys `private-key.pem` (agent app private
 # key) and `login-client-secret` (login app client secret). When set, the chart

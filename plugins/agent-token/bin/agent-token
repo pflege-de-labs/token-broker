@@ -8,8 +8,6 @@
 # Logs in once via the login app's device flow and caches that login token.
 # LOGIN_APP_CLIENT_ID overrides the login app the broker names at /login-app.
 # AGENT_TOKEN_NONINTERACTIVE=1 fails instead of starting a device flow nobody would see.
-# AGENT_TOKEN_SCOPE=workflows requests the elevated scope; the broker wants a login from
-# the last 10 minutes for it (ADR 16), so run agent-token --login first.
 set -euo pipefail
 version=dev # release.yml stamps the release version
 if [[ ${1:-} == --version ]]; then echo "agent-token $version"; exit; fi
@@ -59,7 +57,6 @@ login_token() {
 }
 
 case $repo in
-  # Drops the cached login: elevated scopes need a fresh one.
   --login) rm -f "$cache"; login_token >/dev/null; echo "agent-token: logged in" >&2; exit ;;
   --check) cached "$cache" 300 >/dev/null || { echo "agent-token: not logged in; run: agent-token --login" >&2; exit 1; }; exit ;;
   --permissions) show=permissions; repo=${2:?usage: agent-token --permissions org/repo} ;;
@@ -68,13 +65,10 @@ esac
 # Before any login or request: an unknown flag reached the broker as a repo name; the name is also a cache path.
 [[ $repo =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || { echo "agent-token: not a repo or option: $repo; $usage" >&2; exit 2; }
 
-scope=${AGENT_TOKEN_SCOPE:-default}
-[[ $scope =~ ^[a-z_]+$ ]] || { echo "agent-token: AGENT_TOKEN_SCOPE must be a scope name, got: $scope" >&2; exit 2; }
-request=$(jq -cn --arg repo "$repo" --arg scope "$scope" '{repo: $repo} + if $scope == "default" then {} else {scope: $scope} end')
+request=$(jq -cn --arg repo "$repo" '{repo: $repo}')
 
 # git and gh ask for every call, so reuse a repo token until 5 minutes before it expires.
 repo_cache="$cache_dir/repos/${repo//\//__}.json"
-[[ $scope == default ]] || repo_cache="${repo_cache%.json}@$scope.json"
 # The broker names the driver unless the repo opted out (ADR 20); brokers before that send nothing.
 trailer='select(.co_author != false and .developer != null) | .developer
   | "Co-authored-by: \(.login) <\(.id)+\(.login)@users.noreply.github.com>"'
