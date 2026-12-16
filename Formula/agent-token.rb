@@ -2,8 +2,8 @@
 class AgentToken < Formula
   desc "Short-lived GitHub App tokens for coding agents, from token-broker"
   homepage "https://pflege-de-labs.github.io/token-broker/"
-  url "https://github.com/pflege-de-labs/token-broker/releases/download/v0.10.0/agent-token-0.10.0.tar.gz"
-  sha256 "23ac7bfffa2851e6a552bdd21f1a343299d4cd4cfdef7452f0991ee009233cc6"
+  url "https://github.com/pflege-de-labs/token-broker/releases/download/v0.11.0/agent-token-0.11.0.tar.gz"
+  sha256 "34b236847e32fbcd5c542b06954a00e764fedb578aad61ec5b24df35b8dd3712"
 
   depends_on "gh"
   depends_on "jq"
